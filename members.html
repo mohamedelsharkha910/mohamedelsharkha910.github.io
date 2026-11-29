@@ -57,6 +57,7 @@
 <h2>CPAGrip offers</h2>
 <p>A second partner wall, from CPAGrip. Click the button to load the offers made for your member id. Points are added when CPAGrip confirms the completion.</p>
 <p><button id="cpa-open" class="btn">Load CPAGrip offers</button></p>
+<div id="cpa-frame"></div>
 <div id="cpa-note" class="note" style="display:none">If nothing appears, turn off your ad blocker for this page and try again.</div>
 </section>
 
@@ -109,9 +110,11 @@ $("login-form").addEventListener("submit",async e=>{
 });
 $("cpa-open").addEventListener("click",()=>{
   if(!window.__uid)return;
-  const s=document.createElement("script");
-  s.src="https://playabledownload.com/script_include.php?id=1922883&tracking_id="+encodeURIComponent(window.__uid);
-  document.body.appendChild(s);
+  const f=document.createElement("iframe");
+  f.title="CPAGrip offerwall";
+  f.style.cssText="height:90vh;width:100%;border:0;margin:0;padding:0";
+  f.srcdoc='<!DOCTYPE html><html><body style="margin:0"><scr'+'ipt src="https://playabledownload.com/script_include.php?id=1922883&tracking_id='+encodeURIComponent(window.__uid)+'"></scr'+'ipt></body></html>';
+  const box=$("cpa-frame");box.innerHTML="";box.appendChild(f);
   $("cpa-note").style.display="block";
 });
 $("logout").addEventListener("click",()=>sb.auth.signOut());
