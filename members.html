@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Member Area | Free Games</title>
+<meta name="description" content="Free Games member area: sign up, open the partner offerwall and track your points.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<h1>Free Games</h1>
+<p class="tagline">Rewards Hub - play games, complete offers, earn rewards</p>
+<nav>
+<a href="index.html">Rewards Hub</a>
+<a href="best-mobile-games-2026.html">Best Games</a>
+<a href="reward-offers-explained.html">Reward Offers</a>
+<a href="platforms.html">Our Platforms</a>
+<a href="avoid-scam-sites.html">Avoid Scams</a>
+<a href="about.html">About</a>
+<a href="members.html">Member Area</a>
+<a href="privacy.html">Privacy</a>
+<a href="terms.html">Terms</a>
+</nav>
+</header>
+<main>
+<section id="auth-box">
+<h2>Member area</h2>
+<p>Create a free account to open our partner offerwall and keep a record of the tasks you complete. You must be 18 or older. Points are a tracking record only and are not money. We do not promise any payout.</p>
+<div id="msg" class="note" style="display:none"></div>
+<form id="signup-form">
+<h3>Sign up</h3>
+<p><label>Username<br><input id="su-name" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" autocomplete="username"></label></p>
+<p><label>Email<br><input id="su-email" type="email" required autocomplete="email"></label></p>
+<p><label>Password (8+ characters)<br><input id="su-pass" type="password" required minlength="8" autocomplete="new-password"></label></p>
+<p><label><input id="su-age" type="checkbox" required> I am 18 or older and I accept the <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</label></p>
+<p><button type="submit" class="btn">Create account</button></p>
+</form>
+<form id="login-form">
+<h3>Log in</h3>
+<p><label>Email<br><input id="li-email" type="email" required autocomplete="email"></label></p>
+<p><label>Password<br><input id="li-pass" type="password" required autocomplete="current-password"></label></p>
+<p><button type="submit" class="btn">Log in</button></p>
+</form>
+</section>
+
+<section id="dash" style="display:none">
+<h2>Welcome, <span id="d-name"></span></h2>
+<p class="points-box">Your points: <strong id="d-points">0</strong></p>
+<p class="note">Points are an internal record of offers completed through our partner wall. They have no cash value and we make no promise of payment. Offers can be reversed by the partner, which removes the matching points.</p>
+<p><button id="logout" class="btn">Log out</button> <button id="refresh" class="btn">Refresh points</button></p>
+<h3>Recent activity</h3>
+<table><thead><tr><th>Date</th><th>Offer</th><th>Points</th></tr></thead><tbody id="d-tx"><tr><td colspan="3">No activity yet.</td></tr></tbody></table>
+</section>
+
+<section id="wall" style="display:none">
+<h2>Offerwall</h2>
+<p>Offers shown here come from our partner Notik. Complete them exactly as described. Completed offers can take some time to confirm.</p>
+<iframe id="wall-frame" title="Notik offerwall" style="height:90vh;width:100%;border:0;margin:0;padding:0"></iframe>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SB_URL="https://mbmlaslbenzjefdlnvsh.supabase.co";
+const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1ibWxhc2xiZW56amVmZGxudnNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NTg2MzQsImV4cCI6MjExMTUzNDYzNH0.X495vZhH717OmzmWH-RYp0Ou6OMS2ooNrFPtwsM5uh8";
+const NOTIK="https://notik.me/coins?api_key=8k8LWW82V9a43WZcmo4dZlbdoTnWRlnw&pub_id=rLEN&app_id=rNQ9kABf2V&user_id=";
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const $=id=>document.getElementById(id);
+function say(t){const m=$("msg");m.textContent=t;m.style.display=t?"block":"none";}
+async function show(session){
+  const on=!!session;
+  $("auth-box").style.display=on?"none":"block";
+  $("dash").style.display=on?"block":"none";
+  $("wall").style.display=on?"block":"none";
+  if(!on){$("wall-frame").removeAttribute("src");return;}
+  const uid=session.user.id;
+  const f=$("wall-frame"); if(!f.src||f.src==="about:blank"||!f.src.includes(uid)) f.src=NOTIK+encodeURIComponent(uid);
+  await loadData(uid);
+}
+async function loadData(uid){
+  const p=await sb.from("profiles").select("username,points").eq("id",uid).single();
+  if(p.data){$("d-name").textContent=p.data.username;$("d-points").textContent=p.data.points;}
+  const t=await sb.from("transactions").select("offer_name,points,created_at").order("created_at",{ascending:false}).limit(20);
+  const body=$("d-tx");
+  if(t.data&&t.data.length){body.innerHTML="";t.data.forEach(r=>{const tr=document.createElement("tr");[new Date(r.created_at).toLocaleString(),r.offer_name||"Offer",r.points].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td);});body.appendChild(tr);});}
+}
+$("signup-form").addEventListener("submit",async e=>{
+  e.preventDefault();say("");
+  const name=$("su-name").value.trim();
+  const ok=await sb.rpc("username_available",{p_name:name});
+  if(ok.data===false){say("That username is taken. Choose another.");return;}
+  const r=await sb.auth.signUp({email:$("su-email").value.trim(),password:$("su-pass").value,options:{data:{username:name}}});
+  if(r.error){say(r.error.message);return;}
+  if(!r.data.session){say("Account created. Check your email to confirm it, then log in.");}
+});
+$("login-form").addEventListener("submit",async e=>{
+  e.preventDefault();say("");
+  const r=await sb.auth.signInWithPassword({email:$("li-email").value.trim(),password:$("li-pass").value});
+  if(r.error)say(r.error.message);
+});
+$("logout").addEventListener("click",()=>sb.auth.signOut());
+$("refresh").addEventListener("click",async()=>{const s=(await sb.auth.getSession()).data.session;if(s)loadData(s.user.id);});
+sb.auth.onAuthStateChange((_ev,s)=>show(s));
+sb.auth.getSession().then(r=>show(r.data.session));
+</script>
+<footer>
+<p class="social">
+<a href="https://www.youtube.com/@FreeGamesSite">YouTube</a> |
+<a href="https://x.com/freegames_site">X</a> |
+<a href="https://www.instagram.com/freegames_site/">Instagram</a> |
+<a href="https://www.facebook.com/profile.php?id=61597237192242">Facebook</a>
+</p>
+<p>Free Games - honest guides about mobile games and earning from reward offers | <a href="privacy.html">Privacy Policy</a> | <a href="terms.html">Terms</a> | <a href="about.html">Contact</a></p>
+</footer>
+</body>
+</html>
