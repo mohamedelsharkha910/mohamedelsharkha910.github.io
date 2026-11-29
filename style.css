@@ -1,13 +1,13 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; background: #f7f7f9; color: #222; line-height: 1.8; }
-header { background: #1a1a2e; color: #fff; padding: 2rem 1rem 1rem; text-align: center; }
-header h1 { font-size: 2rem; margin-bottom: .3rem; }
-.tagline { color: #a8dadc; margin-bottom: 1rem; }
+body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; background: #f2f3f7; color: #222; line-height: 1.8; }
+header { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%); color: #fff; padding: 2.2rem 1rem 1.2rem; text-align: center; }
+header h1 { font-size: 2.1rem; margin-bottom: .3rem; letter-spacing: .5px; }
+.tagline { color: #a8dadc; margin-bottom: 1.1rem; }
 nav { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
-nav a { color: #fff; text-decoration: none; padding: .4rem .9rem; border-radius: 20px; background: #16213e; font-size: .95rem; }
-nav a:hover { background: #0f3460; }
-main { max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
-section { background: #fff; border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+nav a { color: #fff; text-decoration: none; padding: .4rem .95rem; border-radius: 20px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); font-size: .95rem; }
+nav a:hover { background: rgba(255,255,255,.2); }
+main { max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
+section { background: #fff; border-radius: 12px; padding: 1.6rem; margin-bottom: 1.5rem; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
 h2 { color: #0f3460; margin-bottom: .8rem; }
 h3 { margin: 1rem 0 .3rem; }
 a { color: #0f3460; }
@@ -21,3 +21,33 @@ th { background: #0f3460; color: #fff; }
 .note { background: #fff8e1; border-right: 4px solid #ffc107; padding: .8rem; border-radius: 6px; margin: 1rem 0; }
 footer { text-align: center; padding: 1.5rem; color: #666; font-size: .9rem; }
 footer a { color: #666; }
+footer .social { margin-bottom: .5rem; }
+footer .social a { color: #0f3460; font-weight: 600; text-decoration: none; }
+footer .social a:hover { text-decoration: underline; }
+
+/* Rewards Hub */
+.hero { background: linear-gradient(135deg, #0f3460 0%, #533483 100%); color: #fff; text-align: center; padding: 2.2rem 1.6rem; }
+.hero h2 { color: #fff; font-size: 1.7rem; margin-bottom: .6rem; }
+.hero p { max-width: 640px; margin: 0 auto; color: #e8e8f0; }
+.status-banner { background: #e8f4fd; border: 1px solid #b3d9f2; }
+.status-banner h2 { color: #0b5b8a; }
+.partners .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; margin-top: 1rem; }
+.card { border: 1px solid #e4e6ee; border-radius: 12px; padding: 1.1rem; display: flex; flex-direction: column; gap: .5rem; background: #fbfcfe; }
+.card-top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.card-top h3 { margin: 0; font-size: 1.1rem; color: #16213e; }
+.badge { font-size: .75rem; font-weight: 600; padding: .2rem .6rem; border-radius: 12px; white-space: nowrap; }
+.badge-review { background: #fff3cd; color: #8a6d00; border: 1px solid #ffe08a; }
+.badge-pending { background: #e2e8ff; color: #3344aa; border: 1px solid #c3ccff; }
+.badge-soon { background: #eee; color: #555; border: 1px solid #ddd; }
+.badge-live { background: #d8f5dd; color: #1c6e2c; border: 1px solid #9fe0aa; }
+.card-what { font-size: .95rem; }
+.card-note { font-size: .85rem; color: #666; }
+.card-btn { display: inline-block; text-align: center; margin-top: auto; padding: .5rem .8rem; border-radius: 8px; font-size: .9rem; font-weight: 600; text-decoration: none; }
+.card-btn-off { background: #eceff4; color: #8892a3; cursor: default; }
+.card-btn-live { background: #1c6e2c; color: #fff; }
+.how .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: 1rem; }
+.step { text-align: center; padding: 1rem; border: 1px solid #e4e6ee; border-radius: 12px; background: #fbfcfe; }
+.step-num { width: 42px; height: 42px; line-height: 42px; margin: 0 auto .6rem; border-radius: 50%; background: #0f3460; color: #fff; font-weight: 700; font-size: 1.15rem; }
+.step h3 { margin: 0 0 .4rem; }
+.faq h3 { color: #16213e; }
+.faq p { margin-bottom: .6rem; }
