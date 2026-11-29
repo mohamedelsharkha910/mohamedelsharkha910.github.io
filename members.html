@@ -53,6 +53,13 @@
 <table><thead><tr><th>Date</th><th>Offer</th><th>Points</th></tr></thead><tbody id="d-tx"><tr><td colspan="3">No activity yet.</td></tr></tbody></table>
 </section>
 
+<section id="wall2" style="display:none">
+<h2>CPAGrip offers</h2>
+<p>A second partner wall, from CPAGrip. Click the button to load the offers made for your member id. Points are added when CPAGrip confirms the completion.</p>
+<p><button id="cpa-open" class="btn">Load CPAGrip offers</button></p>
+<div id="cpa-note" class="note" style="display:none">If nothing appears, turn off your ad blocker for this page and try again.</div>
+</section>
+
 <section id="wall" style="display:none">
 <h2>Offerwall</h2>
 <p>Offers shown here come from our partner Notik. Complete them exactly as described. Completed offers can take some time to confirm.</p>
@@ -72,6 +79,8 @@ async function show(session){
   $("auth-box").style.display=on?"none":"block";
   $("dash").style.display=on?"block":"none";
   $("wall").style.display=on?"block":"none";
+  $("wall2").style.display=on?"block":"none";
+  window.__uid=on?session.user.id:null;
   if(!on){$("wall-frame").removeAttribute("src");return;}
   const uid=session.user.id;
   const f=$("wall-frame"); if(!f.src||f.src==="about:blank"||!f.src.includes(uid)) f.src=NOTIK+encodeURIComponent(uid);
@@ -97,6 +106,13 @@ $("login-form").addEventListener("submit",async e=>{
   e.preventDefault();say("");
   const r=await sb.auth.signInWithPassword({email:$("li-email").value.trim(),password:$("li-pass").value});
   if(r.error)say(r.error.message);
+});
+$("cpa-open").addEventListener("click",()=>{
+  if(!window.__uid)return;
+  const s=document.createElement("script");
+  s.src="https://playabledownload.com/script_include.php?id=1922883&tracking_id="+encodeURIComponent(window.__uid);
+  document.body.appendChild(s);
+  $("cpa-note").style.display="block";
 });
 $("logout").addEventListener("click",()=>sb.auth.signOut());
 $("refresh").addEventListener("click",async()=>{const s=(await sb.auth.getSession()).data.session;if(s)loadData(s.user.id);});
