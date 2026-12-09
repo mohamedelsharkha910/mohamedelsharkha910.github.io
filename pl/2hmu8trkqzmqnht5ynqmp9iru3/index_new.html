@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#14161a">
+<title>ورشة الوضعيات</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#14161a;color:#e8eaee;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;overflow:hidden;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.bar{position:fixed;left:0;right:0;display:flex;gap:6px;padding:8px;z-index:10;flex-wrap:wrap}
+#top{top:0;align-items:center;background:linear-gradient(#14161aee,#14161a00)}
+#bot{bottom:0;background:linear-gradient(#14161a00,#14161add)}
+button{font-family:inherit;font-size:15px;padding:10px 13px;border-radius:12px;border:1px solid #2f3540;background:#1e232b;color:#e8eaee;min-height:44px}
+button.on{background:#2f6df6;border-color:#2f6df6;color:#fff}
+#sel{font-size:15px;font-weight:700;margin-inline-start:auto;padding:0 8px;color:#ffd54a}
+#panel{position:fixed;left:8px;right:8px;bottom:70px;background:#1a1e25;border:1px solid #2f3540;border-radius:14px;padding:10px;z-index:11;display:none;max-height:58vh;overflow:auto}
+#panel.open{display:block}
+input[type=text]{font-family:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid #2f3540;background:#11141a;color:#fff;width:100%}
+.row{display:flex;gap:6px;margin:8px 0;align-items:center}
+.item{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px;border:1px solid #2a2f38;border-radius:10px;margin:6px 0}
+.item b{font-size:15px;font-weight:600}
+.small{font-size:13px;color:#9aa4b2;line-height:1.5}
+.sl{display:flex;flex-direction:column;gap:2px;margin:10px 0}
+.sl span{font-size:15px;font-weight:600}
+.sl input[type=range]{width:100%;height:44px;-webkit-appearance:none;background:#11141a;border-radius:12px;border:1px solid #2f3540}
+.sl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:40px;border-radius:50%;background:#2f6df6;border:2px solid #fff}
+#hint{position:fixed;top:58px;left:8px;right:8px;text-align:center;font-size:12.5px;color:#9aa4b2;z-index:9;pointer-events:none}
+#msg{position:fixed;top:50%;left:0;right:0;text-align:center;font-size:16px;color:#ffd54a;z-index:20;pointer-events:none;opacity:0;transition:opacity .2s}
+#msg.on{opacity:1}
+textarea{width:100%;height:90px;font-size:11px;background:#11141a;color:#cfd6e0;border:1px solid #2f3540;border-radius:10px;padding:6px;direction:ltr}
+</style>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="bar" id="top">
+  <button id="bm">رجل</button>
+  <button id="bf">امرأة</button>
+  <div id="sel">الحوض</div>
+</div>
+<div id="hint">المس مفصل وحرّكه بإصبعك · اسحب في الفراغ لتدوير الكاميرا · بإصبعين تقريب</div>
+<div class="bar" id="bot">
+  <button id="bStates">وضعية جاهزة</button>
+  <button id="bSliders">مؤشرات</button>
+  <button id="bMove">تحريك الجسم</button>
+  <button id="bAdv">متقدم</button>
+  <button id="bMotion">حركة</button>
+  <button id="bSave">حفظ</button>
+  <button id="bList">المحفوظة</button>
+  <button id="bExp">تصدير</button>
+  <button id="bReset">الأصل</button>
+</div>
+<div id="panel"></div>
+<div id="msg"></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from './jsm/loaders/GLTFLoader.js';
+
+const BONES=["pelvis","spine_01","spine_02","spine_03","neck_01","Head","clavicle_l","upperarm_l","lowerarm_l","hand_l","clavicle_r","upperarm_r","lowerarm_r","hand_r","thigh_l","calf_l","foot_l","thigh_r","calf_r","foot_r"];
+const AR={pelvis:"الحوض",spine_01:"أسفل الظهر",spine_02:"وسط الظهر",spine_03:"أعلى الظهر",neck_01:"الرقبة",Head:"الرأس",clavicle_l:"الكتف الأيسر",upperarm_l:"العضد الأيسر",lowerarm_l:"المرفق الأيسر",hand_l:"الكف الأيسر",clavicle_r:"الكتف الأيمن",upperarm_r:"العضد الأيمن",lowerarm_r:"المرفق الأيمن",hand_r:"الكف الأيمن",thigh_l:"الفخذ الأيسر",calf_l:"الركبة اليسرى",foot_l:"القدم اليسرى",thigh_r:"الفخذ الأيمن",calf_r:"الركبة اليمنى",foot_r:"القدم اليمنى"};
+const URLS={male:'./m/male_casual_parted.gltf',female:'./f/female_casual.gltf'};
+const LIMBS={arm_l:{root:'upperarm_l',mid:'lowerarm_l',end:'hand_l'},arm_r:{root:'upperarm_r',mid:'lowerarm_r',end:'hand_r'},leg_l:{root:'thigh_l',mid:'calf_l',end:'foot_l'},leg_r:{root:'thigh_r',mid:'calf_r',end:'foot_r'}};
+const LIMBH=['hand_l','hand_r','lowerarm_l','lowerarm_r','foot_l','foot_r','calf_l','calf_r'];
+const ARMB={hand_l:'arm_l',lowerarm_l:'arm_l',hand_r:'arm_r',lowerarm_r:'arm_r',foot_l:'leg_l',calf_l:'leg_l',foot_r:'leg_r',calf_r:'leg_r'};
+
+const canvas=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.setSize(window.innerWidth,window.innerHeight,false);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x1a1e25);
+const camera=new THREE.PerspectiveCamera(38,window.innerWidth/window.innerHeight,0.05,60);
+scene.add(new THREE.HemisphereLight(0xffffff,0x50556a,1.35));
+const dl1=new THREE.DirectionalLight(0xffffff,2.0); dl1.position.set(2.5,4,3); scene.add(dl1);
+const dl2=new THREE.DirectionalLight(0xffffff,1.0); dl2.position.set(-3,2.5,-2.5); scene.add(dl2);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(8,8),new THREE.MeshStandardMaterial({color:0x23272f,roughness:1}));
+floor.rotation.x=-Math.PI/2; floor.position.y=-0.002; scene.add(floor);
+const grid=new THREE.GridHelper(8,32,0x3d4553,0x2b3038); scene.add(grid);
+
+let yaw=0.42,pitch=0.16,dist=3.25;
+const target=new THREE.Vector3(0,0.92,0);
+function updCam(){
+  const cp=Math.cos(pitch);
+  camera.position.set(target.x+dist*cp*Math.sin(yaw),target.y+dist*Math.sin(pitch),target.z+dist*cp*Math.cos(yaw));
+  camera.lookAt(target);
+}
+updCam();
+
+const figure=new THREE.Group(); scene.add(figure);
+let cur='male';
+const loaded={male:null,female:null};
+const bones={}, rest={}, meshes=[];
+let sel=null, moveMode=false, adv=false, limbDrag=null;
+
+const hGeo=new THREE.SphereGeometry(1,12,10);
+const handles=[];
+function addHandle(name,kind){
+  const m=new THREE.Mesh(hGeo,new THREE.MeshBasicMaterial({color:0x5aa0ff,transparent:true,opacity:0.5,depthTest:false}));
+  m.userData.bone=name; m.userData.kind=kind; m.visible=false; m.renderOrder=20; scene.add(m); handles.push(m);
+}
+for(const n of LIMBH) addHandle(n,'limb');
+addHandle('Head','limb'); addHandle('pelvis','body');
+for(const n of BONES) addHandle(n,'joint');
+
+const loader=new GLTFLoader();
+function loadBody(kind){
+  return new Promise((res,rej)=>{ loader.load(URLS[kind],(g)=>{ g.scene.traverse((o)=>{ if(o.isMesh||o.isSkinnedMesh){o.frustumCulled=false;} }); res(g.scene); },undefined,rej); });
+}
+function bind(kind){
+  const root=loaded[kind];
+  if(!root) return;
+  meshes.length=0;
+  for(const n of BONES){ let b=null; root.traverse((o)=>{ if(!b && o.name===n) b=o; }); if(b) bones[n]=b; }
+  for(const n of BONES){ if(bones[n]) rest[n]=bones[n].quaternion.clone(); }
+  root.traverse((o)=>{ if(o.isMesh||o.isSkinnedMesh) meshes.push(o); });
+}
+function setBody(kind){
+  cur=kind;
+  for(const k of ['male','female']){ if(loaded[k]) loaded[k].visible=(k===kind); }
+  for(const n in bones) delete bones[n];
+  bind(kind);
+  sel=null; document.getElementById('sel').textContent='—';
+  document.getElementById('bm').classList.toggle('on',kind==='male');
+  document.getElementById('bf').classList.toggle('on',kind==='female');
+  refreshHandles();
+}
+function refreshHandles(){
+  for(const h of handles){
+    const n=h.userData.bone, k=h.userData.kind;
+    const on = !!bones[n] && !moveMode && (k!=='joint' || adv);
+    h.visible=on;
+    const hot = (n===sel);
+    h.material.color.set(hot?0xffd54a:(k==='joint'?0x7f8ea8:0x5aa0ff));
+    h.material.opacity=hot?0.95:(k==='joint'?0.45:0.55);
+  }
+}
+
+// ---- world-space bone aiming ----
+const _a=new THREE.Vector3(),_b=new THREE.Vector3(),_c=new THREE.Vector3(),_q=new THREE.Quaternion(),_pq=new THREE.Quaternion(),_nq=new THREE.Quaternion();
+function bonePos(b,out){ b.getWorldPosition(out); return out; }
+function segDir(b,out){
+  const kids=b.children.filter(c=>c.isBone);
+  if(!kids.length) return out.set(0,1,0);
+  bonePos(b,_a); bonePos(kids[0],_b);
+  return out.subVectors(_b,_a).normalize();
+}
+function aimWorld(b,dir){
+  segDir(b,_c);
+  _q.setFromUnitVectors(_c,dir.clone().normalize());
+  b.getWorldQuaternion(_nq);
+  _nq.premultiply(_q);
+  b.parent.getWorldQuaternion(_pq);
+  b.quaternion.copy(_pq.invert().multiply(_nq)).normalize();
+  b.updateWorldMatrix(false,true);
+}
+function rotWorld(b,axis,ang){
+  _q.setFromAxisAngle(axis,ang);
+  b.getWorldQuaternion(_nq); _nq.premultiply(_q);
+  b.parent.getWorldQuaternion(_pq);
+  b.quaternion.copy(_pq.invert().multiply(_nq)).normalize();
+  b.updateWorldMatrix(false,true);
+}
+function solveLimb(key,targetW){
+  const L=LIMBS[key]; if(!L) return;
+  const r=bones[L.root], m=bones[L.mid], e=bones[L.end];
+  if(!r||!m||!e) return;
+  const root=bonePos(r,new THREE.Vector3());
+  const mid=bonePos(m,new THREE.Vector3());
+  const end=bonePos(e,new THREE.Vector3());
+  const l1=root.distanceTo(mid), l2=mid.distanceTo(end);
+  if(l1<1e-4||l2<1e-4) return;
+  const to=targetW.clone().sub(root);
+  let d=to.length(); if(d<1e-4) return;
+  const dir=to.clone().normalize();
+  d=Math.min(Math.max(d,Math.abs(l1-l2)+0.02),l1+l2-0.02);
+  const cur=mid.clone().sub(root).normalize();
+  let perp=cur.clone().sub(dir.clone().multiplyScalar(cur.dot(dir)));
+  if(perp.lengthSq()<1e-6){
+    perp=new THREE.Vector3(0,0,1).cross(dir);
+    if(perp.lengthSq()<1e-6) perp=new THREE.Vector3(0,1,0);
+  }
+  perp.normalize();
+  const cosA=Math.min(1,Math.max(-1,(l1*l1+d*d-l2*l2)/(2*l1*d)));
+  const a=Math.acos(cosA);
+  const midPos=root.clone().addScaledVector(dir,l1*Math.cos(a)).addScaledVector(perp,l1*Math.sin(a));
+  aimWorld(r,midPos.clone().sub(root).normalize());
+  const m2=bonePos(m,new THREE.Vector3());
+  aimWorld(m,targetW.clone().sub(m2).normalize());
+}
+
+// ---- input ----
+const ray=new THREE.Raycaster();
+const ndc=new THREE.Vector2();
+function ndcOf(x,y){
+  const r=canvas.getBoundingClientRect();
+  ndc.set(((x-r.left)/r.width)*2-1,-(((y-r.top)/r.height)*2-1));
+  return ndc;
+}
+function pickHandle(x,y){
+  ray.setFromCamera(ndcOf(x,y),camera);
+  const vis=handles.filter(h=>h.visible);
+  const hits=ray.intersectObjects(vis,false);
+  return hits.length?hits[0].object:null;
+}
+function pickBody(x,y){
+  ray.setFromCamera(ndcOf(x,y),camera);
+  const hits=ray.intersectObjects(meshes,true);
+  if(!hits.length) return null;
+  const p=hits[0].point;
+  let best=null,bestD=1e9;
+  for(const n of LIMBH){
+    const b=bones[n]; if(!b) continue;
+    bonePos(b,_a);
+    const d=_a.distanceTo(p);
+    if(d<bestD){ bestD=d; best=n; }
+  }
+  return {point:p,bone:best,dist:bestD};
+}
+const dragPlane=new THREE.Plane();
+const ptrs=new Map();
+let dragMode=null,pStart=new THREE.Vector3(),pNow=new THREE.Vector3(),startD=0,curLimb=null;
+const ray2=new THREE.Raycaster();
+
+function planeTarget(x,y){
+  ray2.setFromCamera(ndcOf(x,y),camera);
+  const p=new THREE.Vector3();
+  return ray2.ray.intersectPlane(dragPlane,p)?p:null;
+}
+
+canvas.addEventListener('pointerdown',(e)=>{
+  canvas.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===1){
+    const h=pickHandle(e.clientX,e.clientY);
+    if(moveMode){ dragMode='move'; return; }
+    if(h){
+      const n=h.userData.bone;
+      if(h.userData.kind==='body'){ dragMode='body'; pStart.copy(figure.position); }
+      else if(h.userData.kind==='joint'){ if(playing) stopPlay(); sel=n; dragMode='rot'; document.getElementById('sel').textContent=AR[n]||n; refreshHandles(); }
+      else { if(playing) stopPlay(); curLimb=ARMB[n]; startLimbDrag(n,e); }
+      return;
+    }
+    const bd=pickBody(e.clientX,e.clientY);
+    if(bd && bd.bone){ if(playing) stopPlay(); curLimb=ARMB[bd.bone]; startLimbDrag(bd.bone,e,bd.point); return; }
+    dragMode='orbit';
+  } else if(ptrs.size===2){
+    const a=Array.from(ptrs.values());
+    startD=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+    dragMode='pinch';
+  }
+},{passive:true});
+
+function startLimbDrag(boneName,e,point){
+  const L=LIMBS[ARMB[boneName]];
+  dragMode='limb';
+  const end=bonePos(bones[L.end],new THREE.Vector3());
+  const anchor=point||end;
+  const nrm=new THREE.Vector3(); camera.getWorldDirection(nrm);
+  dragPlane.setFromNormalAndCoplanarPoint(nrm,anchor);
+  pStart.copy(anchor); pNow.copy(anchor);
+  sel=boneName;
+  document.getElementById('sel').textContent=AR[boneName]||boneName;
+  refreshHandles();
+}
+
+canvas.addEventListener('pointermove',(e)=>{
+  const p=ptrs.get(e.pointerId);
+  if(!p) return;
+  const dx=e.clientX-p.x, dy=e.clientY-p.y;
+  p.x=e.clientX; p.y=e.clientY;
+  if(dragMode==='pinch'&&ptrs.size>=2){
+    const a=Array.from(ptrs.values());
+    const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+    if(startD>0&&d>0) dist=Math.min(8,Math.max(1.1,dist*(startD/d)));
+    startD=d; return;
+  }
+  if(dragMode==='limb'&&curLimb){
+    const t=planeTarget(e.clientX,e.clientY);
+    if(t) solveLimb(curLimb,t);
+  }
+  else if(dragMode==='rot'&&sel&&bones[sel]){
+    const right=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,0).normalize();
+    const up=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,1).normalize();
+    rotWorld(bones[sel],up,dx*0.0075);
+    rotWorld(bones[sel],right,dy*0.0075);
+  }
+  else if(dragMode==='body'){
+    const right=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,0); right.y=0; right.normalize();
+    const fwd=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,2); fwd.y=0; fwd.normalize();
+    figure.position.addScaledVector(right,dx*0.0045).addScaledVector(fwd,-dy*0.0045);
+  }
+  else if(dragMode==='orbit'){ yaw-=dx*0.008; pitch=Math.max(-0.7,Math.min(1.1,pitch+dy*0.006)); }
+  else if(dragMode==='move'){ yaw-=dx*0.008; }
+},{passive:true});
+function endPtr(e){ ptrs.delete(e.pointerId); if(ptrs.size===0){ dragMode=null; curLimb=null; } else if(ptrs.size===1){ dragMode='orbit'; } }
+canvas.addEventListener('pointerup',endPtr);
+canvas.addEventListener('pointercancel',endPtr);
+
+// ---- sliders (delta on top of whatever the pose is) ----
+const SLIDERS=[
+ {id:'sKnee',label:'ثني الركبة',apply:(d)=>legBend(d)},
+ {id:'sElbow',label:'ثني الكوع',apply:(d)=>elbowBend(d)},
+ {id:'sHip',label:'ثني الورك',apply:(d)=>hipBend(d)},
+ {id:'sSpine',label:'انحناء الظهر',apply:(d)=>spineBend(d)},
+ {id:'sHead',label:'لف الراس',apply:(d)=>headTurn(d)},
+ {id:'sFold',label:'يوطي',apply:(d)=>fold(d)}
+];
+const sliderPrev={};
+function axX(){ return new THREE.Vector3(1,0,0).applyQuaternion(figure.quaternion).normalize(); }
+function axY(){ return new THREE.Vector3(0,1,0).applyQuaternion(figure.quaternion).normalize(); }
+function legBend(d){ for(const s of ['_l','_r']){ if(bones['calf'+s]) rotWorld(bones['calf'+s],axX(),d); } }
+function elbowBend(d){ for(const s of ['_l','_r']){ if(bones['lowerarm'+s]) rotWorld(bones['lowerarm'+s],axX(),d); } }
+function hipBend(d){ for(const s of ['_l','_r']){ if(bones['thigh'+s]) rotWorld(bones['thigh'+s],axX(),d); } }
+function spineBend(d){ for(const n of ['spine_01','spine_02','spine_03']) if(bones[n]) rotWorld(bones[n],axX(),d/3); }
+function headTurn(d){ if(bones['Head']) rotWorld(bones['Head'],axY(),d); }
+function fold(d){ hipBend(d*0.7); spineBend(d*1.4); if(bones['pelvis']) rotWorld(bones['pelvis'],axX(),d*0.2); }
+function buildSliders(){
+  let h='<div class="small">اسحب المؤشر وتسحب معاه</div>';
+  for(const s of SLIDERS){
+    h+='<div class="sl"><span>'+s.label+'</span><input type="range" id="'+s.id+'" min="-100" max="100" value="0" step="1"></div>';
+  }
+  h+='<div class="row"><button id="sclr">صفّر المؤشرات</button></div>';
+  openPanel(h);
+  for(const s of SLIDERS){
+    sliderPrev[s.id]=0;
+    const el=document.getElementById(s.id);
+    el.oninput=()=>{
+      if(playing) stopPlay();
+      const v=parseFloat(el.value);
+      s.apply((v-sliderPrev[s.id])*0.012);
+      sliderPrev[s.id]=v;
+    };
+  }
+  document.getElementById('sclr').onclick=()=>{ for(const s of SLIDERS){ document.getElementById(s.id).value=0; sliderPrev[s.id]=0; } };
+}
+
+// ---- base states ----
+function armsDown(){
+  aimWorld(bones['upperarm_l'],new THREE.Vector3(0.22,-1,0.05));
+  aimWorld(bones['upperarm_r'],new THREE.Vector3(-0.22,-1,0.05));
+  aimWorld(bones['lowerarm_l'],new THREE.Vector3(0.18,-1,0.12));
+  aimWorld(bones['lowerarm_r'],new THREE.Vector3(-0.18,-1,0.12));
+}
+function setState(k){
+  if(playing) stopPlay();
+  for(const n of BONES){ if(bones[n]&&rest[n]) bones[n].quaternion.copy(rest[n]); }
+  figure.position.set(0,0,0); figure.quaternion.identity();
+  for(const s of SLIDERS){ const el=document.getElementById(s.id); if(el){ el.value=0; } sliderPrev[s.id]=0; }
+  figure.updateWorldMatrix(false,true);
+  if(k==='stand'){ armsDown(); }
+  else if(k==='sit'){
+    figure.position.y=-0.46;
+    hipBend(-1.45); legBend(1.5); spineBend(0.12); armsDown();
+  }
+  else if(k==='back'){
+    figure.quaternion.setFromAxisAngle(new THREE.Vector3(1,0,0),-Math.PI/2);
+    figure.position.y=0.18;
+    figure.updateWorldMatrix(false,true);
+    armsDown(); legBend(0.05);
+  }
+  else if(k==='front'){
+    figure.quaternion.setFromAxisAngle(new THREE.Vector3(1,0,0),Math.PI/2);
+    figure.position.y=0.18;
+    figure.updateWorldMatrix(false,true);
+    armsDown(); headTurn(0.6);
+  }
+  else if(k==='fold'){
+    fold(1.25); hipBend(-0.15); armsDown();
+  }
+  sel=null; document.getElementById('sel').textContent='—'; refreshHandles();
+}
+
+const KEY='sg_pose_lab_v1';
+function allPoses(){ try{ return JSON.parse(localStorage.getItem(KEY))||[]; }catch(e){ return []; } }
+function savePoses(l){ try{ localStorage.setItem(KEY,JSON.stringify(l)); }catch(e){ flash('لم يتم الحفظ'); } }
+function flash(t){ const m=document.getElementById('msg'); m.textContent=t; m.classList.add('on'); setTimeout(()=>m.classList.remove('on'),1400); }
+
+const MOTIONS={none:'بدون حركة',hip:'دفع الحوض',bridge:'صعود الأرداف',catcow:'قطة وبقر',knee:'رفع الركبة',sway:'تمايل',arms:'رفع الذراعين'};
+let motion={type:'none',dur:2,speed:1};
+let playing=false,t0=0;
+let baseQ={},basePos=new THREE.Vector3();
+
+function applyMotion(ph){
+  const s0=Math.sin(ph);
+  if(motion.type==='hip'){ rotWorld(bones['pelvis'],axX(),0.30*s0); rotWorld(bones['spine_01'],axX(),-0.12*s0); }
+  else if(motion.type==='bridge'){ figure.position.y=basePos.y+0.06*(0.5-0.5*Math.cos(ph)); rotWorld(bones['pelvis'],axX(),-0.18*s0); }
+  else if(motion.type==='catcow'){ rotWorld(bones['spine_01'],axX(),0.16*s0); rotWorld(bones['spine_02'],axX(),0.16*Math.sin(ph+0.5)); rotWorld(bones['spine_03'],axX(),0.11*Math.sin(ph+1.0)); }
+  else if(motion.type==='knee'){ rotWorld(bones['thigh_l'],axX(),-0.55*Math.max(0,s0)); rotWorld(bones['calf_l'],axX(),0.65*Math.max(0,s0)); rotWorld(bones['thigh_r'],axX(),-0.55*Math.max(0,-s0)); rotWorld(bones['calf_r'],axX(),0.65*Math.max(0,-s0)); }
+  else if(motion.type==='sway'){ rotWorld(bones['pelvis'],new THREE.Vector3(0,0,1).applyQuaternion(figure.quaternion),0.10*s0); }
+  else if(motion.type==='arms'){ rotWorld(bones['upperarm_l'],new THREE.Vector3(0,0,1).applyQuaternion(figure.quaternion),-0.45*Math.max(0,s0)); rotWorld(bones['upperarm_r'],new THREE.Vector3(0,0,1).applyQuaternion(figure.quaternion),0.45*Math.max(0,s0)); }
+}
+function startPlay(){
+  if(motion.type==='none'){ flash('اختر حركة أولاً'); return; }
+  baseQ={}; for(const n of BONES){ if(bones[n]) baseQ[n]=bones[n].quaternion.clone(); }
+  basePos.copy(figure.position);
+  t0=performance.now(); playing=true;
+}
+function stopPlay(){
+  playing=false;
+  for(const n in baseQ){ if(bones[n]) bones[n].quaternion.copy(baseQ[n]); }
+  figure.position.copy(basePos);
+}
+function basePosForSave(){ return playing?basePos:figure.position; }
+function snapshot(name){
+  const b={};
+  for(const n of BONES){ if(bones[n]) b[n]=[bones[n].quaternion.x,bones[n].quaternion.y,bones[n].quaternion.z,bones[n].quaternion.w]; }
+  const bp=basePosForSave();
+  return {format:'streetgangs-pose-v1',name:name,body:cur,bones:b,root:{p:[bp.x,bp.y,bp.z],q:[figure.quaternion.x,figure.quaternion.y,figure.quaternion.z,figure.quaternion.w]},motion:{type:motion.type,dur:motion.dur,speed:motion.speed}};
+}
+function applyPose(p){
+  if(p.body&&p.body!==cur&&loaded[p.body]) setBody(p.body);
+  if(p.bones){ for(const n of BONES){ if(bones[n]&&p.bones[n]) bones[n].quaternion.set(p.bones[n][0],p.bones[n][1],p.bones[n][2],p.bones[n][3]).normalize(); } }
+  if(p.root){ if(p.root.p) figure.position.set(p.root.p[0],p.root.p[1],p.root.p[2]); if(p.root.q) figure.quaternion.set(p.root.q[0],p.root.q[1],p.root.q[2],p.root.q[3]); }
+  if(p.motion){ motion.type=p.motion.type||'none'; motion.dur=p.motion.dur||2; motion.speed=p.motion.speed||1; } else { motion.type='none'; }
+  sel=null; document.getElementById('sel').textContent='—'; refreshHandles();
+}
+function resetPose(){
+  if(playing) stopPlay();
+  for(const n of BONES){ if(bones[n]&&rest[n]) bones[n].quaternion.copy(rest[n]); }
+  figure.position.set(0,0,0); figure.quaternion.identity();
+  for(const s of SLIDERS){ const el=document.getElementById(s.id); if(el) el.value=0; sliderPrev[s.id]=0; }
+  sel=null; document.getElementById('sel').textContent='—'; refreshHandles();
+}
+
+const panel=document.getElementById('panel');
+function openPanel(html){ panel.innerHTML=html; panel.classList.add('open'); }
+function closePanel(){ panel.classList.remove('open'); panel.innerHTML=''; }
+function motionPanel(){
+  let opts='';
+  for(const k in MOTIONS){ opts+='<option value="'+k+'"'+(motion.type===k?' selected':'')+'>'+MOTIONS[k]+'</option>'; }
+  openPanel('<div class="small">اختار حركة تحطها فوق الوضعية، وحدد المدة والسرعة، وشوفها قبل الحفظ.</div>'
+   +'<div class="row"><select id="mv" style="flex:1;font-size:16px;padding:10px;border-radius:10px;background:#11141a;color:#fff;border:1px solid #2f3540">'+opts+'</select></div>'
+   +'<div class="row"><span class="small">المدة (ثانية)</span><input type="text" id="md" value="'+motion.dur+'" style="width:80px;text-align:center"></div>'
+   +'<div class="row"><span class="small">السرعة</span><input type="text" id="ms" value="'+motion.speed+'" style="width:80px;text-align:center"></div>'
+   +'<div class="row"><button id="mplay">شغّل</button><button id="mstop">وقف</button><button id="mclose">إغلاق</button></div>');
+  document.getElementById('mv').onchange=(e)=>{ motion.type=e.target.value; };
+  document.getElementById('md').oninput=(e)=>{ motion.dur=Math.max(0.3,parseFloat(e.target.value)||2); };
+  document.getElementById('ms').oninput=(e)=>{ motion.speed=Math.max(0.2,parseFloat(e.target.value)||1); };
+  document.getElementById('mplay').onclick=startPlay;
+  document.getElementById('mstop').onclick=stopPlay;
+  document.getElementById('mclose').onclick=closePanel;
+}
+
+document.getElementById('bm').onclick=()=>{ if(loaded.male) setBody('male'); };
+document.getElementById('bf').onclick=()=>{ if(loaded.female) setBody('female'); };
+document.getElementById('bReset').onclick=()=>{ resetPose(); flash('رجع للأصل'); };
+document.getElementById('bMove').onclick=(e)=>{
+  moveMode=!moveMode; e.currentTarget.classList.toggle('on',moveMode); refreshHandles();
+  if(moveMode){ openPanel('<div class="small">اسحب بإصبعك لتحريك الجسم في المكان.</div><div class="row"><input type="range" id="ry" min="0" max="360" value="0" style="flex:1"></div><div class="row"><button id="rc">صفّر اللفة</button></div>');
+    document.getElementById('ry').oninput=(ev)=>{ figure.rotation.y=parseFloat(ev.target.value)*Math.PI/180; };
+    document.getElementById('rc').onclick=()=>{ document.getElementById('ry').value=0; figure.rotation.y=0; };
+  } else closePanel();
+};
+document.getElementById('bAdv').onclick=(e)=>{ adv=!adv; e.currentTarget.classList.toggle('on',adv); refreshHandles(); flash(adv?'المفاصل ظاهرة':'المفاصل مخفية'); };
+document.getElementById('bStates').onclick=()=>{
+  openPanel('<div class="small">ابدأ من واحدة من دول وبعدين عدّل</div>'
+   +'<div class="row"><button data-st="stand">واقف</button><button data-st="sit">قاعد</button></div>'
+   +'<div class="row"><button data-st="back">نايم على ضهره</button><button data-st="front">نايم على بطنه</button></div>'
+   +'<div class="row"><button data-st="fold">يوطي</button><button id="stc">إغلاق</button></div>');
+  panel.querySelectorAll('[data-st]').forEach(b=>{ b.onclick=()=>{ setState(b.getAttribute('data-st')); closePanel(); }; });
+  document.getElementById('stc').onclick=closePanel;
+};
+document.getElementById('bSliders').onclick=buildSliders;
+document.getElementById('bMotion').onclick=motionPanel;
+document.getElementById('bSave').onclick=()=>{
+  openPanel('<div class="small">اكتب اسم الوضعية بالعربي</div><div class="row"><input type="text" id="pn" placeholder="مثال: نايم ووشه للأرض"></div><div class="row"><button id="pok">احفظ الوضعية</button><button id="pc">إلغاء</button></div>');
+  const inp=document.getElementById('pn'); inp.focus();
+  document.getElementById('pc').onclick=closePanel;
+  document.getElementById('pok').onclick=()=>{
+    const nm=(inp.value||'').trim();
+    if(!nm){ flash('اكتب اسماً'); return; }
+    const l=allPoses(); l.push(snapshot(nm)); savePoses(l); closePanel(); flash('اتحفظت: '+nm);
+  };
+};
+document.getElementById('bList').onclick=()=>{
+  const l=allPoses();
+  let h='<div class="small">الوضعيات المحفوظة ('+l.length+')</div>';
+  if(!l.length) h+='<div class="item"><span class="small">لا يوجد شيء محفوظ بعد</span></div>';
+  l.forEach((p,i)=>{ h+='<div class="item"><b>'+(p.name||'بدون اسم')+'</b><span><button data-op="'+i+'">افتح</button> <button data-del="'+i+'">حذف</button></span></div>'; });
+  h+='<div class="row"><button id="pc2">إغلاق</button></div>';
+  openPanel(h);
+  document.getElementById('pc2').onclick=closePanel;
+  panel.querySelectorAll('[data-op]').forEach(btn=>{ btn.onclick=()=>{ applyPose(allPoses()[parseInt(btn.getAttribute('data-op'),10)]); closePanel(); flash('اتفتحت'); }; });
+  panel.querySelectorAll('[data-del]').forEach(btn=>{ btn.onclick=()=>{ const l2=allPoses(); l2.splice(parseInt(btn.getAttribute('data-del'),10),1); savePoses(l2); document.getElementById('bList').click(); }; });
+};
+document.getElementById('bExp').onclick=()=>{
+  const l=allPoses();
+  if(!l.length){ flash('لا يوجد شيء للتصدير'); return; }
+  const data=JSON.stringify({format:'streetgangs-poses-v1',poses:l},null,1);
+  openPanel('<div class="small">انسخ النص ده أو نزّله كملف.</div><div class="row"><textarea id="tx" readonly>'+data.replace(/</g,'&lt;')+'</textarea></div><div class="row"><button id="dl">نزّل ملف</button><button id="cp">انسخ</button><button id="pc3">إغلاق</button></div>');
+  document.getElementById('pc3').onclick=closePanel;
+  document.getElementById('dl').onclick=()=>{ const blob=new Blob([data],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='poses.json'; document.body.appendChild(a); a.click(); a.remove(); };
+  document.getElementById('cp').onclick=async()=>{ try{ await navigator.clipboard.writeText(data); flash('اتنسخ'); }catch(e){ document.getElementById('tx').select(); flash('حدد وانسخ يدوي'); } };
+};
+
+function frame(){
+  requestAnimationFrame(frame);
+  if(playing&&bones.pelvis){
+    const el=(performance.now()-t0)/1000;
+    const cyc=Math.max(0.2,motion.dur/Math.max(0.1,motion.speed));
+    const ph=2*Math.PI*(el/cyc);
+    for(const n of BONES){ if(bones[n]&&baseQ[n]) bones[n].quaternion.copy(baseQ[n]); }
+    figure.position.copy(basePos);
+    applyMotion(ph);
+  }
+  updCam();
+  for(const h of handles){
+    const n=h.userData.bone;
+    if(!bones[n]||!h.visible) continue;
+    bones[n].getWorldPosition(h.position);
+    const d=camera.position.distanceTo(h.position);
+    const r=Math.max(0.028,d*(h.userData.kind==='joint'?0.016:0.026));
+    h.scale.setScalar(r);
+  }
+  renderer.render(scene,camera);
+}
+window.addEventListener('resize',()=>{ camera.aspect=window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth,window.innerHeight,false); });
+
+frame();
+window.__lab={scene:scene,camera:camera,renderer:renderer,figure:figure,bones:bones,get loaded(){return loaded;},save:snapshot,apply:applyPose,play:startPlay,stop:stopPlay,setMotion:(t,d,sp)=>{motion.type=t;motion.dur=d;motion.speed=sp;},getMotion:()=>({type:motion.type,dur:motion.dur,speed:motion.speed,playing:playing}),poses:allPoses,reset:resetPose,state:setState,solve:solveLimb,setAdv:(v)=>{adv=v;refreshHandles();},sliders:()=>SLIDERS.map(s=>s.id)};
+Promise.all([loadBody('male'),loadBody('female')]).then((rs)=>{
+  loaded.male=rs[0]; loaded.female=rs[1];
+  figure.add(loaded.male); figure.add(loaded.female);
+  setBody('male'); setState('stand');
+  window.__labReady=true;
+}).catch((e)=>{
+  document.getElementById('msg').textContent='مش راضي يحمّل الشخصية: '+(e&&e.message?e.message:e);
+  document.getElementById('msg').classList.add('on');
+});
+</script>
+</body>
+</html>
