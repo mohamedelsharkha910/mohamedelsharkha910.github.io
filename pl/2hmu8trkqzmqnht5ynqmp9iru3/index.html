@@ -123,8 +123,9 @@ function addHandle(name,kind){
   scene.add(m); handles.push(m);
 }
 for(const n of LIMBH) addHandle(n,'limb');
-addHandle('Head','limb'); addHandle('pelvis','body');
-for(const n of BONES) addHandle(n,'joint');
+// head and waist are always-visible turning handles: they must rotate, not drag the whole body
+addHandle('Head','rot'); addHandle('spine_01','rot');
+for(const n of BONES){ if(n==='Head'||n==='spine_01') continue; addHandle(n,'joint'); }
 
 const loader=new GLTFLoader();
 function loadBody(kind){
@@ -296,7 +297,7 @@ canvas.addEventListener('pointerdown',(e)=>{
     if(h){
       const n=h.userData.bone;
       if(h.userData.kind==='body'){ dragMode='body'; pStart.copy(figure.position); }
-      else if(h.userData.kind==='joint'){ if(playing) stopPlay(); sel=n; dragMode='rot'; document.getElementById('sel').textContent=AR[n]||n; refreshHandles(); }
+      else if(h.userData.kind==='joint'||h.userData.kind==='rot'){ if(playing) stopPlay(); sel=n; dragMode='rot'; document.getElementById('sel').textContent=AR[n]||n; refreshHandles(); }
       else { if(playing) stopPlay(); curLimb=ARMB[n]; startLimbDrag(n,e); }
       return;
     }
