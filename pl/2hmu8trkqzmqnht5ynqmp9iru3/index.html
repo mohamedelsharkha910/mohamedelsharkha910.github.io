@@ -787,6 +787,38 @@ Promise.all([loadBody('male'),loadBody('female')]).then((rs)=>{
   document.getElementById('msg').textContent='مش راضي يحمّل الشخصية: '+(e&&e.message?e.message:e);
   document.getElementById('msg').classList.add('on');
 });
+
+// --- real library, served from the game files, not from this browser ---
+const LIBFILES=['poses.json','his_poses.json'];
+let LIB=[];
+function renderLib(){
+  let w=document.getElementById('libwrap');
+  if(!w){ w=document.createElement('div'); w.id='libwrap'; document.getElementById('bot').prepend(w); }
+  w.innerHTML='';
+  const h=document.createElement('div'); h.className='small';
+  h.textContent='مكتبة اللعبة: '+LIB.length+' وضعية (من ملفات اللعبة)';
+  w.appendChild(h);
+  LIB.forEach((p,ix)=>{
+    const b=document.createElement('button'); b.textContent=(p.name||'?');
+    b.onclick=()=>{
+      applyPose(p);
+      const mt=(p.motion&&p.motion.type)||'none';
+      if(mt!=='none'&&typeof startPlay==='function'){ startPlay(); }
+      else if(typeof stopPlay==='function'){ stopPlay(); }
+      flash((p.name||'')+' · '+(MOTIONS[mt]||'بدون حركة'));
+    };
+    w.appendChild(b);
+  });
+}
+async function loadLib(){
+  for(const f of LIBFILES){
+    try{ const r=await fetch(f,{cache:'no-store'}); if(!r.ok){ console.log('lib miss',f,r.status); continue; }
+      const d=await r.json(); for(const p of (d.poses||[])) LIB.push(p);
+    }catch(e){ console.log('lib err',f,e); }
+  }
+  renderLib();
+}
+loadLib();
 </script>
 </body>
 </html>
