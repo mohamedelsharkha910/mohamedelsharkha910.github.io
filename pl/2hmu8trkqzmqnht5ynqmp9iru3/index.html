@@ -89,7 +89,13 @@ const floor=new THREE.Mesh(new THREE.PlaneGeometry(8,8),new THREE.MeshStandardMa
 floor.rotation.x=-Math.PI/2; floor.position.y=-0.002; scene.add(floor);
 const grid=new THREE.GridHelper(8,32,0x3d4553,0x2b3038); scene.add(grid);
 
-let yaw=0.42,pitch=0.16,dist=3.25;
+let yaw=0.42,pitch=0.16,dist=3.25,userZoomed=false;
+function fitDist(){
+  const vfov=camera.fov*Math.PI/180;
+  const byH=2.45/(2*Math.tan(vfov/2));
+  const byW=1.95/(2*Math.tan(vfov/2)*Math.max(0.3,camera.aspect));
+  return Math.max(byH,byW,2.2);
+}
 const target=new THREE.Vector3(0,0.92,0);
 function updCam(){
   const cp=Math.cos(pitch);
@@ -310,7 +316,7 @@ canvas.addEventListener('pointermove',(e)=>{
   if(dragMode==='pinch'&&ptrs.size>=2){
     const a=Array.from(ptrs.values());
     const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
-    if(startD>0&&d>0) dist=Math.min(8,Math.max(1.1,dist*(startD/d)));
+    if(startD>0&&d>0){ dist=Math.min(8,Math.max(1.1,dist*(startD/d))); userZoomed=true; }
     startD=d; return;
   }
   if(dragMode==='limb'){
@@ -490,6 +496,7 @@ function runCommand(text){
       if(t.indexOf(normAr(k))>=0){
         goTo(c.fn);
         out.textContent='الوضعية: '+c.name;
+        const h=document.getElementById('hint'); if(h) h.style.display='none';
         return c.name;
       }
     }
@@ -659,7 +666,9 @@ function frame(){
   }
   renderer.render(scene,camera);
 }
-window.addEventListener('resize',()=>{ camera.aspect=window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth,window.innerHeight,false); });
+function refit(){ camera.aspect=window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth,window.innerHeight,false); if(!userZoomed) dist=fitDist(); }
+window.addEventListener('resize',refit);
+refit();
 
 frame();
 window.__lab={scene:scene,camera:camera,renderer:renderer,figure:figure,bones:bones,get loaded(){return loaded;},save:snapshot,apply:applyPose,play:startPlay,stop:stopPlay,setMotion:(t,d,sp)=>{motion.type=t;motion.dur=d;motion.speed=sp;},getMotion:()=>({type:motion.type,dur:motion.dur,speed:motion.speed,playing:playing}),poses:allPoses,reset:resetPose,state:setState,cmd:runCommand,go:goTo,solve:solveLimb,dragTo:dragLimbTo,grab:(b)=>{limbGrab={key:ARMB[b],bone:b,mode:(b===LIMBS[ARMB[b]].end?'bend':'swing')};},setAdv:(v)=>{adv=v;refreshHandles();},sliders:()=>SLIDERS.map(s=>s.id)};
