@@ -54,6 +54,7 @@ textarea{width:100%;height:90px;font-size:11px;background:#11141a;color:#cfd6e0;
   <button id="bStates">وضعية جاهزة</button>
   <button id="bSliders">مؤشرات</button>
   <button id="bCloth">الجسم فقط</button>
+  <button id="bDots">النقاط</button>
   <button id="bMove">تحريك الجسم</button>
   <button id="bAdv">متقدم</button>
   <button id="bMotion">حركة</button>
@@ -110,13 +111,16 @@ const loaded={male:null,female:null};
 const bones={}, rest={}, meshes=[], clothesMeshes=[];
 const CLOTH_MATS={Tee:1,Jeans:1,Shirt:1,Shoes:1};
 let bodyOnly=false;
-let sel=null, moveMode=false, adv=false, limbDrag=null;
+let sel=null, moveMode=false, adv=false, limbDrag=null, dotsOn=true;
 
 const hGeo=new THREE.SphereGeometry(1,12,10);
 const handles=[];
 function addHandle(name,kind){
-  const m=new THREE.Mesh(hGeo,new THREE.MeshBasicMaterial({color:0x5aa0ff,transparent:true,opacity:0.5,depthTest:false}));
-  m.userData.bone=name; m.userData.kind=kind; m.visible=false; m.renderOrder=20; scene.add(m); handles.push(m);
+  const m=new THREE.Mesh(hGeo,new THREE.MeshBasicMaterial({color:0x5aa0ff,transparent:true,opacity:0.55,depthTest:false}));
+  m.userData.bone=name; m.userData.kind=kind; m.visible=false; m.renderOrder=21;
+  const rim=new THREE.Mesh(hGeo,new THREE.MeshBasicMaterial({color:0x0b0e13,transparent:true,opacity:0.85,depthTest:false}));
+  rim.scale.setScalar(1.55); rim.renderOrder=20; m.add(rim);
+  scene.add(m); handles.push(m);
 }
 for(const n of LIMBH) addHandle(n,'limb');
 addHandle('Head','limb'); addHandle('pelvis','body');
@@ -183,7 +187,7 @@ function setBody(kind){
 function refreshHandles(){
   for(const h of handles){
     const n=h.userData.bone, k=h.userData.kind;
-    const on = !!bones[n] && !moveMode && (k!=='joint' || adv);
+    const on = !!bones[n] && !moveMode && dotsOn && (k!=='joint' || adv);
     h.visible=on;
     const hot = (n===sel);
     h.material.color.set(hot?0xffd54a:(k==='joint'?0x7f8ea8:0x5aa0ff));
@@ -628,6 +632,7 @@ document.getElementById('bCloth').onclick=(e)=>{
   for(const m of clothesMeshes) m.visible=!bodyOnly;
   flash(bodyOnly?'الجسم من غير هدوم':'رجعت الهدوم');
 };
+document.getElementById('bDots').onclick=(e)=>{ dotsOn=!dotsOn; e.currentTarget.classList.toggle('on',!dotsOn); refreshHandles(); };
 document.getElementById('bAdv').onclick=(e)=>{ adv=!adv; e.currentTarget.classList.toggle('on',adv); refreshHandles(); flash(adv?'المفاصل ظاهرة':'المفاصل مخفية'); };
 document.getElementById('bStates').onclick=()=>{
   openPanel('<div class="small">ابدأ من واحدة من دول وبعدين عدّل</div>'
@@ -695,7 +700,7 @@ function frame(){
     if(!bones[n]||!h.visible) continue;
     bones[n].getWorldPosition(h.position);
     const d=camera.position.distanceTo(h.position);
-    const r=Math.max(0.028,d*(h.userData.kind==='joint'?0.016:0.026));
+    const r=Math.max(0.009,d*(h.userData.kind==='joint'?0.0055:0.0085));
     h.scale.setScalar(r);
   }
   renderer.render(scene,camera);
