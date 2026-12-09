@@ -365,13 +365,15 @@ window.addEventListener('resize',()=>{
   renderer.setSize(window.innerWidth,window.innerHeight,false);
 });
 
+frame();
+window.__lab={scene:scene,camera:camera,renderer:renderer,figure:figure,bones:bones,get loaded(){return loaded;}};
 Promise.all([loadBody('male'),loadBody('female')]).then((rs)=>{
   loaded.male=rs[0]; loaded.female=rs[1];
   figure.add(loaded.male); figure.add(loaded.female);
   setBody('male');
-  frame();
+  window.__labReady=true;
 }).catch((e)=>{
-  document.getElementById('msg').textContent='مش راضي يحمّل الشخصية';
+  document.getElementById('msg').textContent='مش راضي يحمّل الشخصية: '+(e&&e.message?e.message:e);
   document.getElementById('msg').classList.add('on');
 });
 </script>
