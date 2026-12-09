@@ -45,6 +45,7 @@ textarea{width:100%;height:90px;font-size:11px;background:#11141a;color:#cfd6e0;
 <div class="bar" id="bot">
   <button id="bStates">وضعية جاهزة</button>
   <button id="bSliders">مؤشرات</button>
+  <button id="bCloth">الجسم فقط</button>
   <button id="bMove">تحريك الجسم</button>
   <button id="bAdv">متقدم</button>
   <button id="bMotion">حركة</button>
@@ -92,7 +93,9 @@ updCam();
 const figure=new THREE.Group(); scene.add(figure);
 let cur='male';
 const loaded={male:null,female:null};
-const bones={}, rest={}, meshes=[];
+const bones={}, rest={}, meshes=[], clothesMeshes=[];
+const CLOTH_MATS={Tee:1,Jeans:1,Shirt:1,Shoes:1};
+let bodyOnly=false;
 let sel=null, moveMode=false, adv=false, limbDrag=null;
 
 const hGeo=new THREE.SphereGeometry(1,12,10);
@@ -116,6 +119,12 @@ function bind(kind){
   for(const n of BONES){ let b=null; root.traverse((o)=>{ if(!b && o.name===n) b=o; }); if(b) bones[n]=b; }
   for(const n of BONES){ if(bones[n]) rest[n]=bones[n].quaternion.clone(); }
   root.traverse((o)=>{ if(o.isMesh||o.isSkinnedMesh) meshes.push(o); });
+  clothesMeshes.length=0;
+  for(const k of ['male','female']){
+    if(!loaded[k]) continue;
+    loaded[k].traverse((o)=>{ if((o.isMesh||o.isSkinnedMesh)&&o.material&&CLOTH_MATS[o.material.name]) clothesMeshes.push(o); });
+  }
+  for(const m of clothesMeshes) m.visible=!bodyOnly;
 }
 function setBody(kind){
   cur=kind;
@@ -453,6 +462,12 @@ document.getElementById('bMove').onclick=(e)=>{
     document.getElementById('ry').oninput=(ev)=>{ figure.rotation.y=parseFloat(ev.target.value)*Math.PI/180; };
     document.getElementById('rc').onclick=()=>{ document.getElementById('ry').value=0; figure.rotation.y=0; };
   } else closePanel();
+};
+document.getElementById('bCloth').onclick=(e)=>{
+  bodyOnly=!bodyOnly;
+  e.currentTarget.classList.toggle('on',bodyOnly);
+  for(const m of clothesMeshes) m.visible=!bodyOnly;
+  flash(bodyOnly?'الجسم من غير هدوم':'رجعت الهدوم');
 };
 document.getElementById('bAdv').onclick=(e)=>{ adv=!adv; e.currentTarget.classList.toggle('on',adv); refreshHandles(); flash(adv?'المفاصل ظاهرة':'المفاصل مخفية'); };
 document.getElementById('bStates').onclick=()=>{
