@@ -700,7 +700,7 @@ function frame(){
     if(!bones[n]||!h.visible) continue;
     bones[n].getWorldPosition(h.position);
     const d=camera.position.distanceTo(h.position);
-    const r=Math.max(0.009,d*(h.userData.kind==='joint'?0.0055:0.0085));
+    const r=Math.max(0.002,d*(h.userData.kind==='joint'?0.0055:0.0085));
     h.scale.setScalar(r);
   }
   renderer.render(scene,camera);
