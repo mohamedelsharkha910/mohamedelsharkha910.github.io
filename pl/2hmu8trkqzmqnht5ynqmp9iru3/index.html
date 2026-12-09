@@ -366,7 +366,7 @@ window.addEventListener('resize',()=>{
 });
 
 frame();
-window.__lab={scene:scene,camera:camera,renderer:renderer,figure:figure,bones:bones,get loaded(){return loaded;}};
+window.__lab={scene:scene,camera:camera,renderer:renderer,figure:figure,bones:bones,get loaded(){return loaded;},save:snapshot,apply:applyPose,play:startPlay,stop:stopPlay,setMotion:(t,d,sp)=>{motion.type=t;motion.dur=d;motion.speed=sp;},getMotion:()=>({type:motion.type,dur:motion.dur,speed:motion.speed,playing:playing}),poses:allPoses,reset:resetPose};
 Promise.all([loadBody('male'),loadBody('female')]).then((rs)=>{
   loaded.male=rs[0]; loaded.female=rs[1];
   figure.add(loaded.male); figure.add(loaded.female);
