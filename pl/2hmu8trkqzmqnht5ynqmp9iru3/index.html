@@ -626,7 +626,7 @@ function motionPanel(){
    +'<div class="row"><span class="small">المدة (ثانية)</span><input type="text" id="md" value="'+motion.dur+'" style="width:80px;text-align:center"></div>'
    +'<div class="row"><span class="small">السرعة</span><input type="text" id="ms" value="'+motion.speed+'" style="width:80px;text-align:center"></div>'
    +'<div class="row"><button id="mplay">شغّل</button><button id="mstop">وقف</button><button id="mclose">إغلاق</button></div>');
-  document.getElementById('mv').onchange=(e)=>{ motion.type=e.target.value; if(motion.type==='pelviclift'){motion.dur=1.2;motion.speed=1;} if(motion.type==='sidelying'){motion.dur=1.6;motion.speed=1;} const d=document.getElementById('md'), sp=document.getElementById('ms'); if(d)d.value=motion.dur; if(sp)sp.value=motion.speed; };
+  document.getElementById('mv').onchange=(e)=>{ motion.type=e.target.value; if(motion.type==='pelviclift'){motion.dur=3.0;motion.speed=1;} if(motion.type==='sidelying'){motion.dur=4.0;motion.speed=1;} const d=document.getElementById('md'), sp=document.getElementById('ms'); if(d)d.value=motion.dur; if(sp)sp.value=motion.speed; };
   document.getElementById('md').oninput=(e)=>{ motion.dur=Math.max(0.3,parseFloat(e.target.value)||2); };
   document.getElementById('ms').oninput=(e)=>{ motion.speed=Math.max(0.2,parseFloat(e.target.value)||1); };
   document.getElementById('mplay').onclick=startPlay;
