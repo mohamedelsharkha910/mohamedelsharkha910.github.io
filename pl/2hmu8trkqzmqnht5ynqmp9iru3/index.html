@@ -435,6 +435,8 @@ function setState(k){
     if(bones['lowerarm_l']) rotWorld(bones['lowerarm_l'],new THREE.Vector3(0,1,0).applyQuaternion(figure.quaternion),-0.6);
     if(bones['lowerarm_r']) rotWorld(bones['lowerarm_r'],new THREE.Vector3(0,1,0).applyQuaternion(figure.quaternion),0.6);
   }
+  figure.updateWorldMatrix(false,true);
+  groundFigure();
   sel=null; document.getElementById('sel').textContent='—'; refreshHandles();
 }
 
