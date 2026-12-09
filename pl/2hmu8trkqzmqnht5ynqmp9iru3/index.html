@@ -126,12 +126,26 @@ const loader=new GLTFLoader();
 function loadBody(kind){
   return new Promise((res,rej)=>{ loader.load(URLS[kind],(g)=>{ g.scene.traverse((o)=>{ if(o.isMesh||o.isSkinnedMesh){o.frustumCulled=false;} }); res(g.scene); },undefined,rej); });
 }
+const gbones={};
+function groundFigure(){
+  const V=bones.pelvis?bones.pelvis.position.constructor:null;
+  if(!V) return;
+  let m=1e9;
+  for(const n of ['ball_l','ball_r','foot_l','foot_r','hand_l','hand_r']){
+    const b=bones[n]||gbones[n];
+    if(!b) continue;
+    const p=b.getWorldPosition(new V());
+    if(p.y<m) m=p.y;
+  }
+  if(m<1e8) figure.position.y-=m;
+}
 function bind(kind){
   const root=loaded[kind];
   if(!root) return;
   meshes.length=0;
   for(const n of BONES){ let b=null; root.traverse((o)=>{ if(!b && o.name===n) b=o; }); if(b) bones[n]=b; }
   for(const n of BONES){ if(bones[n]) rest[n]=bones[n].quaternion.clone(); }
+  for(const n of ['ball_l','ball_r']){ let bb=null; root.traverse((o)=>{ if(!bb&&o.name===n) bb=o; }); if(bb) gbones[n]=bb; }
   root.traverse((o)=>{ if(o.isMesh||o.isSkinnedMesh) meshes.push(o); });
   clothesMeshes.length=0;
   for(const k of ['male','female']){
