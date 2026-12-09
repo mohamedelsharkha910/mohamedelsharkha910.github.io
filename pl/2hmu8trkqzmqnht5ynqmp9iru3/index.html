@@ -189,10 +189,14 @@ function bind(kind){
   for(const m of clothesMeshes) m.visible=!bodyOnly;
 }
 function setBody(kind){
+  const keep={};
+  for(const n in bones){ if(bones[n]) keep[n]=bones[n].quaternion.clone(); }
   cur=kind;
   for(const k of ['male','female']){ if(loaded[k]) loaded[k].visible=(k===kind); }
   for(const n in bones) delete bones[n];
   bind(kind);
+  for(const n in keep){ if(bones[n]) bones[n].quaternion.copy(keep[n]); }
+  if(figure) figure.updateWorldMatrix(false,true);
   sel=null; document.getElementById('sel').textContent='—';
   document.getElementById('bm').classList.toggle('on',kind==='male');
   document.getElementById('bf').classList.toggle('on',kind==='female');
@@ -699,8 +703,15 @@ function motionPanel(){
 
 document.getElementById('cmdgo').onclick=()=>{ runCommand(document.getElementById('cmd').value); };
 document.getElementById('cmd').addEventListener('keydown',(e)=>{ if(e.key==='Enter'){ runCommand(document.getElementById('cmd').value); } });
-document.getElementById('bm').onclick=()=>{ if(loaded.male) setBody('male'); };
-document.getElementById('bf').onclick=()=>{ if(loaded.female) setBody('female'); };
+function switchBody(k){
+  if(!loaded[k]) return;
+  const was=partsMode;
+  if(was) ptExit();
+  setBody(k);
+  if(was) ptEnter();
+}
+document.getElementById('bm').onclick=()=>switchBody('male');
+document.getElementById('bf').onclick=()=>switchBody('female');
 document.getElementById('bReset').onclick=()=>{ resetPose(); flash('رجع للأصل'); };
 document.getElementById('bMove').onclick=(e)=>{
   moveMode=!moveMode; e.currentTarget.classList.toggle('on',moveMode); refreshHandles();
