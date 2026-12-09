@@ -565,7 +565,7 @@ function renderSaved(){
 }
 function flash(t){ const m=document.getElementById('msg'); m.textContent=t; m.classList.add('on'); setTimeout(()=>m.classList.remove('on'),1400); }
 
-const MOTIONS={none:'بدون حركة',hip:'دفع الحوض',bridge:'صعود الأرداف',catcow:'قطة وبقر',knee:'رفع الركبة',sway:'تمايل',arms:'رفع الذراعين'};
+const MOTIONS={none:'بدون حركة',hip:'دفع الحوض',bridge:'صعود الأرداف',catcow:'قطة وبقر',knee:'رفع الركبة',sway:'تمايل',arms:'رفع الذراعين',pelviclift:'رفع الحوض جلوساً (نساء فقط)',sidelying:'انتقال الوسط على الجانب'};
 let motion={type:'none',dur:2,speed:1};
 let playing=false,t0=0;
 let baseQ={},basePos=new THREE.Vector3();
@@ -577,10 +577,13 @@ function applyMotion(ph){
   else if(motion.type==='catcow'){ rotWorld(bones['spine_01'],axX(),0.16*s0); rotWorld(bones['spine_02'],axX(),0.16*Math.sin(ph+0.5)); rotWorld(bones['spine_03'],axX(),0.11*Math.sin(ph+1.0)); }
   else if(motion.type==='knee'){ rotWorld(bones['thigh_l'],axX(),-0.55*Math.max(0,s0)); rotWorld(bones['calf_l'],axX(),0.65*Math.max(0,s0)); rotWorld(bones['thigh_r'],axX(),-0.55*Math.max(0,-s0)); rotWorld(bones['calf_r'],axX(),0.65*Math.max(0,-s0)); }
   else if(motion.type==='sway'){ rotWorld(bones['pelvis'],new THREE.Vector3(0,0,1).applyQuaternion(figure.quaternion),0.10*s0); }
+  else if(motion.type==='pelviclift'){ if(cur!=='female') return; figure.position.y=basePos.y+0.10*(0.5-0.5*Math.cos(ph)); }
+  else if(motion.type==='sidelying'){ const fw=new THREE.Vector3(0,0,1).applyQuaternion(figure.quaternion); figure.position.addScaledVector(fw,0.14*s0); }
   else if(motion.type==='arms'){ rotWorld(bones['upperarm_l'],new THREE.Vector3(0,0,1).applyQuaternion(figure.quaternion),-0.45*Math.max(0,s0)); rotWorld(bones['upperarm_r'],new THREE.Vector3(0,0,1).applyQuaternion(figure.quaternion),0.45*Math.max(0,s0)); }
 }
 function startPlay(){
   if(motion.type==='none'){ flash('اختر حركة أولاً'); return; }
+  if(motion.type==='pelviclift'&&cur!=='female'){ flash('هذه الحركة للجسم النسائي فقط'); return; }
   baseQ={}; for(const n of BONES){ if(bones[n]) baseQ[n]=bones[n].quaternion.clone(); }
   basePos.copy(figure.position);
   t0=performance.now(); playing=true;
@@ -623,7 +626,7 @@ function motionPanel(){
    +'<div class="row"><span class="small">المدة (ثانية)</span><input type="text" id="md" value="'+motion.dur+'" style="width:80px;text-align:center"></div>'
    +'<div class="row"><span class="small">السرعة</span><input type="text" id="ms" value="'+motion.speed+'" style="width:80px;text-align:center"></div>'
    +'<div class="row"><button id="mplay">شغّل</button><button id="mstop">وقف</button><button id="mclose">إغلاق</button></div>');
-  document.getElementById('mv').onchange=(e)=>{ motion.type=e.target.value; };
+  document.getElementById('mv').onchange=(e)=>{ motion.type=e.target.value; if(motion.type==='pelviclift'){motion.dur=1.2;motion.speed=1;} if(motion.type==='sidelying'){motion.dur=1.6;motion.speed=1;} const d=document.getElementById('md'), sp=document.getElementById('ms'); if(d)d.value=motion.dur; if(sp)sp.value=motion.speed; };
   document.getElementById('md').oninput=(e)=>{ motion.dur=Math.max(0.3,parseFloat(e.target.value)||2); };
   document.getElementById('ms').oninput=(e)=>{ motion.speed=Math.max(0.2,parseFloat(e.target.value)||1); };
   document.getElementById('mplay').onclick=startPlay;
