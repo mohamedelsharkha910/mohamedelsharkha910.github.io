@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>استبيانات وكسب | استبيانات وعروض حقيقية ودفع على المحافظ المصرية</title>
+<meta name="description" content="تطبيق عربي للاستبيانات والعروض من شبكات معروفة. حد أدنى للسحب 3 دولار، والدفع على فودافون كاش واتصالات كاش وأورنج كاش أو شدات ببجي. كل شبكة مكتوب حالتها الحقيقية.">
+<meta name="theme-color" content="#0e7a3d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e7a3d'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='white' font-family='Arial'%3E%D9%83%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --green:#0e7a3d; --green-dark:#0a5c2e; --green-soft:#e8f5ee;
+  --ink:#14171c; --muted:#5c6470; --line:#e3e6ea; --bg:#f5f6f8; --card:#fff;
+  --amber:#8a5a00; --amber-soft:#fff4d6; --red:#a3251b; --red-soft:#fdecea; --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Segoe UI","Noto Kufi Arabic",Tahoma,"Helvetica Neue",Arial,sans-serif;
+  line-height:1.75; font-size:16px; -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px 40px}
+header.top{
+  background:linear-gradient(160deg,var(--green) 0%,var(--green-dark) 100%);
+  color:#fff;padding:22px 16px 26px;border-radius:0 0 24px 24px;
+}
+header.top .inner{max-width:520px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px}
+.brand .mark{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:19px}
+header.top h1{font-size:23px;line-height:1.45;margin:14px 0 6px;font-weight:700}
+header.top p.sub{margin:0;color:#dff0e6;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:13px;padding:5px 11px;border-radius:999px}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{white-space:nowrap;font-size:14px;color:var(--muted);text-decoration:none;background:var(--card);border:1px solid var(--line);padding:7px 13px;border-radius:999px}
+nav.tabs a.on{color:var(--green-dark);border-color:#bfe0cc;background:var(--green-soft);font-weight:600}
+section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:14px}
+h2{font-size:18px;margin:0 0 10px}
+h3{font-size:15px;margin:16px 0 6px}
+p{margin:0 0 10px}
+.small{font-size:13.5px;color:var(--muted)}
+.steps{display:grid;gap:10px;margin-top:6px}
+.step{display:flex;gap:11px;align-items:flex-start}
+.num{flex:0 0 26px;height:26px;border-radius:50%;background:var(--green-soft);color:var(--green-dark);font-weight:700;display:grid;place-items:center;font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .name{font-weight:600;font-size:15px}
+.row .note{font-size:12.5px;color:var(--muted);display:block;font-weight:400;margin-top:2px}
+.badge{font-size:12px;padding:4px 10px;border-radius:999px;white-space:nowrap;font-weight:600}
+.b-live{background:var(--green-soft);color:var(--green-dark)}
+.b-wait{background:var(--amber-soft);color:var(--amber)}
+.b-off{background:var(--red-soft);color:var(--red)}
+.notice{background:var(--amber-soft);border:1px solid #f0dfae;color:#6b4a00;border-radius:12px;padding:11px 13px;font-size:14px;margin:12px 0 0}
+.notice strong{color:#4d3500}
+.field{display:block;margin-top:12px}
+.field span{display:block;font-size:13.5px;color:var(--muted);margin-bottom:5px}
+input,select{
+  width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:12px;font-size:16px;
+  font-family:inherit;background:#fff;color:var(--ink)
+}
+input:focus,select:focus{outline:2px solid #bfe0cc;border-color:var(--green)}
+button{
+  font-family:inherit;font-size:16px;font-weight:700;border:0;border-radius:12px;padding:13px 16px;
+  background:var(--green);color:#fff;width:100%;margin-top:14px;cursor:pointer
+}
+button:active{background:var(--green-dark)}
+button.ghost{background:#fff;color:var(--green-dark);border:1.5px solid #bfe0cc}
+button[disabled]{background:#c9ced6;cursor:not-allowed}
+.msg{margin-top:10px;font-size:14px;border-radius:10px;padding:9px 12px;display:none}
+.msg.ok{display:block;background:var(--green-soft);color:var(--green-dark)}
+.msg.err{display:block;background:var(--red-soft);color:var(--red)}
+.balance{display:flex;justify-content:space-between;align-items:baseline;background:var(--green-soft);border-radius:12px;padding:14px;margin-top:6px}
+.balance b{font-size:26px;color:var(--green-dark)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:8px 0;border-bottom:1px solid var(--line);color:var(--muted)}
+td:last-child{text-align:left;color:var(--ink);font-weight:600}
+details{border-top:1px solid var(--line);padding:11px 0}
+details:first-of-type{border-top:0}
+summary{font-weight:600;font-size:15px;cursor:pointer}
+details p{margin:8px 0 0;font-size:14px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:22px 8px 0;line-height:1.9}
+footer a{color:var(--green-dark)}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="inner">
+    <div class="brand"><span class="mark">ك</span> استبيانات وكسب</div>
+    <h1>اعمل استبيان، اجمع نقاط، واسحب على فودافون كاش أو شدات ببجي.</h1>
+    <p class="sub">استبيانات وعروض من شبكات حقيقية. كل شبكة مكتوب حالتها بصراحة، ومفيش عروض وهمية على الصفحة.</p>
+    <div class="chips">
+      <span class="chip">حد أدنى للسحب ٣ دولار</span>
+      <span class="chip">فودافون كاش</span>
+      <span class="chip">شدات ببجي</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="tabs">
+    <a href="#how">إزاي بيشتغل</a>
+    <a href="#status">حالة الشبكات</a>
+    <a href="#account">حسابك</a>
+    <a href="#offers">العروض</a>
+    <a href="#withdraw">السحب</a>
+    <a href="#faq">أسئلة</a>
+  </nav>
+
+  <section id="how">
+    <h2>إزاي بيشتغل</h2>
+    <div class="steps">
+      <div class="step"><div class="num">١</div><div><b>افتح حساب</b><br><span class="small">إيميل وباسورد، ١٨ سنة أو أكتر. الحساب مجاني.</span></div></div>
+      <div class="step"><div class="num">٢</div><div><b>اختار عرض أو استبيان</b><br><span class="small">العروض بتيجي من شبكة معروفة، والسعر ظاهر قبل ما تبدأ.</span></div></div>
+      <div class="step"><div class="num">٣</div><div><b>النقاط تتسجل، واسحب</b><br><span class="small">الشبكة بتأكد العرض، والنقاط بتتضاف على حسابك. أول ما توصل ٣ دولار تقدر تطلب سحب.</span></div></div>
+    </div>
+    <div class="notice">
+      <strong>مهم من الأول:</strong> الفلوس بتيجي من الشبكة الأول، وبعدها بتتدفع لك. يعني السحب مش لحظي، وبيتأكد بعد مراجعة العروض المرتجعة. أي حد يوعدك بدفع فوري من غير شرط ده، خد بالك منه.
+    </div>
+  </section>
+
+  <section id="when">
+    <h2>امتى بتتقبض بالظبط</h2>
+    <p>عشان محدش يتفاجئ، دي الحكاية من غير تجميل:</p>
+    <div class="steps">
+      <div class="step"><div class="num">١</div><div><b>بتعمل الاستبيان أو العرض</b><br><span class="small">النقاط بتظهر في حسابك، بس دي نقاط معلّقة لحد التأكيد.</span></div></div>
+      <div class="step"><div class="num">٢</div><div><b>الشبكة بتراجع</b><br><span class="small">الشبكة بتأكد العرض أو ترفضه لو اتعمل غلط أو اترجع، والعروض المرتجعة بتشيل نقاطها.</span></div></div>
+      <div class="step"><div class="num">٣</div><div><b>الشبكة بتدفع لنا</b><br><span class="small">دفع الشبكات بيبقى ٣٠ يوم بعد آخر الشهر اللي اتعمل فيه العرض. يعني مش لحظي.</span></div></div>
+      <div class="step"><div class="num">٤</div><div><b>إحنا بنحوّل لك</b><br><span class="small">أول ما الفلوس توصلنا، بنحوّل على فودافون كاش أو بنبعت كود شدات ببجي.</span></div></div>
+    </div>
+    <div class="notice">
+      <strong>بالأرقام:</strong> عرض اتعمل في ديسمبر، الشبكة بتدفعه لنا في آخر يناير، وبيوصلك بعدها. لو حد وعدك بفلوس في نفس اليوم من غير ما يدفع من جيبه، يبقى مش بيقول الحقيقة.
+    </div>
+  </section>
+
+  <section id="status">
+    <h2>حالة الشبكات</h2>
+    <p class="small">دي حالة كل شبكة عندنا النهارده. اللي مش شغال مش هنحطله عروض مزيفة عشان الصفحة تبان مليانة.</p>
+
+    <div class="row">
+      <div><span class="name">CPAGrip</span><span class="note">شبكة عروض واستبيانات قديمة، بتدفع بالدولار</span></div>
+      <span class="badge b-live">شغالة</span>
+    </div>
+    <div class="row">
+      <div><span class="name">Notik</span><span class="note">صفحة العروض عندهم واقفة حالياً، بنتابع معاهم</span></div>
+      <span class="badge b-off">متوقفة مؤقتاً</span>
+    </div>
+    <div class="row">
+      <div><span class="name">CPX Research</span><span class="note">استبيانات مدفوعة، طلبنا تحت المراجعة</span></div>
+      <span class="badge b-wait">قيد المراجعة</span>
+    </div>
+    <div class="row">
+      <div><span class="name">ayeT Studios</span><span class="note">عروض واستبيانات، الطلب اتبعت</span></div>
+      <span class="badge b-wait">قيد المراجعة</span>
+    </div>
+    <div class="row">
+      <div><span class="name">Monlix و HangMyAds</span><span class="note">هنقدم عليهم قريب</span></div>
+      <span class="badge b-wait">قيد التقديم</span>
+    </div>
+
+    <p class="small" style="margin-top:14px">آخر تحديث للحالة: ٩ ديسمبر ٢٠٢٦.</p>
+  </section>
+
+  <section id="account">
+    <h2>حسابك</h2>
+
+    <div id="auth-box">
+      <h3 style="margin-top:0">تسجيل جديد</h3>
+      <label class="field"><span>اسم المستخدم</span><input id="su-name" autocomplete="username" placeholder="مثال: ahmed_92"></label>
+      <label class="field"><span>الإيميل</span><input id="su-email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com"></label>
+      <label class="field"><span>الباسورد (٨ حروف أو أكتر)</span><input id="su-pass" type="password" autocomplete="new-password"></label>
+      <label style="display:flex;gap:9px;align-items:flex-start;margin-top:12px;font-size:14px">
+        <input id="su-age" type="checkbox" style="width:20px;height:20px;margin-top:3px;flex:0 0 20px">
+        <span>عمري ١٨ سنة أو أكتر، وموافق على <a href="#privacy" style="color:var(--green-dark)">الشروط والخصوصية</a>.</span>
+      </label>
+      <button id="su-btn">إنشاء حساب</button>
+      <div id="msg" class="msg"></div>
+
+      <h3>عندك حساب؟</h3>
+      <label class="field"><span>الإيميل</span><input id="li-email" type="email" autocomplete="email" inputmode="email"></label>
+      <label class="field"><span>الباسورد</span><input id="li-pass" type="password" autocomplete="current-password"></label>
+      <button id="li-btn" class="ghost">دخول</button>
+    </div>
+
+    <div id="dash" class="hide">
+      <div class="balance">
+        <div><span class="small">رصيدك</span><br><b id="d-points">0</b> <span class="small">نقطة</span></div>
+        <div class="small" id="d-name" style="text-align:left"></div>
+      </div>
+      <p class="small" style="margin-top:8px">١٠٠٠ نقطة = ١ دولار. الحد الأدنى للسحب ٣ دولار (٣٠٠٠ نقطة).</p>
+      <h3>آخر العمليات</h3>
+      <table><tbody id="d-tx"><tr><td colspan="2">لسه مفيش عمليات.</td></tr></tbody></table>
+      <button id="refresh" class="ghost">تحديث الرصيد</button>
+      <button id="logout" class="ghost">خروج</button>
+    </div>
+  </section>
+
+  <section id="offers">
+    <h2>العروض والاستبيانات</h2>
+    <div id="offers-guest">
+      <p>العروض بتفتح بعد ما تعمل حساب، عشان النقاط تتسجل باسمك ومحدش ياخد حقك.</p>
+      <p class="small">سجّل من قسم «حسابك» فوق، وبعدها ارجع هنا.</p>
+    </div>
+    <div id="offers-in" class="hide">
+      <p class="small">العروض دي من CPAGrip، وهي شغالة دلوقتي. اختار عرض، اعمله زي ما مكتوب بالظبط، والنقاط بتتضاف أول ما الشبكة تأكده.</p>
+      <button id="open-wall">افتح العروض</button>
+      <div id="wall-box" style="margin-top:14px"></div>
+      <div class="notice">
+        عدد العروض بيختلف حسب البلد. مصر فيها عروض أقل من الخليج وأوروبا، وده شيء طبيعي في كل الشبكات مش عندنا بس.
+      </div>
+    </div>
+  </section>
+
+  <section id="withdraw">
+    <h2>السحب</h2>
+    <table>
+      <tr><td>الحد الأدنى</td><td>٣ دولار (٣٠٠٠ نقطة)</td></tr>
+      <tr><td>وقت الدفع</td><td>بعد ما الشبكة تدفع لنا (٣٠ يوم بعد آخر الشهر)</td></tr>
+      <tr><td>فودافون كاش</td><td>متاح</td></tr>
+      <tr><td>شدات ببجي (UC)</td><td>متاح</td></tr>
+    </table>
+    <p class="small" style="margin-top:12px"><b>رسوم فودافون كاش:</b> التحويل لمحفظة فودافون كاش جنيه واحد بس، وبيتخصم من المبلغ قبل التحويل. يعني لو سحبت ٣ دولار، الرسوم حوالي ٠.٦٪ من المبلغ.</p>
+    <p class="small"><b>شدات ببجي:</b> بنشتري الكود من متجر رسمي وبنبعته لك. ٣ دولار بتعمل حوالي ١٨٠ شدة، والسعر بيختلف شوية حسب سعر المتجر في اليوم.</p>
+
+    <div id="wd-guest">
+      <p class="small" style="margin-top:12px">سجّل دخول الأول عشان تقدر تطلب سحب.</p>
+    </div>
+
+    <form id="wd-form" class="hide" onsubmit="return false">
+      <label class="field"><span>الطريقة</span>
+        <select id="wd-method">
+          <option value="فودافون كاش">فودافون كاش</option>
+          <option value="شدات ببجي UC">شدات ببجي UC</option>
+        </select>
+      </label>
+      <label class="field"><span id="wd-label">رقم المحفظة</span><input id="wd-target" inputmode="tel" placeholder="01xxxxxxxxx"></label>
+      <button id="wd-btn">ابعت طلب السحب</button>
+      <div id="wd-msg" class="msg"></div>
+      <p class="small" style="margin-top:10px">الطلب بيتبعت لنا بالإيميل مع رصيدك وطريقتك، وبنرد عليك ونأكد المبلغ قبل الدفع. لو عندك أقل من ٣٠٠٠ نقطة، كمّل عروض الأول.</p>
+    </form>
+  </section>
+
+  <section id="faq">
+    <h2>أسئلة متكررة</h2>
+    <details><summary>الفلوس بتيجي إمتى؟</summary><p>بعد ما الشبكة تأكد العروض وتدفع لنا، وده عادة ٣٠ يوم من آخر الشهر. إحنا بنحوّل لك بعد كده على طول. مش بنوعد بدفع لحظي لأن الفلوس نفسها مش بتوصلنا لحظي.</p></details>
+    <details><summary>ليه عروض مصر أقل؟</summary><p>الشبكات بتدفع أكتر في البلاد الغنية لأن المعلن بيدفع أكتر هناك. ده في كل الشبكات، ومش حاجة خاصة بينا.</p></details>
+    <details><summary>إيه العروض اللي مش هتلاقيها هنا؟</summary><p>مفيش عروض بتطلب منك فلوس، ومفيش عروض بتطلب بياناتك البنكية. أي عرض بيطلب منك تدفع عشان تستلم، ده نصب.</p></details>
+    <details><summary>ينفع أعمل أكتر من حساب؟</summary><p>لأ. الحساب الواحد لصاحب واحد، والحسابات المكررة بتتقفل ومعاها النقاط.</p></details>
+    <details><summary>إيه أقل مبلغ أقدر أسحبه؟</summary><p>٣ دولار. أقل من كده الطلب مش بيتبعت.</p></details>
+  </section>
+
+  <section id="privacy">
+    <h2>الخصوصية والشروط</h2>
+    <p class="small"><b>بناخد إيه:</b> إيميل، اسم مستخدم، وباسورد مشفّر. وبنحفظ النقاط والعروض اللي اتعملت. مش بنطلب رقم بطاقة ولا بيانات بنك.</p>
+    <p class="small"><b>بنستخدمه في إيه:</b> تسجيل النقاط، ومنع التكرار، والدفع. مبنبيعش بياناتك لحد.</p>
+    <p class="small"><b>العروض:</b> العروض بتتقدم من شبكات خارجية ليها شروطها وخصوصيتها. لما تفتح عرض، بيانات العرض بتتم عند الشبكة دي.</p>
+    <p class="small"><b>العمر:</b> ١٨ سنة أو أكتر. النقاط مالهاش قيمة نقدية إلا عند السحب بالشروط اللي فوق، وبنحق إلغاء أي نقاط جاية من عروض مرتجعة أو مخالفة.</p>
+    <p class="small"><b>التواصل:</b> <a href="mailto:mohamedelsharkha910@gmail.com">mohamedelsharkha910@gmail.com</a></p>
+  </section>
+
+  <footer>
+    استبيانات وكسب — استبيانات وعروض حقيقية، وحالة كل شبكة مكتوبة بصراحة.<br>
+    Arabic surveys app. Honest per-network status, $3 minimum payout to Vodafone Cash or PUBG UC, paid after the network clears (Net 30).<br>
+    <a href="mailto:mohamedelsharkha910@gmail.com">تواصل معنا</a>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+  var SB_URL="https://mbmlaslbenzjefdlnvsh.supabase.co";
+  var SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1ibWxhc2xiZW56amVmZGxudnNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NTg2MzQsImV4cCI6MjExMTUzNDYzNH0.X495vZhH717OmzmWH-RYp0Ou6OMS2ooNrFPtwsM5uh8";
+  var CPA_ID="1922883";
+  var MIN_POINTS=3000;
+  var $=function(id){return document.getElementById(id)};
+  function say(el,t,ok){ el.textContent=t; el.className="msg "+(ok?"ok":"err"); }
+
+  if(!window.supabase){ $("msg").className="msg err"; $("msg").textContent="محتاج نت وصل عشان الصفحة تشتغل. جرّب تحدّث الصفحة."; return; }
+  var sb=supabase.createClient(SB_URL,SB_KEY);
+  var uid=null, points=0, uname="";
+
+  function show(session){
+    var on=!!session;
+    uid = on ? session.user.id : null;
+    $("auth-box").classList.toggle("hide",on);
+    $("dash").classList.toggle("hide",!on);
+    $("offers-guest").classList.toggle("hide",on);
+    $("offers-in").classList.toggle("hide",!on);
+    $("wd-guest").classList.toggle("hide",on);
+    $("wd-form").classList.toggle("hide",!on);
+    if(!on){ $("wall-box").innerHTML=""; return; }
+    loadData();
+  }
+
+  function loadData(){
+    if(!uid) return;
+    sb.from("profiles").select("username,points").eq("id",uid).single().then(function(p){
+      if(p.data){
+        points = p.data.points||0;
+        uname = p.data.username||"";
+        $("d-name").textContent=uname;
+        $("d-points").textContent=points;
+      }
+    });
+    sb.from("transactions").select("offer_name,points,created_at").order("created_at",{ascending:false}).limit(20).then(function(t){
+      var body=$("d-tx");
+      if(t.data && t.data.length){
+        body.innerHTML="";
+        t.data.forEach(function(r){
+          var tr=document.createElement("tr");
+          var td1=document.createElement("td"); td1.textContent=(r.offer_name||"عرض")+" · "+new Date(r.created_at).toLocaleDateString("ar-EG");
+          var td2=document.createElement("td"); td2.textContent=(r.points>0?"+":"")+r.points;
+          tr.appendChild(td1); tr.appendChild(td2); body.appendChild(tr);
+        });
+      }
+    });
+  }
+
+  $("su-btn").addEventListener("click",function(){
+    var name=$("su-name").value.trim(), email=$("su-email").value.trim(), pass=$("su-pass").value;
+    if(!$("su-age").checked){ return say($("msg"),"لازم تأكد إنك ١٨ سنة أو أكتر.",false); }
+    if(name.length<3){ return say($("msg"),"اسم المستخدم ٣ حروف على الأقل.",false); }
+    if(!email || pass.length<8){ return say($("msg"),"إيميل صح وباسورد ٨ حروف على الأقل.",false); }
+    say($("msg"),"لحظة...",true);
+    sb.rpc("username_available",{p_name:name}).then(function(ok){
+      if(ok.data===false){ return say($("msg"),"الاسم ده مأخوذ، اختار غيره.",false); }
+      return sb.auth.signUp({email:email,password:pass,options:{data:{username:name}}}).then(function(r){
+        if(r.error){ return say($("msg"),r.error.message,false); }
+        if(!r.data.session){ return say($("msg"),"اتعمل الحساب. سجّل دخول.",true); }
+        say($("msg"),"تمام، الحساب جاهز.",true);
+      });
+    });
+  });
+
+  $("li-btn").addEventListener("click",function(){
+    say($("msg"),"لحظة...",true);
+    sb.auth.signInWithPassword({email:$("li-email").value.trim(),password:$("li-pass").value}).then(function(r){
+      if(r.error){ return say($("msg"),"الإيميل أو الباسورد غلط.",false); }
+      say($("msg"),"",true);
+    });
+  });
+
+  $("logout").addEventListener("click",function(){ sb.auth.signOut(); });
+  $("refresh").addEventListener("click",function(){ loadData(); });
+
+  $("open-wall").addEventListener("click",function(){
+    if(!uid) return;
+    var box=$("wall-box");
+    box.innerHTML="";
+    var f=document.createElement("iframe");
+    f.title="CPAGrip offers";
+    f.style.cssText="height:80vh;width:100%;border:0;border-radius:12px;background:#fff";
+    f.srcdoc='<!DOCTYPE html><html><body style="margin:0"><scr'+'ipt src="https://playabledownload.com/script_include.php?id='+CPA_ID+'&tracking_id='+encodeURIComponent(uid)+'"></scr'+'ipt></body></html>';
+    box.appendChild(f);
+    this.textContent="تحديث العروض";
+    box.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+
+  $("wd-method").addEventListener("change",function(){
+    var uc=this.value==="شدات ببجي UC";
+    $("wd-label").textContent = uc ? "آي دي حساب ببجي" : "رقم المحفظة";
+    $("wd-target").setAttribute("inputmode", uc ? "numeric" : "tel");
+    $("wd-target").placeholder = uc ? "Player ID" : "01xxxxxxxxx";
+  });
+
+  $("wd-btn").addEventListener("click",function(){
+    if(!uid) return;
+    var m=$("wd-method").value, target=$("wd-target").value.trim();
+    if(!target){ return say($("wd-msg"),"اكتب رقم المحفظة أو آي دي ببجي.",false); }
+    if(points<MIN_POINTS){ return say($("wd-msg"),"رصيدك "+points+" نقطة. محتاج ٣٠٠٠ نقطة (٣ دولار) عشان تطلب سحب.",false); }
+    var body="طلب سحب\n\n"+
+      "اسم المستخدم: "+uname+"\n"+
+      "رقم الحساب: "+uid+"\n"+
+      "الرصيد: "+points+" نقطة\n"+
+      "الطريقة: "+m+"\n"+
+      "الرقم / الآي دي: "+target+"\n"+
+      "التاريخ: "+new Date().toLocaleString("ar-EG");
+    var href="mailto:mohamedelsharkha910@gmail.com?subject="+encodeURIComponent("طلب سحب - "+uname)+"&body="+encodeURIComponent(body);
+    say($("wd-msg"),"افتح الإيميل وابعت الرسالة اللي اتجهزت، وهنرد عليك ونأكد المبلغ.",true);
+    window.location.href=href;
+  });
+
+  sb.auth.onAuthStateChange(function(_e,s){ show(s); });
+  sb.auth.getSession().then(function(r){ show(r.data.session); });
+})();
+</script>
+</body>
+</html>
