@@ -16,6 +16,8 @@ html,body{margin:0;height:100%;background:#14161a;color:#e8eaee;font-family:syst
 button{font-family:inherit;font-size:15px;padding:10px 13px;border-radius:12px;border:1px solid #2f3540;background:#1e232b;color:#e8eaee;min-height:44px}
 button.on{background:#2f6df6;border-color:#2f6df6;color:#fff}
 #sel{font-size:15px;font-weight:700;margin-inline-start:auto;padding:0 8px;color:#ffd54a}
+#saved{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+#saved button{padding:8px 12px;font-size:14px;min-height:40px;background:#242b36;border-color:#39424f;max-width:48%}
 #panel{position:fixed;left:8px;right:8px;bottom:70px;background:#1a1e25;border:1px solid #2f3540;border-radius:14px;padding:10px;z-index:11;display:none;max-height:58vh;overflow:auto}
 #panel.open{display:block}
 input[type=text]{font-family:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid #2f3540;background:#11141a;color:#fff;width:100%}
@@ -546,7 +548,21 @@ function runCommand(text){
 
 const KEY='sg_pose_lab_v1';
 function allPoses(){ try{ return JSON.parse(localStorage.getItem(KEY))||[]; }catch(e){ return []; } }
-function savePoses(l){ try{ localStorage.setItem(KEY,JSON.stringify(l)); }catch(e){ flash('لم يتم الحفظ'); } }
+function savePoses(l){ try{ localStorage.setItem(KEY,JSON.stringify(l)); }catch(e){ flash('لم يتم الحفظ'); } renderSaved(); }
+// saved poses as a tappable row: one button per pose, Arabic name, tap applies it
+const savedWrap=document.createElement('div');
+savedWrap.id='saved';
+document.getElementById('bot').prepend(savedWrap);
+function renderSaved(){
+  const l=allPoses();
+  savedWrap.innerHTML='';
+  l.forEach((p,i)=>{
+    const b=document.createElement('button');
+    b.textContent=p.name||('وضعية '+(i+1));
+    b.onclick=()=>{ applyPose(p); flash('اتفتحت: '+b.textContent); };
+    savedWrap.appendChild(b);
+  });
+}
 function flash(t){ const m=document.getElementById('msg'); m.textContent=t; m.classList.add('on'); setTimeout(()=>m.classList.remove('on'),1400); }
 
 const MOTIONS={none:'بدون حركة',hip:'دفع الحوض',bridge:'صعود الأرداف',catcow:'قطة وبقر',knee:'رفع الركبة',sway:'تمايل',arms:'رفع الذراعين'};
@@ -709,6 +725,7 @@ function frame(){
 function refit(){ camera.aspect=window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth,window.innerHeight,false); if(!userZoomed) dist=fitDist(); }
 window.addEventListener('resize',refit);
 refit();
+renderSaved();
 
 frame();
 window.__lab={scene:scene,camera:camera,renderer:renderer,figure:figure,bones:bones,get loaded(){return loaded;},save:snapshot,apply:applyPose,play:startPlay,stop:stopPlay,setMotion:(t,d,sp)=>{motion.type=t;motion.dur=d;motion.speed=sp;},getMotion:()=>({type:motion.type,dur:motion.dur,speed:motion.speed,playing:playing}),poses:allPoses,reset:resetPose,state:setState,cmd:runCommand,go:goTo,solve:solveLimb,dragTo:dragLimbTo,grab:(b)=>{limbGrab={key:ARMB[b],bone:b,mode:(b===LIMBS[ARMB[b]].end?'bend':'swing')};},setAdv:(v)=>{adv=v;refreshHandles();},sliders:()=>SLIDERS.map(s=>s.id)};
