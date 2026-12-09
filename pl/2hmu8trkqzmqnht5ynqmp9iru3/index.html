@@ -867,41 +867,10 @@ function ptBake(){
     if(ba&&bb){ const p2=new THREE.Vector3(); bb.getWorldPosition(p2); p2.applyMatrix4(figInv); const v=p2.sub(anchor[d.id]); if(v.lengthSq()>1e-9) dir=v.normalize(); }
     qA[d.id]=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),dir);
   }
-  // joint planes: a piece keeps the far side of its parent's joint and gives away each child's side
-  const dirs={};
-  for(const d of PT_DEF){
-    const ba=bmap[d.anchor]||bones[d.anchor], bb=bmap[d.dir]||bones[d.dir];
-    const v=new THREE.Vector3(0,1,0);
-    if(ba&&bb){ const p2=new THREE.Vector3(); bb.getWorldPosition(p2); p2.applyMatrix4(figInv); const w=p2.sub(anchor[d.id]); if(w.lengthSq()>1e-9) v.copy(w).normalize(); }
-    dirs[d.id]=v;
-  }
-  const planes={};
-  for(const d of PT_DEF) planes[d.id]=[];
-  const addPlane=(pid,nx,ny,nz,cx,cy,cz)=>{
-    const l=Math.sqrt(nx*nx+ny*ny+nz*nz)||1;
-    const n=[nx/l,ny/l,nz/l];
-    planes[pid].push([n[0],n[1],n[2],-(n[0]*cx+n[1]*cy+n[2]*cz)]);
-  };
-  for(const d of PT_DEF){
-    const a=anchor[d.id], u=dirs[d.id];
-    if(d.parent) addPlane(d.id,u.x,u.y,u.z,a.x,a.y,a.z);
-    for(const c of PT_DEF){
-      if(c.parent!==d.id) continue;
-      const ca=anchor[c.id], cu=dirs[c.id];
-      addPlane(d.id,-cu.x,-cu.y,-cu.z,ca.x,ca.y,ca.z);
-    }
-  }
-  const inRegion=(pid,x,y,z)=>{
-    const ps=planes[pid];
-    for(let i=0;i<ps.length;i++){ const q=ps[i]; if(q[0]*x+q[1]*y+q[2]*z+q[3]<-0.002) return false; }
-    return true;
-  };
   const buckets={};
   for(const d of PT_DEF) buckets[d.id]={};
   const rel=new THREE.Matrix4();
   const T=new THREE.Vector3();
-  const EPS=1e-6;
-  let meshNo=0;
   model.traverse(o=>{
     if(!(o.isMesh||o.isSkinnedMesh)) return;
     if(!o.geometry||!o.geometry.attributes||!o.geometry.attributes.position) return;
@@ -927,55 +896,17 @@ function ptBake(){
     const mat=o.material;
     if(!mat||Array.isArray(mat)) return;
     const isCloth=!!CLOTH_MATS[mat.name];
-    const nm=mat.name||'';
-    // hair, eyes and shoes are single blobs that cross a joint: keep each whole, on its own piece
-    const isHair=/hair|eyes|teeth|lash|brow/i.test(nm);
-    const isShoe=/shoes/i.test(nm);
-    const myMesh=++meshNo;
-    const A=new THREE.Vector3(), B=new THREE.Vector3(), C=new THREE.Vector3();
     for(let t=0;t<tri;t++){
       const a=idx?idx[t*3]:t*3, b=idx?idx[t*3+1]:t*3+1, c=idx?idx[t*3+2]:t*3+2;
-      A.set(vp[a][0],vp[a][1],vp[a][2]); B.set(vp[b][0],vp[b][1],vp[b][2]); C.set(vp[c][0],vp[c][1],vp[c][2]);
-      let pid=null, clip=true;
-      if(isHair){ pid='head'; clip=false; }
-      else if(isShoe){
-        const cnt={}; cnt[vpid[a]]=(cnt[vpid[a]]||0)+1; cnt[vpid[b]]=(cnt[vpid[b]]||0)+1; cnt[vpid[c]]=(cnt[vpid[c]]||0)+1;
-        let best=0; for(const k in cnt){ if(cnt[k]>best){ best=cnt[k]; pid=k; } }
-        clip=false;
-      } else {
-        const cx=(A.x+B.x+C.x)/3, cy=(A.y+B.y+C.y)/3, cz=(A.z+B.z+C.z)/3;
-        for(const d of PT_DEF){ if(inRegion(d.id,cx,cy,cz)){ pid=d.id; break; } }
-        if(!pid){
-          const cnt={}; cnt[vpid[a]]=(cnt[vpid[a]]||0)+1; cnt[vpid[b]]=(cnt[vpid[b]]||0)+1; cnt[vpid[c]]=(cnt[vpid[c]]||0)+1;
-          let best=0; for(const k in cnt){ if(cnt[k]>best){ best=cnt[k]; pid=k; } }
-          clip=false;
-        }
-      }
+      const cnt={};
+      cnt[vpid[a]]=(cnt[vpid[a]]||0)+1; cnt[vpid[b]]=(cnt[vpid[b]]||0)+1; cnt[vpid[c]]=(cnt[vpid[c]]||0)+1;
+      let pid=vpid[a], best=0;
+      for(const k in cnt){ if(cnt[k]>best){ best=cnt[k]; pid=k; } }
       const bk=buckets[pid];
       let rec=bk[mat.uuid];
       if(!rec) rec=bk[mat.uuid]={mat:mat,cloth:isCloth,a:[],idx:[],map:{}};
-      let poly=[{x:A.x,y:A.y,z:A.z,k:'m'+myMesh+'v'+a},{x:B.x,y:B.y,z:B.z,k:'m'+myMesh+'v'+b},{x:C.x,y:C.y,z:C.z,k:'m'+myMesh+'v'+c}];
-      if(false){   // cutting triangles open leaves seams at rest; whole triangles keep every piece watertight
-        const ps=planes[pid];
-        for(let pi=0;pi<ps.length&&poly.length>2;pi++){
-          const q=ps[pi], out=[];
-          for(let i2=0;i2<poly.length;i2++){
-            const u=poly[i2], w=poly[(i2+1)%poly.length];
-            const du=q[0]*u.x+q[1]*u.y+q[2]*u.z+q[3];
-            const dw=q[0]*w.x+q[1]*w.y+q[2]*w.z+q[3];
-            if(du>=-EPS) out.push(u);
-            if((du>EPS&&dw<-EPS)||(du<-EPS&&dw>EPS)){
-              const r=du/(du-dw);
-              const px=u.x+(w.x-u.x)*r, py=u.y+(w.y-u.y)*r, pz=u.z+(w.z-u.z)*r;
-              out.push({x:px,y:py,z:pz,k:'c'+px.toFixed(4)+'_'+py.toFixed(4)+'_'+pz.toFixed(4)});
-            }
-          }
-          poly=out;
-        }
-      }
-      if(poly.length<3) continue;
-      const li=poly.map(pt=>{ let v=rec.map[pt.k]; if(v===undefined){ v=rec.a.length/3; rec.map[pt.k]=v; rec.a.push(pt.x,pt.y,pt.z); } return v; });
-      for(let i2=1;i2+1<li.length;i2++) rec.idx.push(li[0],li[i2],li[i2+1]);
+      const loc=(vi)=>{ let li=rec.map[vi]; if(li===undefined){ li=rec.a.length/3; rec.map[vi]=li; rec.a.push(vp[vi][0],vp[vi][1],vp[vi][2]); } return li; };
+      rec.idx.push(loc(a),loc(b),loc(c));
     }
   });
   for(const d of PT_DEF){
