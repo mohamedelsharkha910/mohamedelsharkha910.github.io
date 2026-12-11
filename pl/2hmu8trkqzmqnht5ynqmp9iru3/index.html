@@ -177,8 +177,8 @@ function framePose(){
   for(const n in bones){ const b=bones[n]; if(!b) continue; box.expandByPoint(b.getWorldPosition(new V())); any=true; }
   if(!any) return;
   const c=box.getCenter(new V());
-  const h=Math.max(2.30,(box.max.y-box.min.y)*2.00);
-  const w=Math.max(0.80,(box.max.x-box.min.x)*1.40);
+  const h=Math.max(1.95,(box.max.y-box.min.y)*1.35);
+  const w=Math.max(0.75,(box.max.x-box.min.x)*1.15);
   target.set(0, c.y+0.10, 0);
   const vfov=camera.fov*Math.PI/180;
   const byH=h/(2*Math.tan(vfov/2));
