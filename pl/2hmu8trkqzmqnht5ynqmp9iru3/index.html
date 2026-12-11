@@ -19,7 +19,7 @@ button.on{background:#2f6df6;border-color:#2f6df6;color:#fff}
 #sel:empty{display:none}
 #saved{display:flex;flex-wrap:wrap;gap:6px;width:100%}
 #saved button{padding:8px 12px;font-size:14px;min-height:40px;background:#242b36;border-color:#39424f;max-width:48%}
-#panel{position:fixed;left:8px;right:8px;bottom:70px;background:#1a1e25;border:1px solid #2f3540;border-radius:14px;padding:10px;z-index:11;display:none;max-height:58vh;overflow:auto}
+#panel{position:fixed;left:8px;right:8px;bottom:70px;background:#1a1e25;border:1px solid #2f3540;border-radius:14px;padding:10px;z-index:11;display:none;max-height:50vh;overflow:auto}
 #panel.compact{bottom:64px;max-height:33vh;padding:8px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
 #panel.compact .row.stick{position:sticky;bottom:-8px;background:#1a1e25;padding:6px 0 2px;margin:0}
@@ -1148,7 +1148,7 @@ function renderLib(){
 function libPanel(){
   let h='<div class="small">مكتبة اللعبة: '+LIB.length+' وضعية. دوس على الاسم تفتح الوضعية.</div>'
    +'<div class="row"><input type="text" id="libq" placeholder="دور بالاسم"></div>'
-   +'<div id="liblist" style="max-height:44vh;overflow:auto"></div>'
+   +'<div id="liblist" style="max-height:30vh;overflow:auto"></div>'
    +'<div class="row"><button id="libc">إغلاق</button></div>';
   openPanel(h);
   const list=document.getElementById('liblist');
