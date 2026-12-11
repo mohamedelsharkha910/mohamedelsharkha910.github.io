@@ -188,8 +188,8 @@ function framePose(){
   const band=freeBand();
   const H=window.innerHeight, W=window.innerWidth;
   const fov=camera.fov*Math.PI/180;
-  const dH=(size.y*0.5)/Math.tan(fov/2)*(H/band.h);
-  const dW=(Math.max(size.x,size.z)*0.5)/Math.tan(fov/2)*(W/band.w);
+  const dH=(size.y*0.64)/Math.tan(fov/2)*(H/band.h);
+  const dW=(Math.max(size.x,size.z)*0.68)/Math.tan(fov/2)*(W/band.w);
   if(!userZoomed) dist=Math.max(1.2,Math.min(16,Math.max(dH,dW)*1.10));
   viewShift=0;
   for(let k=0;k<3;k++){
@@ -1166,6 +1166,7 @@ function renderLib(){
   let w=document.getElementById('libwrap');
   if(!w){ w=document.createElement('div'); w.id='libwrap'; document.getElementById('bot').prepend(w); }
   w.innerHTML='';
+  setTimeout(()=>{ if(bones.pelvis && !userZoomed) framePose(); },30);
   const b=document.createElement('button');
   b.id='bLib';
   b.textContent='مكتبة اللعبة ('+LIB.length+')';
@@ -1226,6 +1227,11 @@ function narrowUI(){
   if(bones.pelvis) setTimeout(()=>{ if(bones.pelvis) framePose(); },60);
 }
 narrowUI();
+if(window.ResizeObserver){
+  let t=null;
+  const ro=new ResizeObserver(()=>{ clearTimeout(t); t=setTimeout(()=>{ if(bones.pelvis && !userZoomed) framePose(); },60); });
+  for(const id of ['bot','hint']){ const e=document.getElementById(id); if(e) ro.observe(e); }
+}
 </script>
 </body>
 </html>
