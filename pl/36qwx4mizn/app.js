@@ -302,7 +302,18 @@ async function pickItem(item) {
   $('loading').textContent = 'بيحمّل القطعة…';
   try {
     const meshes = await loadGarment(item);
-    console.log('picked', item.n, 'meshes', meshes.length, meshes.map(m=>m.name+':'+(m.isSkinnedMesh?'skin':'mesh')).join(','));
+    console.log('picked', item.n, 'meshes', meshes.length);
+    meshes.forEach((m) => {
+      const sk = m.skeleton;
+      let matched = 0;
+      if (sk) sk.bones.forEach((b) => { if (body.boneMap[b.name]) matched++; });
+      const bb = new THREE.Box3().setFromBufferAttribute(m.geometry.attributes.position);
+      console.log('dbg', item.n, 'bones', sk ? sk.bones.length : 0, 'matched', matched,
+        'bodyBones', Object.keys(body.boneMap).length,
+        'pos', m.geometry.attributes.position.count,
+        'geoBox', bb.min.toArray().map(n=>+n.toFixed(3)).join(','), bb.max.toArray().map(n=>+n.toFixed(3)).join(','),
+        'visible', m.visible, 'matName', m.material && m.material.name);
+    });
     if (slot === 'hair') {
       clearSlot('hair');
       builtInHairMeshes.forEach((m) => { m.visible = false; });
