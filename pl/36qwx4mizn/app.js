@@ -460,14 +460,14 @@ function attachFacial(entry, kind) {
   const pos = geo.attributes.position;
   const hp = new THREE.Vector3();
   headBone.getWorldPosition(hp);
-  const push = kind === 'lashes' ? 1.004 : 1.012;
+  const pushZ = kind === 'lashes' ? 0.005 : 0.011;
   const arr = new Float32Array(pos.count * 3);
   const v = new THREE.Vector3();
   for (let i = 0; i < pos.count; i++) {
     v.fromBufferAttribute(pos, i);
     if (srcMesh.applyBoneTransform) srcMesh.applyBoneTransform(i, v);
     v.applyMatrix4(srcMesh.matrixWorld);
-    v.sub(hp).multiplyScalar(push).add(hp);
+    v.z += pushZ;
     arr[i * 3] = v.x; arr[i * 3 + 1] = v.y; arr[i * 3 + 2] = v.z;
   }
   characterRoot.remove(src);
@@ -476,7 +476,7 @@ function attachFacial(entry, kind) {
   if (geo.index) ng.setIndex(geo.index.clone());
   ng.computeVertexNormals();
   const mat = new THREE.MeshPhysicalMaterial({
-    color: kind === 'lashes' ? 0x140e0a : 0x2a1a11,
+    color: kind === 'lashes' ? 0x140e0a : 0x2f1d12,
     roughness: 0.8, metalness: 0, side: THREE.DoubleSide,
   });
   const mesh = new THREE.Mesh(ng, mat);
