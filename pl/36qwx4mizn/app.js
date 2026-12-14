@@ -1018,7 +1018,8 @@ async function boot() {
   renderTabs();
   renderFilters();
   renderItems();
-  await loadBody(state.gender);
+  // draw the UI first, then bring the body in without blocking the first paint
+  const bodyReady = loadBody(state.gender).catch((e) => console.warn('body load', e));
   const _q0 = new URLSearchParams(location.search);
   if (false && !_q0.get('demo') && !_q0.get('only')) { try { await applyDefaultLook(); } catch (e) { console.warn('default look', e); } }
   window.__dbg = { scene, characterRoot, camera, controls, renderer, state, catalog, pickItem, clearSlot,
@@ -1026,6 +1027,7 @@ async function boot() {
     listMeshes() { const a = []; characterRoot.traverse((o) => { if (o.isMesh || o.isSkinnedMesh) a.push((o.visible ? '+' : '-') + o.name + ' :: ' + ((o.material && o.material.name) || '')); }); return a; } };
   toast('اسحب لتدوير الشخصية', 2600);
   const qs = new URLSearchParams(location.search);
+  await bodyReady;
   if (qs.get('eye')) { state.eye = '#' + qs.get('eye'); state.eyeOn = true; buildEyes(); renderEyes(); }
   if (qs.get('skin')) { state.skin = qs.get('skin'); applySkin(state.skin); renderSkins(); }
   if (qs.get('g') === 'f' && state.gender !== 'f') {
