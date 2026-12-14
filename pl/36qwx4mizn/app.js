@@ -21,6 +21,7 @@ const state = {
   gender: 'm',
   skin: null,
   eye: '#5b3a1e',
+  hairColor: null,
   height: 0,
   shoulder: 0,
   waist: 0,
@@ -163,22 +164,7 @@ function frameCamera() {
   console.log('frame', JSON.stringify({size: size.toArray().map(n=>+n.toFixed(2)), dist: +dist.toFixed(2), aspect: +camera.aspect.toFixed(2)}));
 }
 
-function applyBodyTweaks() {
-  if (!body) return;
-  const b = body.boneMap;
-  const hScale = 1 + state.height / 200;
-  characterRoot.scale.setScalar(hScale);
-  const sw = 1 + state.shoulder / 90;
-  const ww = 1 + state.waist / 130;
-  ['clavicle.L', 'clavicle.R'].forEach((n) => {
-    const bone = b[n];
-    if (bone) bone.scale.set(sw, sw, 1);
-  });
-  ['spine01', 'spine02'].forEach((n) => {
-    const bone = b[n];
-    if (bone) bone.scale.set(ww, 1, ww);
-  });
-}
+function applyBodyTweaks() {}
 
 function applySkin(skinName) {
   if (!body) return;
@@ -268,6 +254,8 @@ function clearSlot(slot) {
     slotObjects[slot] = null;
   }
   if (slot === 'hair') {
+    const k = syncList.findIndex((x) => x.isHair);
+    if (k >= 0) syncList.splice(k, 1);
     currentHairName = null;
     builtInHairMeshes.forEach((m) => { m.visible = true; });
   }
@@ -289,9 +277,52 @@ function inflateGeometry(geo, amount) {
   geo.computeBoundingBox();
 }
 
-function fitHair(scene) {
-  scene.position.y += 0.03;
-  scene.position.z -= 0.01;
+function alignHair(entry) {
+  if (!body || !entry.bones) return;
+  const hb = entry.bones['head'] || entry.bones['Head'];
+  const bb = body.boneMap['head'] || body.boneMap['Head'];
+  if (!hb || !bb) return;
+  entry.scene.updateMatrixWorld(true);
+  const delta = new THREE.Matrix4().copy(bb.matrixWorld)
+    .multiply(new THREE.Matrix4().copy(hb.matrixWorld).invert());
+  entry.scene.applyMatrix4(delta);
+}
+
+function recolorHair(hex) {
+  const tint = new THREE.Color(hex);
+  for (const g of syncList) {
+    if (!g.isHair) continue;
+    g.scene.traverse((o) => {
+      if (!o.isMesh && !o.isSkinnedMesh) return;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach((m) => {
+        if (!m || !m.map) return;
+        if (!m.userData.origMap) m.userData.origMap = m.map;
+        const src = m.userData.origMap;
+        const img = src.image;
+        if (!img || !img.width) return;
+        const c = document.createElement('canvas');
+        c.width = img.width; c.height = img.height;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const d = ctx.getImageData(0, 0, c.width, c.height);
+        for (let k = 0; k < d.data.length; k += 4) {
+          const l = (0.299 * d.data[k] + 0.587 * d.data[k + 1] + 0.114 * d.data[k + 2]) / 255;
+          const f = 0.55 + 1.7 * Math.pow(l, 0.75);
+          d.data[k] = Math.min(255, tint.r * 255 * f);
+          d.data[k + 1] = Math.min(255, tint.g * 255 * f);
+          d.data[k + 2] = Math.min(255, tint.b * 255 * f);
+        }
+        ctx.putImageData(d, 0, 0);
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.flipY = src.flipY;
+        tex.wrapS = src.wrapS; tex.wrapT = src.wrapT;
+        m.map = tex;
+        m.needsUpdate = true;
+      });
+    });
+  }
 }
 
 function fitScale(entry) {
@@ -331,10 +362,14 @@ function attachGarment(entry, inflate) {
       });
     }
   });
-  const ratio = fitScale(entry) * (entry.isHair ? 0.94 : 1);
-  scene.scale.setScalar(ratio);
-  characterRoot.add(scene);
-  if (entry.isHair) fitHair(scene);
+  if (entry.isHair) {
+    characterRoot.add(scene);
+    alignHair(entry);
+    if (state.hairColor) recolorHair(state.hairColor);
+  } else {
+    scene.scale.setScalar(fitScale(entry));
+    characterRoot.add(scene);
+  }
   return entry;
 }
 
@@ -483,6 +518,27 @@ function renderSkins() {
   });
 }
 
+const HAIR_COLORS = ['#141210', '#3b2a1a', '#6b4a2f', '#a5744a', '#c9a15f', '#9a9a9a'];
+
+function setHairColor(hex) {
+  state.hairColor = hex;
+  if (syncList.some((g) => g.isHair)) recolorHair(hex);
+  renderHairColors();
+}
+
+function renderHairColors() {
+  const w = $('haircolors');
+  if (!w) return;
+  w.innerHTML = '';
+  HAIR_COLORS.forEach((c) => {
+    const b = document.createElement('button');
+    b.className = 'sw' + (state.hairColor === c ? ' on' : '');
+    b.style.background = c;
+    b.onclick = () => setHairColor(c);
+    w.appendChild(b);
+  });
+}
+
 function renderEyes() {
   const w = $('eyes');
   w.innerHTML = '';
@@ -495,17 +551,7 @@ function renderEyes() {
   });
 }
 
-function bindSliders() {
-  const map = [['sH', 'oH', 'height'], ['sS', 'oS', 'shoulder'], ['sW', 'oW', 'waist']];
-  map.forEach(([sid, oid, key]) => {
-    const el = $(sid);
-    el.addEventListener('input', () => {
-      state[key] = Number(el.value);
-      $(oid).textContent = (state[key] > 0 ? '+' : '') + state[key];
-      applyBodyTweaks();
-    });
-  });
-}
+function bindSliders() {}
 
 function selectionJson() {
   return {
@@ -514,12 +560,11 @@ function selectionJson() {
     saved_at: new Date().toISOString(),
     gender: state.gender,
     body: state.gender === 'm' ? 'character_male_approved' : 'character_female_approved',
-    height: Number((1 + state.height / 200).toFixed(3)),
-    shoulder_width: Number((1 + state.shoulder / 90).toFixed(3)),
-    waist: Number((1 + state.waist / 130).toFixed(3)),
+    body_size: 'fixed',
     skin: state.skin,
     eye_color: state.eye,
     hair: state.hair,
+    hair_color: state.hairColor,
     clothes: {
       top: state.slots.top,
       bottom: state.slots.bottom,
@@ -548,6 +593,7 @@ async function boot() {
   skins = sk;
   renderSkins();
   renderEyes();
+  renderHairColors();
   renderTabs();
   renderFilters();
   renderItems();
@@ -555,32 +601,31 @@ async function boot() {
   toast('اسحب لتدوير الشخصية', 2600);
   const qs = new URLSearchParams(location.search);
   if (qs.get('eye')) { state.eye = '#' + qs.get('eye'); buildEyes(); renderEyes(); }
-  const only = qs.get('only');
-  if (only) {
-    const it = catalog.find((i) => i.n === only);
-    if (it) await pickItem(it);
-    frameCamera();
-  } else if (location.search.includes('haironly')) {
-    const hr0 = catalog.find((i) => i.n === 'bob01');
-    if (hr0) await pickItem(hr0);
-    frameCamera();
-  } else if (location.search.includes('demo')) {
-    const skin = skins.find((s) => /midtoned|bronze|indian/i.test(s));
-    if (skin) { state.skin = skin; applySkin(skin); renderSkins(); }
-    const j = catalog.find((i) => i.n === 'punkduck_male_classic_jeans');
-    if (j) await pickItem(j);
-    const t = catalog.find((i) => i.n === 'elvs_male_logo_tshirt1');
-    if (t) await pickItem(t);
-    const sh = catalog.find((i) => i.n === 'shoes01');
-    if (sh) await pickItem(sh);
-    const hairName = qs.get('hair') || 'bob01';
-    const hr = catalog.find((i) => i.n === hairName);
-    if (hr) await pickItem(hr);
-    if (location.search.includes('bare') && body) {
-      body.root.traverse((o) => { if (o.isMesh || o.isSkinnedMesh) o.visible = false; });
+  if (qs.get('skin')) { state.skin = qs.get('skin'); applySkin(state.skin); renderSkins(); }
+  if (qs.get('g') === 'f' && state.gender !== 'f') {
+    state.gender = 'f'; state.filter = 'f';
+    $('gf').classList.add('on'); $('gm').classList.remove('on');
+    await switchGender();
+  }
+  if (qs.get('demo') || qs.get('only')) {
+    const g = state.gender;
+    const picks = [];
+    const only = qs.get('only');
+    if (only) picks.push(only);
+    else {
+      picks.push(qs.get('outfit') || (g === 'm' ? 'male_casualsuit01' : 'toigo_dress_with_tiered_skirt'));
+      if (qs.get('top')) picks.push(qs.get('top'));
+      if (qs.get('bottom')) picks.push(qs.get('bottom'));
+      picks.push(qs.get('shoes') || (g === 'm' ? 'toigo_ankle_boots_male' : 'toigo_ballet_flats'));
+      picks.push(qs.get('hair') || (g === 'm' ? 'culturalibre_hair_05' : 'elvs_50s_updo'));
     }
+    for (const n of picks) {
+      const it = catalog.find((x) => x.n === n);
+      if (it) await pickItem(it);
+    }
+    if (qs.get('haircolor')) setHairColor(qs.get('haircolor'));
     frameCamera();
-    if (location.search.includes('faceview') && body) {
+    if (qs.get('faceview') && body) {
       const head = body.boneMap['head'] || body.boneMap['Head'];
       if (head) {
         const p2 = new THREE.Vector3();

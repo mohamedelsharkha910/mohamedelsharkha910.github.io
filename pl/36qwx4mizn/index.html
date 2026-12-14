@@ -64,13 +64,9 @@ button{font-family:inherit}
     <button class="chip on" id="gm">راجل</button>
     <button class="chip" id="gf">ست</button>
   </div></div>
-  <div class="sec">
-    <div class="slider"><label>الطول</label><input type="range" id="sH" min="-10" max="10" value="0"><output id="oH">0</output></div>
-    <div class="slider"><label>عرض الكتف</label><input type="range" id="sS" min="-15" max="15" value="0"><output id="oS">0</output></div>
-    <div class="slider"><label>الوسط</label><input type="range" id="sW" min="-15" max="15" value="0"><output id="oW">0</output></div>
-  </div>
   <div class="sec"><h3>لون البشرة</h3><div class="swatches" id="skins"></div></div>
   <div class="sec"><h3>لون العين</h3><div class="swatches" id="eyes"></div></div>
+  <div class="sec"><h3>لون الشعر</h3><div class="swatches" id="haircolors"></div></div>
   <div class="sec"><h3>اللبس</h3><div class="tabs" id="tabs"></div><div class="row" style="margin-bottom:6px" id="filters"></div><div class="grid" id="items"></div></div>
 </div>
 <div id="bar"><button id="face">منظر الوش</button><button id="clear">إزالة اللبس</button><button id="save">حفظ الاختيار (JSON)</button></div>
@@ -80,6 +76,6 @@ button{font-family:inherit}
   <textarea id="json" readonly></textarea>
   <div class="row"><button id="copy">نسخ</button><button id="dl" class="pri">تنزيل ملف JSON</button><button id="close">إغلاق</button></div>
 </div>
-<script type="module" src="./app.js?v=20"></script>
+<script type="module" src="./app.js?v=21"></script>
 </body>
 </html>
