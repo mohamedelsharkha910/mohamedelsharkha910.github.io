@@ -667,6 +667,25 @@ async function attachProp(item) {
   return { scene: mesh, isProp: true };
 }
 
+async function attachGlb(item) {
+  if (!body) return null;
+  const gltf = await loader.loadAsync(item.glb);
+  const group = new THREE.Group();
+  gltf.scene.traverse((o) => {
+    if (o.isSkinnedMesh) {
+      const bones = o.skeleton.bones.map((b) => body.boneMap[b.name] || b);
+      o.bind(new THREE.Skeleton(bones, o.skeleton.boneInverses), o.bindMatrix);
+      o.frustumCulled = false;
+      group.add(o);
+    } else if (o.isMesh) {
+      o.frustumCulled = false;
+      group.add(o);
+    }
+  });
+  characterRoot.add(group);
+  return { scene: group, isGlb: true };
+}
+
 function renderItems() {
   const wrap = $('items');
   wrap.innerHTML = '';
@@ -687,10 +706,15 @@ function renderItems() {
     b.dataset.n = item.n;
     if (state.tab === 'hats') {
       b.className = 'item' + (state.props.hats === item.n ? ' on' : '');
-      b.innerHTML = '<span class="nm">' + (item.ar || item.n) + '</span><span class="orig">' + item.n + '</span>';
+      if (item.img) {
+        b.classList.add('pic');
+        b.innerHTML = '<img src="' + item.img + '" alt=""><span class="nm">' + (item.ar || item.n) + '</span><span class="orig">' + item.n + '</span>';
+      } else {
+        b.innerHTML = '<span class="nm">' + (item.ar || item.n) + '</span><span class="orig">' + item.n + '</span>';
+      }
       b.addEventListener('click', async () => {
         clearSlot('hats');
-        const obj = await attachProp(item);
+        const obj = item.glb ? await attachGlb(item) : await attachProp(item);
         if (obj) { slotObjects.hats = obj; state.props.hats = item.n; }
         renderItems();
       });
