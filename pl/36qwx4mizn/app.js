@@ -27,7 +27,7 @@ const state = {
   hair: null,       // {name} or null = default built-in hair
   slots: { top: null, bottom: null, outfit: null, shoes: null },
   tab: 'clothes',
-  filter: 'all',
+  filter: 'm',
 };
 
 // ---------- three setup ----------
@@ -290,7 +290,7 @@ function inflateGeometry(geo, amount) {
 }
 
 function fitHair(scene) {
-  scene.position.y -= 0.005;
+  scene.position.y += 0.03;
   scene.position.z -= 0.01;
 }
 
@@ -331,7 +331,7 @@ function attachGarment(entry, inflate) {
       });
     }
   });
-  const ratio = fitScale(entry) * (entry.isHair ? 0.97 : 1);
+  const ratio = fitScale(entry) * (entry.isHair ? 0.94 : 1);
   scene.scale.setScalar(ratio);
   characterRoot.add(scene);
   if (entry.isHair) fitHair(scene);
@@ -404,6 +404,9 @@ function renderItems() {
   const wrap = $('items');
   wrap.innerHTML = '';
   let list = catalog.filter((i) => i.c === state.tab);
+  if (state.tab === 'clothes' || state.tab === 'outfit' || state.tab === 'shoes') {
+    list = list.filter((i) => i.g !== (state.gender === 'm' ? 'f' : 'm'));
+  }
   if (state.filter !== 'all') {
     list = list.filter((i) => i.g === state.filter || i.g === 'u');
   }
@@ -550,7 +553,9 @@ async function boot() {
   renderItems();
   await loadBody(state.gender);
   toast('اسحب لتدوير الشخصية', 2600);
-  const only = new URLSearchParams(location.search).get('only');
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('eye')) { state.eye = '#' + qs.get('eye'); buildEyes(); renderEyes(); }
+  const only = qs.get('only');
   if (only) {
     const it = catalog.find((i) => i.n === only);
     if (it) await pickItem(it);
@@ -568,7 +573,8 @@ async function boot() {
     if (t) await pickItem(t);
     const sh = catalog.find((i) => i.n === 'shoes01');
     if (sh) await pickItem(sh);
-    const hr = catalog.find((i) => i.n === 'bob01');
+    const hairName = qs.get('hair') || 'bob01';
+    const hr = catalog.find((i) => i.n === hairName);
     if (hr) await pickItem(hr);
     if (location.search.includes('bare') && body) {
       body.root.traverse((o) => { if (o.isMesh || o.isSkinnedMesh) o.visible = false; });
@@ -592,13 +598,17 @@ async function boot() {
   $('gm').onclick = async () => {
     if (state.gender === 'm') return;
     state.gender = 'm';
+    state.filter = 'm';
     $('gm').classList.add('on'); $('gf').classList.remove('on');
+    renderFilters(); renderItems();
     await switchGender();
   };
   $('gf').onclick = async () => {
     if (state.gender === 'f') return;
     state.gender = 'f';
+    state.filter = 'f';
     $('gf').classList.add('on'); $('gm').classList.remove('on');
+    renderFilters(); renderItems();
     await switchGender();
   };
   $('clear').onclick = () => {
