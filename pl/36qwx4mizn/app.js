@@ -136,7 +136,7 @@ async function loadBody(gender) {
   applyBodyTweaks();
   applySkin(state.skin);
   buildEyes();
-  builtInHairMeshes.forEach((m) => { m.visible = !currentHairName; });
+  builtInHairMeshes.forEach((m) => { m.visible = false; });
   $('loading').style.display = 'none';
   frameCamera();
 }
@@ -411,7 +411,7 @@ async function pickItem(item) {
       clearSlot(slot);
       slotObjects[slot] = attachGarment(entry, slot === 'shoes' ? 0.003 : 0.006);
       state.slots[slot] = item.n;
-      if (state.slots.outfit) { clearSlot('outfit'); state.slots.outfit = null; }
+      if (state.slots.outfit && (slot === 'top' || slot === 'bottom')) { clearSlot('outfit'); state.slots.outfit = null; }
     }
     markSelection();
   } catch (e) {
@@ -598,6 +598,11 @@ async function boot() {
   renderFilters();
   renderItems();
   await loadBody(state.gender);
+  const _q0 = new URLSearchParams(location.search);
+  if (!_q0.get('demo') && !_q0.get('only')) { try { await applyDefaultLook(); } catch (e) { console.warn('default look', e); } }
+  window.__dbg = { scene, characterRoot, camera, controls, renderer, state, catalog, pickItem, clearSlot,
+    get body() { return body; },
+    listMeshes() { const a = []; characterRoot.traverse((o) => { if (o.isMesh || o.isSkinnedMesh) a.push((o.visible ? '+' : '-') + o.name + ' :: ' + ((o.material && o.material.name) || '')); }); return a; } };
   toast('اسحب لتدوير الشخصية', 2600);
   const qs = new URLSearchParams(location.search);
   if (qs.get('eye')) { state.eye = '#' + qs.get('eye'); buildEyes(); renderEyes(); }
@@ -694,6 +699,18 @@ async function boot() {
     a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   };
+}
+
+async function applyDefaultLook() {
+  const g = state.gender;
+  const picks = g === 'm'
+    ? ['elvs_male_logo_tshirt1', 'mindfront_male_trousers_1', 'shoes01', 'culturalibre_hair_05']
+    : ['elvs_ladies_tank1', 'punkduck_female_tight_jeans', 'shoes02', 'elvs_50s_updo'];
+  for (const n of picks) {
+    const it = catalog.find((x) => x.n === n);
+    if (it) { try { await pickItem(it); } catch (e) { console.warn('default pick', n, e); } }
+  }
+  frameCamera();
 }
 
 async function switchGender() {
