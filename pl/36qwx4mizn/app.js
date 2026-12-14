@@ -777,7 +777,7 @@ function ensureFloatPositions(mesh) {
   const n = pos.count, arr = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) { arr[i * 3] = pos.getX(i); arr[i * 3 + 1] = pos.getY(i); arr[i * 3 + 2] = pos.getZ(i); }
   mesh.geometry.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
-  bodyBasePos = null;
+  bodyBasePos = arr.slice();
   return mesh.geometry.attributes.position;
 }
 
