@@ -1009,7 +1009,6 @@ async function boot() {
     fetch('./cheeks.json?t=' + Date.now()).then((r) => r.json()).catch(() => []),
   ]);
   PROPS = await fetch('./props.json?t=' + Date.now()).then((r) => r.json()).catch(() => []);
-  await loadShapes();
   catalog = cat;
   skins = sk;
   CHEEKS = ch || [];
