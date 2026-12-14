@@ -210,26 +210,24 @@ function applySkin(skinName) {
 }
 
 // ---------- eyes ----------
+const EYE_ANCHORS = {
+  m: { x: 0.0280, y: 1.5855, z: 0.1319, r: 0.0150 },
+  f: { x: 0.0273, y: 1.4619, z: 0.1105, r: 0.0153 },
+};
+
 function buildEyes() {
   eyeDiscs.forEach((d) => { characterRoot.remove(d); d.geometry.dispose(); d.material.dispose(); });
   eyeDiscs = [];
   if (!body) return;
   const b = body.boneMap;
   const ei = body.eyeInfo;
-  const R = ei && ei.r > 0.004 && ei.r < 0.03 ? ei.r : 0.0135;
+  const A = EYE_ANCHORS[state.gender] || EYE_ANCHORS.m;
+  const R = A.r;
   const white = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.18, metalness: 0 });
   const irisMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(state.eye || '#4a3220'), roughness: 0.3 });
   const pupilMat = new THREE.MeshStandardMaterial({ color: 0x100c08, roughness: 0.2 });
   ['eyeL', 'eyeR'].forEach((n, idx) => {
-    let p = new THREE.Vector3();
-    if (ei) {
-      p.set(idx === 0 ? ei.x : -ei.x, ei.y, ei.z);
-    } else {
-      const bone = b[n];
-      if (!bone) return;
-      bone.getWorldPosition(p);
-      characterRoot.worldToLocal(p);
-    }
+    const p = new THREE.Vector3(idx === 0 ? A.x : -A.x, A.y, A.z);
     const s = new THREE.Mesh(new THREE.SphereGeometry(R, 28, 20), white);
     s.position.copy(p); s.renderOrder = 2; characterRoot.add(s); eyeDiscs.push(s);
     const iris = new THREE.Mesh(new THREE.SphereGeometry(R * 0.62, 22, 16), irisMat);
