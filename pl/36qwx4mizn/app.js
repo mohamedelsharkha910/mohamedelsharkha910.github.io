@@ -29,6 +29,7 @@ const state = {
   brows: null,
   lashes: null,
   cheeks: null,
+  props: { hats: null },
   slots: { top: null, bottom: null, outfit: null, shoes: null },
   tab: 'eyes',
   filter: 'm',
@@ -83,7 +84,7 @@ let body = null;          // { root, boneMap, mats:[] }
 let eyeDiscs = [];
 let hairMesh = null;
 let garmentCache = new Map();  // url -> meshes[] template
-const slotObjects = { top: null, bottom: null, outfit: null, shoes: null, hair: null, brows: null, lashes: null };
+const slotObjects = { top: null, bottom: null, outfit: null, shoes: null, hair: null, brows: null, lashes: null, hats: null };
 const syncList = [];
 let currentHairName = null;
 let builtInHairMeshes = [];
@@ -535,6 +536,7 @@ const STATUS_MARK = { ok: '✔', warn: '⚠', bad: '✖' };
 
 let catalog = [];
 let CHEEKS = [];
+let PROPS = [];
 let skins = [];
 
 function isSelected(item) {
@@ -629,6 +631,27 @@ function applyCheek(item) {
   m.geometry.computeVertexNormals();
 }
 
+async function attachProp(item) {
+  if (!body) return null;
+  const headBone = body.boneMap['head'] || body.boneMap['Head'];
+  if (!headBone) return null;
+  const data = await fetch(item.file).then((r) => r.json());
+  const geo = new THREE.BufferGeometry();
+  const arr = new Float32Array(data.v.length);
+  const S = 0.2195;
+  for (let i = 0; i < data.v.length; i++) arr[i] = data.v[i] * S;
+  geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+  if (data.i && data.i.length) geo.setIndex(data.i);
+  geo.computeVertexNormals();
+  const mat = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.65, metalness: 0.05, side: THREE.DoubleSide });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.frustumCulled = false;
+  mesh.matrixAutoUpdate = false;
+  mesh.matrix.copy(new THREE.Matrix4().copy(headBone.matrixWorld).invert());
+  headBone.add(mesh);
+  return { scene: mesh, isProp: true };
+}
+
 function renderItems() {
   const wrap = $('items');
   wrap.innerHTML = '';
@@ -647,6 +670,18 @@ function renderItems() {
     const sel = state.tab === 'eyes' ? (state.eyeOn && state.eye === item.c) : isSelected(item);
     b.className = 'item' + (sel ? ' on' : '');
     b.dataset.n = item.n;
+    if (state.tab === 'hats') {
+      b.className = 'item' + (state.props.hats === item.n ? ' on' : '');
+      b.innerHTML = '<span class="nm">' + (item.ar || item.n) + '</span><span class="orig">' + item.n + '</span>';
+      b.addEventListener('click', async () => {
+        clearSlot('hats');
+        const obj = await attachProp(item);
+        if (obj) { slotObjects.hats = obj; state.props.hats = item.n; }
+        renderItems();
+      });
+      frag.appendChild(b);
+      return;
+    }
     if (state.tab === 'cheeks') {
       b.className = 'item' + (state.cheeks === item.n ? ' on' : '');
       b.innerHTML = '<span class="nm">' + (item.ar || item.n) + '</span><span class="orig">' + item.n + '</span>';
@@ -702,12 +737,13 @@ function tabList(k) {
   if (k === 'lashes') return catalog.filter((i) => i.k === 'hair' && /eyelash/.test(i.n));
   if (k === 'nose') return [];
   if (k === 'cheeks') return [];
+  if (k === 'hats') return PROPS.filter((x) => x.cat === 'hats');
   return catalog.filter((i) => clothSection(i) === k);
 }
 
 function renderTabs() {
   const tabs = [
-    ['eyes', 'عيون'], ['hair', 'شعر'], ['brows', 'حواجب'], ['lashes', 'رموش'], ['nose', 'مناخير'],
+    ['eyes', 'عيون'], ['hair', 'شعر'], ['brows', 'حواجب'], ['lashes', 'رموش'], ['nose', 'مناخير'], ['hats', 'طواقي'],
     ['outfit', 'أطقم كاملة'], ['top', 'تيشيرتات وقمصان'], ['bottom', 'بناطيل'], ['jacket', 'جواكت'],
     ['shoes', 'جزامات'], ['underwear', 'داخلي'], ['acc', 'أكسسوارات'],
   ];
@@ -798,6 +834,7 @@ function selectionJson() {
     brows: state.brows,
     lashes: state.lashes,
     cheeks: state.cheeks,
+    hats: state.props.hats,
     hair_color: state.hairColor,
     clothes: {
       top: state.slots.top,
@@ -836,6 +873,7 @@ async function boot() {
     fetch('./skins.json').then((r) => r.json()),
     fetch('./cheeks.json').then((r) => r.json()).catch(() => []),
   ]);
+  PROPS = await fetch('./props.json').then((r) => r.json()).catch(() => []);
   catalog = cat;
   skins = sk;
   CHEEKS = ch || [];
