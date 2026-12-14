@@ -274,7 +274,23 @@ function clearSlot(slot) {
   }
 }
 
-function attachMeshes(meshes) {
+function inflateGeometry(geo, amount) {
+  if (!amount) return;
+  const pos = geo.attributes.position;
+  const nor = geo.attributes.normal;
+  if (!pos || !nor) return;
+  for (let i = 0; i < pos.count; i++) {
+    pos.setXYZ(i,
+      pos.getX(i) + nor.getX(i) * amount,
+      pos.getY(i) + nor.getY(i) * amount,
+      pos.getZ(i) + nor.getZ(i) * amount);
+  }
+  pos.needsUpdate = true;
+  geo.computeBoundingSphere();
+  geo.computeBoundingBox();
+}
+
+function attachMeshes(meshes, inflate) {
   const added = [];
   meshes.forEach((src) => {
     let m = src;
@@ -283,6 +299,7 @@ function attachMeshes(meshes) {
       m.bind(new THREE.Skeleton(bones, src.skeleton.boneInverses), src.bindMatrix.clone());
       m.bindMatrixInverse.copy(src.bindMatrix).invert();
     }
+    if (inflate) inflateGeometry(m.geometry, inflate);
     m.matrixAutoUpdate = true;
     m.position.set(0, 0, 0);
     m.quaternion.identity();
@@ -317,17 +334,17 @@ async function pickItem(item) {
     if (slot === 'hair') {
       clearSlot('hair');
       builtInHairMeshes.forEach((m) => { m.visible = false; });
-      slotObjects.hair = attachMeshes(meshes);
+      slotObjects.hair = attachMeshes(meshes, 0.012);
       currentHairName = item.n;
       state.hair = item.n;
     } else if (slot === 'outfit') {
       clearSlot('top'); clearSlot('bottom'); clearSlot('outfit');
-      slotObjects.outfit = attachMeshes(meshes);
+      slotObjects.outfit = attachMeshes(meshes, 0.02);
       state.slots.outfit = item.n;
       state.slots.top = null; state.slots.bottom = null;
     } else {
       clearSlot(slot);
-      slotObjects[slot] = attachMeshes(meshes);
+      slotObjects[slot] = attachMeshes(meshes, slot === 'shoes' ? 0.004 : 0.02);
       state.slots[slot] = item.n;
       if (state.slots.outfit) { clearSlot('outfit'); state.slots.outfit = null; }
     }
