@@ -701,13 +701,13 @@ function tabList(k) {
   if (k === 'brows') return catalog.filter((i) => i.k === 'hair' && /eyebrow/.test(i.n));
   if (k === 'lashes') return catalog.filter((i) => i.k === 'hair' && /eyelash/.test(i.n));
   if (k === 'nose') return [];
-  if (k === 'cheeks') return CHEEKS;
+  if (k === 'cheeks') return [];
   return catalog.filter((i) => clothSection(i) === k);
 }
 
 function renderTabs() {
   const tabs = [
-    ['eyes', 'عيون'], ['hair', 'شعر'], ['brows', 'حواجب'], ['lashes', 'رموش'], ['nose', 'مناخير'], ['cheeks', 'خدود'],
+    ['eyes', 'عيون'], ['hair', 'شعر'], ['brows', 'حواجب'], ['lashes', 'رموش'], ['nose', 'مناخير'],
     ['outfit', 'أطقم كاملة'], ['top', 'تيشيرتات وقمصان'], ['bottom', 'بناطيل'], ['jacket', 'جواكت'],
     ['shoes', 'جزامات'], ['underwear', 'داخلي'], ['acc', 'أكسسوارات'],
   ];
