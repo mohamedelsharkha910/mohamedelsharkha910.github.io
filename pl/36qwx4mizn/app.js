@@ -335,17 +335,17 @@ async function pickItem(item) {
     if (slot === 'hair') {
       clearSlot('hair');
       builtInHairMeshes.forEach((m) => { m.visible = false; });
-      slotObjects.hair = attachGarment(entry, 0.015);
+      slotObjects.hair = attachGarment(entry, 0.006);
       currentHairName = item.n;
       state.hair = item.n;
     } else if (slot === 'outfit') {
       clearSlot('top'); clearSlot('bottom'); clearSlot('outfit');
-      slotObjects.outfit = attachGarment(entry, 0.03);
+      slotObjects.outfit = attachGarment(entry, 0.015);
       state.slots.outfit = item.n;
       state.slots.top = null; state.slots.bottom = null;
     } else {
       clearSlot(slot);
-      slotObjects[slot] = attachGarment(entry, slot === 'shoes' ? 0.006 : 0.03);
+      slotObjects[slot] = attachGarment(entry, slot === 'shoes' ? 0.004 : 0.012);
       state.slots[slot] = item.n;
       if (state.slots.outfit) { clearSlot('outfit'); state.slots.outfit = null; }
     }
@@ -521,7 +521,11 @@ async function boot() {
   renderItems();
   await loadBody(state.gender);
   toast('اسحب لتدوير الشخصية', 2600);
-  if (location.search.includes('demo')) {
+  if (location.search.includes('haironly')) {
+    const hr0 = catalog.find((i) => i.n === 'bob01');
+    if (hr0) await pickItem(hr0);
+    frameCamera();
+  } else if (location.search.includes('demo')) {
     const skin = skins.find((s) => /midtoned|bronze|indian/i.test(s));
     if (skin) { state.skin = skin; applySkin(skin); renderSkins(); }
     const j = catalog.find((i) => i.n === 'punkduck_male_classic_jeans');
