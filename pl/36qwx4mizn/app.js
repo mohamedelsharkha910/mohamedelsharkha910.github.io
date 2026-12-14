@@ -206,7 +206,7 @@ function buildEyes() {
   eyeDiscs = [];
   const b = body.boneMap;
   const head = b['head'] || b['Head'] || b['spine05'];
-  const geo = new THREE.CircleGeometry(0.0062, 16);
+  const geo = new THREE.CircleGeometry(0.005, 16);
   ['eye.L', 'eye.R'].forEach((n) => {
     const bone = b[n];
     if (!bone) return;
@@ -225,7 +225,7 @@ function buildEyes() {
     }
     const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(state.eye) });
     const disc = new THREE.Mesh(geo, mat);
-    disc.position.copy(p.clone().add(dir.clone().multiplyScalar(0.0122)));
+    disc.position.copy(p.clone().add(dir.clone().multiplyScalar(0.0118)));
     disc.lookAt(p.clone().add(dir.clone().multiplyScalar(1)));
     disc.renderOrder = 3;
     characterRoot.add(disc);
@@ -277,18 +277,17 @@ function clearSlot(slot) {
 function attachMeshes(meshes) {
   const added = [];
   meshes.forEach((src) => {
-    let m;
+    let m = src;
     if (src.isSkinnedMesh && src.skeleton) {
-      m = src.clone();
       const bones = src.skeleton.bones.map((bn) => (body.boneMap[bn.name] || bn));
-      m.bind(new THREE.Skeleton(bones, src.skeleton.boneInverses), new THREE.Matrix4());
-      m.matrixAutoUpdate = false;
-      m.matrix.copy(src.matrixWorld);
-    } else {
-      m = src.clone();
-      m.matrixAutoUpdate = false;
-      m.matrix.copy(src.matrixWorld);
+      m.bind(new THREE.Skeleton(bones, src.skeleton.boneInverses), src.bindMatrix.clone());
+      m.bindMatrixInverse.copy(src.bindMatrix).invert();
     }
+    m.matrixAutoUpdate = true;
+    m.position.set(0, 0, 0);
+    m.quaternion.identity();
+    m.scale.set(1, 1, 1);
+    m.updateMatrix();
     m.frustumCulled = false;
     characterRoot.add(m);
     added.push(m);
