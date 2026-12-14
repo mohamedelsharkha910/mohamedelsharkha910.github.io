@@ -728,7 +728,9 @@ function findShapeMesh() {
   return bodyShapeMesh;
 }
 
+const SHAPES_READY = false; // vertex mapping not verified yet: never deform the face until it is
 function applyShapes() {
+  if (!SHAPES_READY) { toast('الشكل ده بيتظبط، جرب تاني بعد شوية', 2200); return; }
   const mesh = findShapeMesh();
   if (!mesh) return;
   const pos = mesh.geometry.attributes.position;
@@ -879,7 +881,7 @@ function tabList(k) {
 
 function renderTabs() {
   const tabs = [
-    ['eyes', 'عيون'], ['hair', 'شعر'], ['brows', 'حواجب'], ['lashes', 'رموش'], ['hats', 'طواقي'], ['beards', 'لحى'], ['masks', 'أقنعة'], ['jewelry', 'حلي'],
+    ['eyes', 'عيون'], ['hair', 'شعر'], ['brows', 'حواجب'], ['lashes', 'رموش'], ['lips', 'شفايف'], ['nose', 'مناخير'], ['cheeks', 'خدود'], ['hats', 'طواقي'], ['glasses', 'نظارات'], ['beards', 'لحى'], ['masks', 'أقنعة'], ['jewelry', 'حلي'],
     ['outfit', 'أطقم كاملة'], ['top', 'تيشيرتات وقمصان'], ['bottom', 'بناطيل'], ['jacket', 'جواكت'],
     ['shoes', 'جزامات'], ['underwear', 'داخلي'], ['acc', 'أكسسوارات'],
   ];
