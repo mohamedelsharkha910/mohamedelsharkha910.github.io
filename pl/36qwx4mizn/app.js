@@ -29,6 +29,9 @@ const state = {
   slots: { top: null, bottom: null, outfit: null, shoes: null },
   tab: 'eyes',
   filter: 'm',
+  name: null,
+  nameAuto: false,
+  nameSeq: 0,
 };
 
 // ---------- three setup ----------
@@ -117,7 +120,7 @@ async function loadBody(gender) {
     disposeGroup(body.root);
     body = null;
   }
-  eyeDiscs.forEach((d) => { scene.remove(d); d.geometry.dispose(); d.material.dispose(); });
+  eyeDiscs.forEach((d) => { characterRoot.remove(d); d.geometry.dispose(); d.material.dispose(); });
   eyeDiscs = [];
 
   const gltf = await loader.loadAsync(BODY_URL[gender]);
@@ -632,6 +635,7 @@ function selectionJson() {
     tool: 'street-gangs-character-editor',
     version: 1,
     saved_at: new Date().toISOString(),
+    name: state.name || '',
     gender: state.gender,
     body: state.gender === 'm' ? 'character_male_approved' : 'character_female_approved',
     body_size: 'fixed',
@@ -648,9 +652,21 @@ function selectionJson() {
   };
 }
 
+function nextAutoName() {
+  let n = 1;
+  try { n = (parseInt(localStorage.getItem('sgNameSeq') || '0', 10) || 0) + 1; } catch (e) { n = 1; }
+  state.nameSeq = n;
+  return 'شخصية ' + n;
+}
+
+function refreshJson() {
+  $('json').value = JSON.stringify(selectionJson(), null, 2);
+}
+
 function openOutput() {
-  const json = JSON.stringify(selectionJson(), null, 2);
-  $('json').value = json;
+  if (!state.name) { state.name = nextAutoName(); state.nameAuto = true; }
+  if ($('cname')) $('cname').value = state.name;
+  refreshJson();
   $('out').classList.add('show');
 }
 
@@ -755,6 +771,13 @@ async function boot() {
   };
   if ($('full')) $('full').onclick = () => { frameCamera(); camera.fov = 32; camera.updateProjectionMatrix(); toast('الجسم كامل', 1600); };
   $('save').onclick = openOutput;
+  if ($('cname')) {
+    $('cname').addEventListener('input', () => {
+      state.name = $('cname').value;
+      state.nameAuto = false;
+      refreshJson();
+    });
+  }
   $('close').onclick = () => $('out').classList.remove('show');
   $('copy').onclick = async () => {
     try {
@@ -766,10 +789,12 @@ async function boot() {
     }
   };
   $('dl').onclick = () => {
+    if (state.nameAuto && state.nameSeq) { try { localStorage.setItem('sgNameSeq', String(state.nameSeq)); } catch (e) {} state.nameAuto = false; }
     const blob = new Blob([$('json').value], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'street-gangs-character.json';
+    const fn = (state.name || 'character').replace(/[\\/:*?"<>|]/g, '').trim() || 'character';
+    a.download = fn + '.json';
     document.body.appendChild(a);
     a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);

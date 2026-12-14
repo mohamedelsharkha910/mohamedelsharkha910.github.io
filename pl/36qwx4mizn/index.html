@@ -73,9 +73,13 @@ button{font-family:inherit}
 <div id="toast"></div>
 <div id="out">
   <h3>اختيارك جاهز — انسخه أو نزّله</h3>
+  <div class="row" style="align-items:center;margin-bottom:8px">
+    <label for="cname" style="opacity:.8">اسم الشخصية</label>
+    <input id="cname" type="text" placeholder="شخصية 1" style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid #444;background:#1b1b1b;color:#fff;font-size:15px">
+  </div>
   <textarea id="json" readonly></textarea>
   <div class="row"><button id="copy">نسخ</button><button id="dl" class="pri">تنزيل ملف JSON</button><button id="close">إغلاق</button></div>
 </div>
-<script type="module" src="./app.js?v=37"></script>
+<script type="module" src="./app.js?v=38"></script>
 </body>
 </html>
