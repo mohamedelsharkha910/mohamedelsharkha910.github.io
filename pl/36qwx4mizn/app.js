@@ -341,7 +341,7 @@ function clearTabSelection(t) {
     if (cur && names.has(cur)) { clearSlot(k); state.props[k] = null; }
   });
   if (state.shapesSel && state.shapesSel[t]) { state.shapesSel[t] = []; applyShapes(); }
-  if (t === 'eyes') { state.eyeOn = false; buildEyes(); }
+  if (t === 'eyes') { state.eye = DEFAULT_EYE; state.eyeOn = true; buildEyes(); }
   renderItems();
 }
 
@@ -573,6 +573,7 @@ async function pickItem(item) {
 
 // ---------- UI ----------
 const EYES = ['#3a2a18', '#5b3a1e', '#8a5a2b', '#3f6b4a', '#4a6fa5', '#6b7280'];
+const DEFAULT_EYE = '#5b3a1e';
 const STATUS_MARK = { ok: '✔', warn: '⚠', bad: '✖' };
 
 let catalog = [];
@@ -885,7 +886,7 @@ function renderItems() {
     if (state.tab === 'eyes') {
       b.className = 'item pic' + (sel ? ' on' : '');
       b.innerHTML = '<img class="th" alt="" src="' + eyeThumb(item.c) + '"><span class="nm">' + item.ar + '</span>';
-      b.addEventListener('click', () => { if (state.eyeOn && state.eye === item.c) { state.eyeOn = false; } else { state.eye = item.c; state.eyeOn = true; } buildEyes(); renderItems(); });
+      b.addEventListener('click', () => { state.eye = item.c; state.eyeOn = true; buildEyes(); renderItems(); });
     } else {
       b.innerHTML = '<span class="nm">' + (item.ar || item.n.replace(/_/g, ' ')) + '</span><span class="orig">' + item.n.replace(/_/g, ' ') + '</span>';
       b.addEventListener('click', () => { if (isSelected(item)) { const t = state.tab; clearSlot(t); if (state.slots[t] !== undefined) state.slots[t] = null; if (state[t] !== undefined) state[t] = null; renderItems(); return; } pickItem(item); });
