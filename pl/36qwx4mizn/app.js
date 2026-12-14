@@ -761,8 +761,23 @@ function renderItems() {
     return;
   }
   const frag = document.createDocumentFragment();
-  list.forEach((item) => {
+  const withNone = [{ n: '__none', ar: 'بدون', none: true }].concat(list);
+  withNone.forEach((item) => {
     const b = document.createElement('button');
+    if (item.none) {
+      b.className = 'item';
+      b.innerHTML = '<span class="nm">بدون</span>';
+      b.addEventListener('click', () => {
+        const t = state.tab;
+        if (t === 'eyes') { state.eyeOn = false; buildEyes(); }
+        else if (t === 'lips' || t === 'nose' || t === 'cheeks') { state.shapesSel[t] = []; applyShapes(); }
+        else if (PROP_CATS.includes(t)) { clearSlot(t); state.props[t] = null; }
+        else { clearSlot(t); if (state.slots[t] !== undefined) state.slots[t] = null; if (state[t] !== undefined) state[t] = null; }
+        renderItems();
+      });
+      frag.appendChild(b);
+      return;
+    }
     const sel = state.tab === 'eyes' ? (state.eyeOn && state.eye === item.c) : isSelected(item);
     b.className = 'item' + (sel ? ' on' : '');
     b.dataset.n = item.n;
@@ -792,6 +807,7 @@ function renderItems() {
         b.innerHTML = '<span class="nm">' + (item.ar || item.n) + '</span><span class="orig">' + item.n + '</span>';
       }
       b.addEventListener('click', async () => {
+        if (state.props[cat] === item.n) { clearSlot(cat); state.props[cat] = null; renderItems(); return; }
         clearSlot(cat);
         const obj = item.glb ? await attachGlb(item) : await attachProp(item);
         if (obj) { slotObjects[cat] = obj; state.props[cat] = item.n; }
@@ -810,10 +826,10 @@ function renderItems() {
     if (state.tab === 'eyes') {
       b.className = 'item pic' + (sel ? ' on' : '');
       b.innerHTML = '<img class="th" alt="" src="' + eyeThumb(item.c) + '"><span class="nm">' + item.ar + '</span>';
-      b.addEventListener('click', () => { state.eye = item.c; state.eyeOn = true; buildEyes(); renderItems(); });
+      b.addEventListener('click', () => { if (state.eyeOn && state.eye === item.c) { state.eyeOn = false; } else { state.eye = item.c; state.eyeOn = true; } buildEyes(); renderItems(); });
     } else {
       b.innerHTML = '<span class="nm">' + (item.ar || item.n.replace(/_/g, ' ')) + '</span><span class="orig">' + item.n.replace(/_/g, ' ') + '</span>';
-      b.addEventListener('click', () => pickItem(item));
+      b.addEventListener('click', () => { if (isSelected(item)) { const t = state.tab; clearSlot(t); if (state.slots[t] !== undefined) state.slots[t] = null; if (state[t] !== undefined) state[t] = null; renderItems(); return; } pickItem(item); });
     }
     frag.appendChild(b);
   });
