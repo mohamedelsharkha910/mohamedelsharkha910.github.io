@@ -485,6 +485,29 @@ function isSelected(item) {
   return state.slots[slot] === item.n;
 }
 
+const EYE_THUMBS = {};
+function eyeThumb(c) {
+  if (EYE_THUMBS[c]) return EYE_THUMBS[c];
+  const cv = document.createElement('canvas');
+  cv.width = 160; cv.height = 100;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#e0bb96';
+  g.fillRect(0, 0, 160, 100);
+  g.save();
+  g.translate(80, 52);
+  g.beginPath(); g.ellipse(0, 0, 58, 26, 0, 0, Math.PI * 2);
+  g.fillStyle = '#f6f3ee'; g.fill();
+  g.beginPath(); g.arc(0, 2, 20, 0, Math.PI * 2); g.fillStyle = c; g.fill();
+  g.beginPath(); g.arc(0, 2, 9, 0, Math.PI * 2); g.fillStyle = '#0a0a0a'; g.fill();
+  g.beginPath(); g.arc(-7, -6, 5, 0, Math.PI * 2); g.fillStyle = 'rgba(255,255,255,.9)'; g.fill();
+  g.restore();
+  g.strokeStyle = '#3a2a1e'; g.lineWidth = 4; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(24, 52); g.quadraticCurveTo(80, 22, 136, 52); g.stroke();
+  const url = cv.toDataURL('image/png');
+  EYE_THUMBS[c] = url;
+  return url;
+}
+
 function renderItems() {
   const wrap = $('items');
   wrap.innerHTML = '';
@@ -504,7 +527,8 @@ function renderItems() {
     b.className = 'item' + (sel ? ' on' : '');
     b.dataset.n = item.n;
     if (state.tab === 'eyes') {
-      b.innerHTML = '<span class="dot" style="background:' + item.c + '"></span><span class="nm">' + item.ar + '</span>';
+      b.className = 'item pic' + (sel ? ' on' : '');
+      b.innerHTML = '<img class="th" alt="" src="' + eyeThumb(item.c) + '"><span class="nm">' + item.ar + '</span>';
       b.addEventListener('click', () => { state.eye = item.c; state.eyeOn = true; buildEyes(); renderItems(); });
     } else {
       b.innerHTML = '<span class="nm">' + (item.ar || item.n.replace(/_/g, ' ')) + '</span><span class="orig">' + item.n.replace(/_/g, ' ') + '</span>';
