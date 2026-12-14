@@ -290,8 +290,22 @@ function inflateGeometry(geo, amount) {
 }
 
 function fitHair(scene) {
-  scene.position.y += 0.125;
+  scene.position.y += 0.02;
   scene.position.z -= 0.01;
+}
+
+function fitScale(entry) {
+  if (!body || !entry.bones) return 1;
+  const refs = ['upperleg01.L', 'lowerleg01.L', 'upperarm01.L', 'spine01', 'neck01'];
+  let sum = 0, n = 0;
+  refs.forEach((k) => {
+    const b = body.boneMap[k], g = entry.bones[k];
+    if (b && g) {
+      const lb = b.position.length(), lg = g.position.length();
+      if (lg > 1e-4) { sum += lb / lg; n++; }
+    }
+  });
+  return n ? sum / n : 1;
 }
 
 function attachGarment(entry, inflate) {
@@ -317,6 +331,8 @@ function attachGarment(entry, inflate) {
       });
     }
   });
+  const ratio = fitScale(entry);
+  scene.scale.setScalar(ratio);
   characterRoot.add(scene);
   if (entry.isHair) fitHair(scene);
   return entry;
@@ -348,17 +364,17 @@ async function pickItem(item) {
       clearSlot('hair');
       builtInHairMeshes.forEach((m) => { m.visible = false; });
       entry.isHair = true;
-      slotObjects.hair = attachGarment(entry, 0.006);
+      slotObjects.hair = attachGarment(entry, 0.004);
       currentHairName = item.n;
       state.hair = item.n;
     } else if (slot === 'outfit') {
       clearSlot('top'); clearSlot('bottom'); clearSlot('outfit');
-      slotObjects.outfit = attachGarment(entry, 0.03);
+      slotObjects.outfit = attachGarment(entry, 0.006);
       state.slots.outfit = item.n;
       state.slots.top = null; state.slots.bottom = null;
     } else {
       clearSlot(slot);
-      slotObjects[slot] = attachGarment(entry, slot === 'shoes' ? 0.005 : (slot === 'bottom' ? 0.014 : 0.03));
+      slotObjects[slot] = attachGarment(entry, slot === 'shoes' ? 0.003 : 0.006);
       state.slots[slot] = item.n;
       if (state.slots.outfit) { clearSlot('outfit'); state.slots.outfit = null; }
     }
