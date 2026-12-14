@@ -290,25 +290,8 @@ function inflateGeometry(geo, amount) {
 }
 
 function fitHair(scene) {
-  if (!body) return;
-  const head = body.boneMap['head'] || body.boneMap['Head'];
-  if (!head) return;
-  scene.updateMatrixWorld(true);
-  const box = new THREE.Box3();
-  const v = new THREE.Vector3();
-  scene.traverse((o) => {
-    if (!o.isMesh && !o.isSkinnedMesh) return;
-    const g = o.geometry;
-    if (!g.boundingBox) g.computeBoundingBox();
-    const b = g.boundingBox.clone().applyMatrix4(o.matrixWorld);
-    box.union(b);
-  });
-  if (box.isEmpty()) return;
-  const hp = new THREE.Vector3();
-  head.getWorldPosition(hp);
-  const c = box.getCenter(new THREE.Vector3());
-  const target = new THREE.Vector3(hp.x, hp.y + 0.075, hp.z - 0.01);
-  scene.position.add(target.sub(c));
+  scene.position.y += 0.105;
+  scene.position.z -= 0.01;
 }
 
 function attachGarment(entry, inflate) {
