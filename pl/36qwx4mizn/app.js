@@ -290,7 +290,7 @@ function inflateGeometry(geo, amount) {
 }
 
 function fitHair(scene) {
-  scene.position.y += 0.02;
+  scene.position.y -= 0.005;
   scene.position.z -= 0.01;
 }
 
@@ -331,7 +331,7 @@ function attachGarment(entry, inflate) {
       });
     }
   });
-  const ratio = fitScale(entry);
+  const ratio = fitScale(entry) * (entry.isHair ? 0.97 : 1);
   scene.scale.setScalar(ratio);
   characterRoot.add(scene);
   if (entry.isHair) fitHair(scene);
@@ -570,6 +570,19 @@ async function boot() {
     if (sh) await pickItem(sh);
     const hr = catalog.find((i) => i.n === 'bob01');
     if (hr) await pickItem(hr);
+    if (location.search.includes('faceview')) {
+      const head = body.boneMap['head'] || body.boneMap['Head'];
+      if (head) {
+        const p2 = new THREE.Vector3();
+        head.getWorldPosition(p2);
+        characterRoot.worldToLocal(p2);
+        controls.target.set(p2.x, p2.y + 0.05, p2.z);
+        camera.position.set(p2.x + 0.12, p2.y + 0.1, p2.z + 0.45);
+        camera.near = 0.01;
+        camera.updateProjectionMatrix();
+        controls.update();
+      }
+    }
     if (location.search.includes('bare') && body) {
       body.root.traverse((o) => { if (o.isMesh || o.isSkinnedMesh) o.visible = false; });
     }
