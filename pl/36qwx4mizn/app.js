@@ -30,6 +30,7 @@ const state = {
   lashes: null,
   cheeks: null,
   props: { hats: null },
+  shapesSel: { lips: [], nose: [] },
   slots: { top: null, bottom: null, outfit: null, shoes: null },
   tab: 'eyes',
   filter: 'm',
@@ -118,6 +119,7 @@ function disposeGroup(g) {
 }
 
 async function loadBody(gender) {
+  bodyShapeMesh = null; bodyBasePos = null;
   $('loading').style.display = 'flex';
   $('loading').textContent = 'بيحمّل الجسم…';
   if (body) {
@@ -702,6 +704,49 @@ async function attachGlb(item) {
   return { scene: gltf.scene, isGlb: true };
 }
 
+let SHAPES = { lips: [], nose: [] };
+let shapesLoaded = false;
+let bodyBasePos = null;
+let bodyShapeMesh = null;
+
+async function loadShapes() {
+  if (shapesLoaded) return;
+  SHAPES = await fetch('./shapes.json?t=' + Date.now()).then((r) => r.json()).catch(() => ({ lips: [], nose: [] }));
+  shapesLoaded = true;
+}
+
+function findShapeMesh() {
+  if (bodyShapeMesh && bodyShapeMesh.geometry.attributes.position.count === 13307) return bodyShapeMesh;
+  bodyShapeMesh = null;
+  if (!body) return null;
+  body.root.traverse((o) => { if (o.isMesh && !bodyShapeMesh && o.geometry.attributes.position.count === 13307) bodyShapeMesh = o; });
+  return bodyShapeMesh;
+}
+
+function applyShapes() {
+  const mesh = findShapeMesh();
+  if (!mesh) return;
+  const pos = mesh.geometry.attributes.position;
+  if (!bodyBasePos || bodyBasePos.length !== pos.array.length) bodyBasePos = pos.array.slice();
+  const base = bodyBasePos;
+  const out = pos.array;
+  out.set(base);
+  ['lips', 'nose'].forEach((cat) => {
+    (state.shapesSel[cat] || []).forEach((key) => {
+      const sh = (SHAPES[cat] || []).find((x) => x.n === key);
+      if (!sh) return;
+      for (let k = 0; k < sh.i.length; k++) {
+        const v = sh.i[k] * 3;
+        out[v] += sh.d[k * 3];
+        out[v + 1] += sh.d[k * 3 + 1];
+        out[v + 2] += sh.d[k * 3 + 2];
+      }
+    });
+  });
+  pos.needsUpdate = true;
+  mesh.geometry.computeVertexNormals();
+}
+
 function renderItems() {
   const wrap = $('items');
   wrap.innerHTML = '';
@@ -717,6 +762,22 @@ function renderItems() {
     const sel = state.tab === 'eyes' ? (state.eyeOn && state.eye === item.c) : isSelected(item);
     b.className = 'item' + (sel ? ' on' : '');
     b.dataset.n = item.n;
+    if (state.tab === 'lips' || state.tab === 'nose') {
+      const cat = state.tab;
+      const on = (state.shapesSel[cat] || []).includes(item.n);
+      b.className = 'item' + (on ? ' on' : '');
+      b.innerHTML = '<span class="nm">' + (item.ar || item.n) + '</span>';
+      b.addEventListener('click', () => {
+        const arr = state.shapesSel[cat] || [];
+        const k = arr.indexOf(item.n);
+        if (k >= 0) arr.splice(k, 1); else arr.push(item.n);
+        state.shapesSel[cat] = arr;
+        applyShapes();
+        renderItems();
+      });
+      frag.appendChild(b);
+      return;
+    }
     if (PROP_CATS.includes(state.tab)) {
       const cat = state.tab;
       b.className = 'item' + (state.props[cat] === item.n ? ' on' : '');
@@ -791,12 +852,13 @@ function tabList(k) {
   if (k === 'nose') return [];
   if (k === 'cheeks') return [];
   if (PROP_CATS.includes(k)) return PROPS.filter((x) => x.cat === k);
+  if (k === 'lips' || k === 'nose') return SHAPES[k] || [];
   return catalog.filter((i) => clothSection(i) === k);
 }
 
 function renderTabs() {
   const tabs = [
-    ['eyes', 'عيون'], ['hair', 'شعر'], ['brows', 'حواجب'], ['lashes', 'رموش'], ['hats', 'طواقي'], ['glasses', 'نظارات'], ['beards', 'لحى'], ['masks', 'أقنعة'], ['jewelry', 'حلي'],
+    ['eyes', 'عيون'], ['hair', 'شعر'], ['brows', 'حواجب'], ['lashes', 'رموش'], ['lips', 'شفايف'], ['nose', 'مناخير'], ['hats', 'طواقي'], ['glasses', 'نظارات'], ['beards', 'لحى'], ['masks', 'أقنعة'], ['jewelry', 'حلي'],
     ['outfit', 'أطقم كاملة'], ['top', 'تيشيرتات وقمصان'], ['bottom', 'بناطيل'], ['jacket', 'جواكت'],
     ['shoes', 'جزامات'], ['underwear', 'داخلي'], ['acc', 'أكسسوارات'],
   ];
@@ -806,7 +868,7 @@ function renderTabs() {
     const b = document.createElement('button');
     b.className = 'tab' + (state.tab === k ? ' on' : '');
     b.textContent = label;
-    b.onclick = () => { state.tab = k; renderTabs(); renderItems(); };
+    b.onclick = async () => { state.tab = k; if (k === 'lips' || k === 'nose') await loadShapes(); renderTabs(); renderItems(); };
     t.appendChild(b);
   });
 }
@@ -927,6 +989,7 @@ async function boot() {
     fetch('./cheeks.json?t=' + Date.now()).then((r) => r.json()).catch(() => []),
   ]);
   PROPS = await fetch('./props.json?t=' + Date.now()).then((r) => r.json()).catch(() => []);
+  await loadShapes();
   catalog = cat;
   skins = sk;
   CHEEKS = ch || [];
