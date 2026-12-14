@@ -157,7 +157,7 @@ async function loadBody(gender) {
   body = { root, boneMap, eyeInfo };
   applyBodyTweaks();
   applySkin(state.skin);
-  buildEyes();
+  if (state.eyeOn) buildEyes();
   builtInHairMeshes.forEach((m) => { m.visible = false; });
   $('loading').style.display = 'none';
   frameCamera();
@@ -648,7 +648,7 @@ async function boot() {
     listMeshes() { const a = []; characterRoot.traverse((o) => { if (o.isMesh || o.isSkinnedMesh) a.push((o.visible ? '+' : '-') + o.name + ' :: ' + ((o.material && o.material.name) || '')); }); return a; } };
   toast('اسحب لتدوير الشخصية', 2600);
   const qs = new URLSearchParams(location.search);
-  if (qs.get('eye')) { state.eye = '#' + qs.get('eye'); buildEyes(); renderEyes(); }
+  if (qs.get('eye')) { state.eye = '#' + qs.get('eye'); state.eyeOn = true; buildEyes(); renderEyes(); }
   if (qs.get('skin')) { state.skin = qs.get('skin'); applySkin(state.skin); renderSkins(); }
   if (qs.get('g') === 'f' && state.gender !== 'f') {
     state.gender = 'f'; state.filter = 'f';
