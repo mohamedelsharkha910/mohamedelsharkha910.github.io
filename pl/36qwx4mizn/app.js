@@ -26,6 +26,8 @@ const state = {
   shoulder: 0,
   waist: 0,
   hair: null,       // {name} or null = default built-in hair
+  brows: null,
+  lashes: null,
   slots: { top: null, bottom: null, outfit: null, shoes: null },
   tab: 'eyes',
   filter: 'm',
@@ -80,7 +82,7 @@ let body = null;          // { root, boneMap, mats:[] }
 let eyeDiscs = [];
 let hairMesh = null;
 let garmentCache = new Map();  // url -> meshes[] template
-const slotObjects = { top: null, bottom: null, outfit: null, shoes: null, hair: null };
+const slotObjects = { top: null, bottom: null, outfit: null, shoes: null, hair: null, brows: null, lashes: null };
 const syncList = [];
 let currentHairName = null;
 let builtInHairMeshes = [];
@@ -272,6 +274,8 @@ function buildEyesOld() {
 
 // ---------- garments ----------
 function slotFor(item) {
+  if (/eyebrow/i.test(item.n)) return 'brows';
+  if (/eyelash/i.test(item.n)) return 'lashes';
   if (item.c === 'hair') return 'hair';
   if (item.c === 'shoes') return 'shoes';
   if (item.c === 'outfit') return 'outfit';
@@ -299,7 +303,8 @@ async function loadGarment(item) {
 function clearSlot(slot) {
   const obj = slotObjects[slot];
   if (obj) {
-    characterRoot.remove(obj.scene);
+    if (obj.scene && obj.scene.parent) obj.scene.parent.remove(obj.scene);
+    else if (obj.scene) characterRoot.remove(obj.scene);
     slotObjects[slot] = null;
   }
   if (slot === 'hair') {
@@ -438,6 +443,50 @@ function syncBones() {
   }
 }
 
+// brows and lashes sit on the face: bake their skinned pose into a static mesh
+// pinned to the head bone, so they ride the head instead of fighting the skin.
+function attachFacial(entry, kind) {
+  if (!body) return null;
+  const headBone = body.boneMap['head'] || body.boneMap['Head'];
+  if (!headBone) return null;
+  const src = entry.scene;
+  characterRoot.add(src);
+  alignHair(entry);
+  src.updateMatrixWorld(true);
+  let srcMesh = null;
+  src.traverse((o) => { if ((o.isSkinnedMesh || o.isMesh) && !srcMesh) srcMesh = o; });
+  if (!srcMesh) { characterRoot.remove(src); return null; }
+  const geo = srcMesh.geometry;
+  const pos = geo.attributes.position;
+  const hp = new THREE.Vector3();
+  headBone.getWorldPosition(hp);
+  const push = kind === 'lashes' ? 1.004 : 1.012;
+  const arr = new Float32Array(pos.count * 3);
+  const v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    if (srcMesh.applyBoneTransform) srcMesh.applyBoneTransform(i, v);
+    v.applyMatrix4(srcMesh.matrixWorld);
+    v.sub(hp).multiplyScalar(push).add(hp);
+    arr[i * 3] = v.x; arr[i * 3 + 1] = v.y; arr[i * 3 + 2] = v.z;
+  }
+  characterRoot.remove(src);
+  const ng = new THREE.BufferGeometry();
+  ng.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+  if (geo.index) ng.setIndex(geo.index.clone());
+  ng.computeVertexNormals();
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: kind === 'lashes' ? 0x140e0a : 0x2a1a11,
+    roughness: 0.8, metalness: 0, side: THREE.DoubleSide,
+  });
+  const mesh = new THREE.Mesh(ng, mat);
+  mesh.frustumCulled = false;
+  mesh.matrixAutoUpdate = false;
+  mesh.matrix.copy(new THREE.Matrix4().copy(headBone.matrixWorld).invert());
+  headBone.add(mesh);
+  return { scene: mesh, isFacial: true };
+}
+
 async function pickItem(item) {
   const slot = slotFor(item);
   if (item.s === 'bad') toast('القطعة دي مش شغالة على الجسم (العظام مش مطابقة)', 2600);
@@ -445,7 +494,13 @@ async function pickItem(item) {
   $('loading').textContent = 'بيحمّل القطعة…';
   try {
     const entry = await loadGarment(item);
-    if (slot === 'hair') {
+    if (slot === 'brows' || slot === 'lashes') {
+      clearSlot(slot);
+      const obj = attachFacial(entry, slot);
+      if (!obj) { toast('مقدرتش أركّب القطعة دي', 2200); $('loading').style.display = 'none'; return; }
+      slotObjects[slot] = obj;
+      state[slot] = item.n;
+    } else if (slot === 'hair') {
       clearSlot('hair');
       builtInHairMeshes.forEach((m) => { m.visible = false; });
       entry.isHair = true;
@@ -479,6 +534,8 @@ let catalog = [];
 let skins = [];
 
 function isSelected(item) {
+  if (/eyebrow/i.test(item.n)) return state.brows === item.n;
+  if (/eyelash/i.test(item.n)) return state.lashes === item.n;
   if (item.k === 'hair') return state.hair === item.n;
   const slot = slotFor(item);
   if (slot === 'outfit') return state.slots.outfit === item.n;
@@ -666,6 +723,8 @@ function selectionJson() {
     skin: state.skin,
     eye_color: state.eye,
     hair: state.hair,
+    brows: state.brows,
+    lashes: state.lashes,
     hair_color: state.hairColor,
     clothes: {
       top: state.slots.top,
@@ -776,7 +835,7 @@ async function boot() {
     await switchGender();
   };
   $('clear').onclick = () => {
-    ['top', 'bottom', 'outfit', 'shoes'].forEach((s) => { clearSlot(s); state.slots[s] = null; });
+    ['top', 'bottom', 'outfit', 'shoes', 'brows', 'lashes'].forEach((s) => { clearSlot(s); if (state.slots[s] !== undefined) state.slots[s] = null; else state[s] = null; });
     markSelection();
   };
   $('face').onclick = () => {
