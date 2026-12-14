@@ -636,10 +636,25 @@ async function attachProp(item) {
   const headBone = body.boneMap['head'] || body.boneMap['Head'];
   if (!headBone) return null;
   const data = await fetch(item.file).then((r) => r.json());
+  const v = data.v;
+  let minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9, minz = 1e9, maxz = -1e9;
+  for (let i = 0; i < v.length; i += 3) {
+    if (v[i] < minx) minx = v[i]; if (v[i] > maxx) maxx = v[i];
+    if (v[i + 1] < miny) miny = v[i + 1]; if (v[i + 1] > maxy) maxy = v[i + 1];
+    if (v[i + 2] < minz) minz = v[i + 2]; if (v[i + 2] > maxz) maxz = v[i + 2];
+  }
+  const dx = Math.max(maxx - minx, 1e-6), dz = Math.max(maxz - minz, 1e-6);
+  const k = 0.215 / Math.max(dx, dz);
+  const box = new THREE.Box3().setFromObject(body.root);
+  const headTop = box.max.y;
+  const cx = (minx + maxx) / 2, cz = (minz + maxz) / 2;
   const geo = new THREE.BufferGeometry();
-  const arr = new Float32Array(data.v.length);
-  const S = 0.2195;
-  for (let i = 0; i < data.v.length; i++) arr[i] = data.v[i] * S;
+  const arr = new Float32Array(v.length);
+  for (let i = 0; i < v.length; i += 3) {
+    arr[i] = (v[i] - cx) * k;
+    arr[i + 1] = (v[i + 1] - miny) * k + (headTop - 0.035);
+    arr[i + 2] = (v[i + 2] - cz) * k + 0.035;
+  }
   geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
   if (data.i && data.i.length) geo.setIndex(data.i);
   geo.computeVertexNormals();
