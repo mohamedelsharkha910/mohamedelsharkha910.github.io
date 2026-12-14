@@ -670,19 +670,43 @@ async function attachProp(item) {
 async function attachGlb(item) {
   if (!body) return null;
   const gltf = await loader.loadAsync(item.glb);
-  const group = new THREE.Group();
+  gltf.scene.updateMatrixWorld(true);
+  let gHead = null;
+  const meshes = [];
   gltf.scene.traverse((o) => {
-    if (o.isSkinnedMesh) {
-      const bones = o.skeleton.bones.map((b) => body.boneMap[b.name] || b);
-      o.bind(new THREE.Skeleton(bones, o.skeleton.boneInverses), o.bindMatrix);
-      o.frustumCulled = false;
-      group.add(o);
-    } else if (o.isMesh) {
-      o.frustumCulled = false;
-      group.add(o);
-    }
+    if (o.isBone && o.name === 'head' && !gHead) gHead = o;
+    if (o.isMesh) meshes.push(o);
   });
-  characterRoot.add(group);
+  const ourHead = body.boneMap['head'];
+  if (!ourHead || !gHead) return null;
+  gHead.updateMatrixWorld(true);
+  const fit = new THREE.Matrix4().multiplyMatrices(ourHead.matrixWorld, new THREE.Matrix4().copy(gHead.matrixWorld).invert());
+  const pin = new THREE.Matrix4().copy(ourHead.matrixWorld).invert();
+  const group = new THREE.Group();
+  const tmp = new THREE.Vector3();
+  for (const m of meshes) {
+    m.updateMatrixWorld(true);
+    const src = m.geometry.attributes.position;
+    const out = new Float32Array(src.count * 3);
+    if (m.isSkinnedMesh) m.skeleton.update();
+    for (let i = 0; i < src.count; i++) {
+      if (m.isSkinnedMesh) m.boneTransform(i, tmp);
+      else tmp.fromBufferAttribute(src, i);
+      tmp.applyMatrix4(m.matrixWorld);
+      tmp.applyMatrix4(fit);
+      out[i * 3] = tmp.x; out[i * 3 + 1] = tmp.y; out[i * 3 + 2] = tmp.z;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(out, 3));
+    if (m.geometry.index) geo.setIndex(m.geometry.index.clone());
+    geo.computeVertexNormals();
+    const mesh = new THREE.Mesh(geo, m.material);
+    mesh.frustumCulled = false;
+    mesh.matrixAutoUpdate = false;
+    mesh.matrix.copy(pin);
+    ourHead.add(mesh);
+    group.add(mesh);
+  }
   return { scene: group, isGlb: true };
 }
 
