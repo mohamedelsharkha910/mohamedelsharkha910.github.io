@@ -289,6 +289,28 @@ function inflateGeometry(geo, amount) {
   geo.computeBoundingBox();
 }
 
+function fitHair(scene) {
+  if (!body) return;
+  const head = body.boneMap['head'] || body.boneMap['Head'];
+  if (!head) return;
+  scene.updateMatrixWorld(true);
+  const box = new THREE.Box3();
+  const v = new THREE.Vector3();
+  scene.traverse((o) => {
+    if (!o.isMesh && !o.isSkinnedMesh) return;
+    const g = o.geometry;
+    if (!g.boundingBox) g.computeBoundingBox();
+    const b = g.boundingBox.clone().applyMatrix4(o.matrixWorld);
+    box.union(b);
+  });
+  if (box.isEmpty()) return;
+  const hp = new THREE.Vector3();
+  head.getWorldPosition(hp);
+  const c = box.getCenter(new THREE.Vector3());
+  const target = new THREE.Vector3(hp.x, hp.y + 0.075, hp.z - 0.01);
+  scene.position.add(target.sub(c));
+}
+
 function attachGarment(entry, inflate) {
   const scene = entry.scene;
   scene.traverse((o) => {
@@ -301,12 +323,13 @@ function attachGarment(entry, inflate) {
         m.side = THREE.DoubleSide;
         m.transparent = false;
         m.depthWrite = true;
-        m.alphaTest = 0.35;
+        m.alphaTest = 0;
         m.needsUpdate = true;
       });
     }
   });
   characterRoot.add(scene);
+  if (entry.isHair) fitHair(scene);
   return entry;
 }
 
@@ -335,6 +358,7 @@ async function pickItem(item) {
     if (slot === 'hair') {
       clearSlot('hair');
       builtInHairMeshes.forEach((m) => { m.visible = false; });
+      entry.isHair = true;
       slotObjects.hair = attachGarment(entry, 0.006);
       currentHairName = item.n;
       state.hair = item.n;
