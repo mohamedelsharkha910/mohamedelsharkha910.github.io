@@ -647,18 +647,27 @@ async function attachProp(item) {
   const k = 0.2 / dx;
   const box = new THREE.Box3().setFromObject(body.root);
   const headTop = box.max.y;
+  const gOff = state.gender === 'm' ? 0.127 : 0;
   const cx = (minx + maxx) / 2, cz = (minz + maxz) / 2;
   const geo = new THREE.BufferGeometry();
   const arr = new Float32Array(v.length);
   for (let i = 0; i < v.length; i += 3) {
     arr[i] = (v[i] - cx) * k;
-    arr[i + 1] = (v[i + 1] - miny) * k + (headTop - 0.055);
+    arr[i + 1] = (v[i + 1] - miny) * k + (headTop - 0.055 + gOff);
     arr[i + 2] = (v[i + 2] - cz) * k + 0.035;
   }
   geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
   if (data.i && data.i.length) geo.setIndex(data.i);
   geo.computeVertexNormals();
-  const mat = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.65, metalness: 0.05, side: THREE.DoubleSide });
+  let mat;
+  if (item.tex) {
+    const tex = await new THREE.TextureLoader().loadAsync(item.tex);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.flipY = true;
+    mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.65, metalness: 0.05, side: THREE.DoubleSide });
+  } else {
+    mat = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.65, metalness: 0.05, side: THREE.DoubleSide });
+  }
   const mesh = new THREE.Mesh(geo, mat);
   mesh.frustumCulled = false;
   mesh.matrixAutoUpdate = false;
