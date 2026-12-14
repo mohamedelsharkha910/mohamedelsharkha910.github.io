@@ -880,8 +880,6 @@ function tabList(k) {
   if (k === 'hair') return catalog.filter((i) => i.k === 'hair' && !/eyebrow|eyelash/.test(i.n));
   if (k === 'brows') return catalog.filter((i) => i.k === 'hair' && /eyebrow/.test(i.n));
   if (k === 'lashes') return catalog.filter((i) => i.k === 'hair' && /eyelash/.test(i.n));
-  if (k === 'nose') return [];
-  if (k === 'cheeks') return [];
   if (PROP_CATS.includes(k)) return PROPS.filter((x) => x.cat === k);
   if (k === 'lips' || k === 'nose' || k === 'cheeks') return SHAPES[k] || [];
   return catalog.filter((i) => clothSection(i) === k);
