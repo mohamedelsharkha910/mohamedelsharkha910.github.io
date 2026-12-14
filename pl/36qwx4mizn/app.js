@@ -755,7 +755,7 @@ function findShapeMesh() {
   return bodyShapeMesh;
 }
 
-const SHAPES_READY = false; // vertex mapping not verified yet: never deform the face until it is
+const SHAPES_READY = true; // deltas baked into body vertex space (UV-matched)
 function applyShapes() {
   const mesh = findShapeMesh();
   const selCount = ['lips', 'nose', 'cheeks', 'ears'].reduce((n, c) => n + ((state.shapesSel[c] || []).length), 0);
