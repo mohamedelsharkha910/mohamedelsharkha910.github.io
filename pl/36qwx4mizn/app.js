@@ -84,7 +84,8 @@ let body = null;          // { root, boneMap, mats:[] }
 let eyeDiscs = [];
 let hairMesh = null;
 let garmentCache = new Map();  // url -> meshes[] template
-const slotObjects = { top: null, bottom: null, outfit: null, shoes: null, hair: null, brows: null, lashes: null, hats: null };
+const PROP_CATS = ['hats', 'glasses', 'beards', 'masks', 'jewelry'];
+const slotObjects = { top: null, bottom: null, outfit: null, shoes: null, hair: null, brows: null, lashes: null, hats: null, glasses: null, beards: null, masks: null, jewelry: null };
 const syncList = [];
 let currentHairName = null;
 let builtInHairMeshes = [];
@@ -704,10 +705,7 @@ function renderItems() {
   const wrap = $('items');
   wrap.innerHTML = '';
   const list = tabList(state.tab);
-  if (state.tab === 'nose') {
-    wrap.innerHTML = '<div style="color:#93a1b3;font-size:12px;padding:8px">مكتبة المناخير جاية في التحديث الجاي</div>';
-    return;
-  }
+
   if (!list.length) {
     wrap.innerHTML = '<div style="color:#93a1b3;font-size:12px;padding:8px">مفيش قطع في القسم ده</div>';
     return;
@@ -718,8 +716,9 @@ function renderItems() {
     const sel = state.tab === 'eyes' ? (state.eyeOn && state.eye === item.c) : isSelected(item);
     b.className = 'item' + (sel ? ' on' : '');
     b.dataset.n = item.n;
-    if (state.tab === 'hats') {
-      b.className = 'item' + (state.props.hats === item.n ? ' on' : '');
+    if (PROP_CATS.includes(state.tab)) {
+      const cat = state.tab;
+      b.className = 'item' + (state.props[cat] === item.n ? ' on' : '');
       if (item.img) {
         b.classList.add('pic');
         b.innerHTML = '<img src="' + item.img + '" alt=""><span class="nm">' + (item.ar || item.n) + '</span><span class="orig">' + item.n + '</span>';
@@ -727,9 +726,9 @@ function renderItems() {
         b.innerHTML = '<span class="nm">' + (item.ar || item.n) + '</span><span class="orig">' + item.n + '</span>';
       }
       b.addEventListener('click', async () => {
-        clearSlot('hats');
+        clearSlot(cat);
         const obj = item.glb ? await attachGlb(item) : await attachProp(item);
-        if (obj) { slotObjects.hats = obj; state.props.hats = item.n; }
+        if (obj) { slotObjects[cat] = obj; state.props[cat] = item.n; }
         renderItems();
       });
       frag.appendChild(b);
@@ -790,13 +789,13 @@ function tabList(k) {
   if (k === 'lashes') return catalog.filter((i) => i.k === 'hair' && /eyelash/.test(i.n));
   if (k === 'nose') return [];
   if (k === 'cheeks') return [];
-  if (k === 'hats') return PROPS.filter((x) => x.cat === 'hats');
+  if (PROP_CATS.includes(k)) return PROPS.filter((x) => x.cat === k);
   return catalog.filter((i) => clothSection(i) === k);
 }
 
 function renderTabs() {
   const tabs = [
-    ['eyes', 'عيون'], ['hair', 'شعر'], ['brows', 'حواجب'], ['lashes', 'رموش'], ['nose', 'مناخير'], ['hats', 'طواقي'],
+    ['eyes', 'عيون'], ['hair', 'شعر'], ['brows', 'حواجب'], ['lashes', 'رموش'], ['hats', 'طواقي'], ['glasses', 'نظارات'], ['beards', 'لحى'], ['masks', 'أقنعة'], ['jewelry', 'حلي'],
     ['outfit', 'أطقم كاملة'], ['top', 'تيشيرتات وقمصان'], ['bottom', 'بناطيل'], ['jacket', 'جواكت'],
     ['shoes', 'جزامات'], ['underwear', 'داخلي'], ['acc', 'أكسسوارات'],
   ];
