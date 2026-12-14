@@ -589,7 +589,7 @@ function renderEyes() {
     const b = document.createElement('button');
     b.className = 'sw' + (state.eye === c ? ' on' : '');
     b.style.background = c;
-    b.onclick = () => { state.eye = c; buildEyes(); renderEyes(); };
+    b.onclick = () => { state.eye = c; state.eyeOn = true; buildEyes(); renderEyes(); };
     w.appendChild(b);
   });
 }
