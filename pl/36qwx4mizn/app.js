@@ -748,7 +748,7 @@ async function applyDefaultLook() {
   const g = state.gender;
   const picks = g === 'm'
     ? ['elvs_male_logo_tshirt1', 'mindfront_male_trousers_1', 'shoes01', 'culturalibre_hair_05']
-    : ['elvs_ladies_tank1', 'punkduck_female_tight_jeans', 'shoes02', 'elvs_50s_updo'];
+    : ['elvs_frilled_party_dress', 'shoes02', 'elvs_50s_updo'];
   for (const n of picks) {
     const it = catalog.find((x) => x.n === n);
     if (it) { try { await pickItem(it); } catch (e) { console.warn('default pick', n, e); } }
