@@ -201,19 +201,10 @@ function buildEyes() {
     const p = new THREE.Vector3();
     bone.getWorldPosition(p);
     characterRoot.worldToLocal(p);
-    let dir = new THREE.Vector3(0, 0, 1);
-    if (head) {
-      const hp = new THREE.Vector3();
-      head.getWorldPosition(hp);
-      characterRoot.worldToLocal(hp);
-      dir = p.clone().sub(hp);
-      dir.y *= 0.15;
-      if (dir.lengthSq() < 1e-6) dir.set(0, 0, 1);
-      dir.normalize();
-    }
+    const dir = new THREE.Vector3(0, 0, 1);
     const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(state.eye) });
     const disc = new THREE.Mesh(geo, mat);
-    disc.position.copy(p.clone().add(dir.clone().multiplyScalar(0.0132)));
+    disc.position.copy(p.clone().add(dir.clone().multiplyScalar(0.0125)));
     disc.lookAt(p.clone().add(dir.clone().multiplyScalar(1)));
     disc.renderOrder = 3;
     characterRoot.add(disc);
