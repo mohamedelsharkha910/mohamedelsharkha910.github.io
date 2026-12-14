@@ -787,7 +787,7 @@ function renderItems() {
       b.className = 'item' + (state.props[cat] === item.n ? ' on' : '');
       if (item.img) {
         b.classList.add('pic');
-        b.innerHTML = '<img src="' + item.img + '" alt=""><span class="nm">' + (item.ar || item.n) + '</span><span class="orig">' + item.n + '</span>';
+        b.innerHTML = '<img loading="lazy" decoding="async" src="' + item.img + '" alt=""><span class="nm">' + (item.ar || item.n) + '</span><span class="orig">' + item.n + '</span>';
       } else {
         b.innerHTML = '<span class="nm">' + (item.ar || item.n) + '</span><span class="orig">' + item.n + '</span>';
       }
