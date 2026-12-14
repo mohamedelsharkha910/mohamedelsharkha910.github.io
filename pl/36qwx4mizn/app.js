@@ -755,9 +755,20 @@ function findShapeMesh() {
   return bodyShapeMesh;
 }
 
+function ensureFloatPositions(mesh) {
+  const pos = mesh.geometry.attributes.position;
+  if (pos && pos.array instanceof Float32Array && !pos.isInterleavedBufferAttribute) return pos;
+  const n = pos.count, arr = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { arr[i * 3] = pos.getX(i); arr[i * 3 + 1] = pos.getY(i); arr[i * 3 + 2] = pos.getZ(i); }
+  mesh.geometry.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
+  bodyBasePos = null;
+  return mesh.geometry.attributes.position;
+}
+
 const SHAPES_READY = true; // deltas baked into body vertex space (UV-matched)
 function applyShapes() {
   const mesh = findShapeMesh();
+  if (mesh) ensureFloatPositions(mesh);
   const selCount = ['lips', 'nose', 'cheeks', 'ears'].reduce((n, c) => n + ((state.shapesSel[c] || []).length), 0);
   if (mesh) {
     const pos = mesh.geometry.attributes.position;
