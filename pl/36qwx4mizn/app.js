@@ -302,6 +302,7 @@ async function pickItem(item) {
   $('loading').textContent = 'بيحمّل القطعة…';
   try {
     const meshes = await loadGarment(item);
+    console.log('picked', item.n, 'meshes', meshes.length, meshes.map(m=>m.name+':'+(m.isSkinnedMesh?'skin':'mesh')).join(','));
     if (slot === 'hair') {
       clearSlot('hair');
       builtInHairMeshes.forEach((m) => { m.visible = false; });
