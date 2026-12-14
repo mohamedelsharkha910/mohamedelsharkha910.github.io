@@ -660,10 +660,11 @@ async function attachProp(item) {
   const geo = new THREE.BufferGeometry();
   const arr = new Float32Array(v.length);
   if (item.tex) {
+    const zOff = (state.gender === 'm' && (item.cat === 'glasses' || item.cat === 'beards' || item.cat === 'masks')) ? 0.027 : 0;
     for (let i = 0; i < v.length; i += 3) {
       arr[i] = v[i];
       arr[i + 1] = v[i + 1] + gOff;
-      arr[i + 2] = v[i + 2];
+      arr[i + 2] = v[i + 2] + zOff;
     }
   } else {
     const dx = Math.max(maxx - minx, 1e-6);
@@ -685,7 +686,7 @@ async function attachProp(item) {
     const tex = await new THREE.TextureLoader().loadAsync(item.tex);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.flipY = true;
-    mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.65, metalness: 0.05, side: THREE.DoubleSide });
+    mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.65, metalness: 0.05, side: THREE.DoubleSide, alphaTest: 0.35 });
   } else {
     mat = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.65, metalness: 0.05, side: THREE.DoubleSide });
   }
