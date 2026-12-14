@@ -1,0 +1,767 @@
+[
+{
+"n": "aethelraed_unraed_cloche_hat",
+"ar": "قبعة كلوش نسائي",
+"cat": "hats",
+"file": "./assets/glbprops/hats/aethelraed_unraed_cloche_hat.json",
+"tex": "./assets/glbprops/hats/aethelraed_unraed_cloche_hat.png",
+"img": "./assets/glbprops/hats/render/thumb/aethelraed_unraed_cloche_hat.webp"
+},
+{
+"n": "culturalibre_cl_bowler_hat",
+"ar": "قبعة بولر",
+"cat": "hats",
+"file": "./assets/glbprops/hats/culturalibre_cl_bowler_hat.json",
+"tex": "./assets/glbprops/hats/culturalibre_cl_bowler_hat.png",
+"img": "./assets/glbprops/hats/render/thumb/culturalibre_cl_bowler_hat.webp"
+},
+{
+"n": "culturalibre_cl_don_quixote_hat",
+"ar": "قبعة دون كيخوته",
+"cat": "hats",
+"file": "./assets/glbprops/hats/culturalibre_cl_don_quixote_hat.json",
+"tex": "./assets/glbprops/hats/culturalibre_cl_don_quixote_hat.png",
+"img": "./assets/glbprops/hats/render/thumb/culturalibre_cl_don_quixote_hat.webp"
+},
+{
+"n": "culturalibre_motorcycle_helmet",
+"ar": "خوذة موتوسيكل",
+"cat": "hats",
+"file": "./assets/glbprops/hats/culturalibre_motorcycle_helmet.json",
+"tex": "./assets/glbprops/hats/culturalibre_motorcycle_helmet.png",
+"img": "./assets/glbprops/hats/render/thumb/culturalibre_motorcycle_helmet.webp"
+},
+{
+"n": "culturalibre_skull_helmet",
+"ar": "خوذة جمجمة",
+"cat": "hats",
+"file": "./assets/glbprops/hats/culturalibre_skull_helmet.json",
+"tex": "./assets/glbprops/hats/culturalibre_skull_helmet.png",
+"img": "./assets/glbprops/hats/render/thumb/culturalibre_skull_helmet.webp"
+},
+{
+"n": "culturalibre_warrior_helmet",
+"ar": "خوذة محارب",
+"cat": "hats",
+"file": "./assets/glbprops/hats/culturalibre_warrior_helmet.json",
+"tex": "./assets/glbprops/hats/culturalibre_warrior_helmet.png",
+"img": "./assets/glbprops/hats/render/thumb/culturalibre_warrior_helmet.webp"
+},
+{
+"n": "culturalibre_warrior_helmet_02",
+"ar": "خوذة محارب ٢",
+"cat": "hats",
+"file": "./assets/glbprops/hats/culturalibre_warrior_helmet_02.json",
+"tex": "./assets/glbprops/hats/culturalibre_warrior_helmet_02.png",
+"img": "./assets/glbprops/hats/render/thumb/culturalibre_warrior_helmet_02.webp"
+},
+{
+"n": "drednicolson_pith_helmet",
+"ar": "خوذة استكشاف",
+"cat": "hats",
+"file": "./assets/glbprops/hats/drednicolson_pith_helmet.json",
+"tex": "./assets/glbprops/hats/drednicolson_pith_helmet.png",
+"img": "./assets/glbprops/hats/render/thumb/drednicolson_pith_helmet.webp"
+},
+{
+"n": "elvs_basic_brave_feathers1",
+"ar": "ريش رأس محارب",
+"cat": "hats",
+"file": "./assets/glbprops/hats/elvs_basic_brave_feathers1.json",
+"tex": "./assets/glbprops/hats/elvs_basic_brave_feathers1.png",
+"img": "./assets/glbprops/hats/render/thumb/elvs_basic_brave_feathers1.webp"
+},
+{
+"n": "elvs_charity_veil1",
+"ar": "طرحة دانتيل",
+"cat": "hats",
+"file": "./assets/glbprops/hats/elvs_charity_veil1.json",
+"tex": "./assets/glbprops/hats/elvs_charity_veil1.png",
+"img": "./assets/glbprops/hats/render/thumb/elvs_charity_veil1.webp"
+},
+{
+"n": "elvs_dirty_lil_maid_bonnet",
+"ar": "طاقية خدامة دانتيل",
+"cat": "hats",
+"file": "./assets/glbprops/hats/elvs_dirty_lil_maid_bonnet.json",
+"tex": "./assets/glbprops/hats/elvs_dirty_lil_maid_bonnet.png",
+"img": "./assets/glbprops/hats/render/thumb/elvs_dirty_lil_maid_bonnet.webp"
+},
+{
+"n": "elvs_male_flat_cap1",
+"ar": "كاسكيت رجالي",
+"cat": "hats",
+"file": "./assets/glbprops/hats/elvs_male_flat_cap1.json",
+"tex": "./assets/glbprops/hats/elvs_male_flat_cap1.png",
+"img": "./assets/glbprops/hats/render/thumb/elvs_male_flat_cap1.webp"
+},
+{
+"n": "elvs_male_trilby_hat",
+"ar": "قبعة تريلبي",
+"cat": "hats",
+"file": "./assets/glbprops/hats/elvs_male_trilby_hat.json",
+"tex": "./assets/glbprops/hats/elvs_male_trilby_hat.png",
+"img": "./assets/glbprops/hats/render/thumb/elvs_male_trilby_hat.webp"
+},
+{
+"n": "elvs_santa_hat",
+"ar": "قبعة سانتا",
+"cat": "hats",
+"file": "./assets/glbprops/hats/elvs_santa_hat.json",
+"tex": "./assets/glbprops/hats/elvs_santa_hat.png",
+"img": "./assets/glbprops/hats/render/thumb/elvs_santa_hat.webp"
+},
+{
+"n": "elvs_slouchy_beanie1",
+"ar": "طاقية صوف ساقطة",
+"cat": "hats",
+"file": "./assets/glbprops/hats/elvs_slouchy_beanie1.json",
+"img": "./assets/glbprops/hats/render/thumb/elvs_slouchy_beanie1.webp"
+},
+{
+"n": "elvs_tophat1",
+"ar": "قبعة سيلندر",
+"cat": "hats",
+"file": "./assets/glbprops/hats/elvs_tophat1.json",
+"tex": "./assets/glbprops/hats/elvs_tophat1.png",
+"img": "./assets/glbprops/hats/render/thumb/elvs_tophat1.webp"
+},
+{
+"n": "elvs_unisex_chef_hat_1",
+"ar": "قبعة شيف",
+"cat": "hats",
+"file": "./assets/glbprops/hats/elvs_unisex_chef_hat_1.json",
+"tex": "./assets/glbprops/hats/elvs_unisex_chef_hat_1.png",
+"img": "./assets/glbprops/hats/render/thumb/elvs_unisex_chef_hat_1.webp"
+},
+{
+"n": "joepal_xmas_cap",
+"ar": "قبعة بابا نويل",
+"cat": "hats",
+"file": "./assets/glbprops/hats/joepal_xmas_cap.json",
+"tex": "./assets/glbprops/hats/joepal_xmas_cap.png",
+"img": "./assets/glbprops/hats/render/thumb/joepal_xmas_cap.webp"
+},
+{
+"n": "mindfront_fishing_hat_01",
+"ar": "قبعة صيد",
+"cat": "hats",
+"file": "./assets/glbprops/hats/mindfront_fishing_hat_01.json",
+"tex": "./assets/glbprops/hats/mindfront_fishing_hat_01.png",
+"img": "./assets/glbprops/hats/render/thumb/mindfront_fishing_hat_01.webp"
+},
+{
+"n": "mindfront_helmet_kz45",
+"ar": "خوذة عسكرية كيه زد ٤٥",
+"cat": "hats",
+"file": "./assets/glbprops/hats/mindfront_helmet_kz45.json",
+"tex": "./assets/glbprops/hats/mindfront_helmet_kz45.png",
+"img": "./assets/glbprops/hats/render/thumb/mindfront_helmet_kz45.webp"
+},
+{
+"n": "mindfront_knitted_hat_01",
+"ar": "طاقية تريكو",
+"cat": "hats",
+"file": "./assets/glbprops/hats/mindfront_knitted_hat_01.json",
+"tex": "./assets/glbprops/hats/mindfront_knitted_hat_01.png",
+"img": "./assets/glbprops/hats/render/thumb/mindfront_knitted_hat_01.webp"
+},
+{
+"n": "mindfront_patrol_cap",
+"ar": "كاب دورية",
+"cat": "hats",
+"file": "./assets/glbprops/hats/mindfront_patrol_cap.json",
+"tex": "./assets/glbprops/hats/mindfront_patrol_cap.png",
+"img": "./assets/glbprops/hats/render/thumb/mindfront_patrol_cap.webp"
+},
+{
+"n": "mindfront_sherpa_hat",
+"ar": "قبعة شيربا صوف",
+"cat": "hats",
+"file": "./assets/glbprops/hats/mindfront_sherpa_hat.json",
+"tex": "./assets/glbprops/hats/mindfront_sherpa_hat.png",
+"img": "./assets/glbprops/hats/render/thumb/mindfront_sherpa_hat.webp"
+},
+{
+"n": "mrgreaterthan_m1_helmet",
+"ar": "خوذة جيش",
+"cat": "hats",
+"file": "./assets/glbprops/hats/mrgreaterthan_m1_helmet.json",
+"tex": "./assets/glbprops/hats/mrgreaterthan_m1_helmet.png",
+"img": "./assets/glbprops/hats/render/thumb/mrgreaterthan_m1_helmet.webp"
+},
+{
+"n": "punkduck_bicycle_helmet_time_trial_aero_helmet",
+"ar": "خوذة عجل ايرو",
+"cat": "hats",
+"file": "./assets/glbprops/hats/punkduck_bicycle_helmet_time_trial_aero_helmet.json",
+"tex": "./assets/glbprops/hats/punkduck_bicycle_helmet_time_trial_aero_helmet.png",
+"img": "./assets/glbprops/hats/render/thumb/punkduck_bicycle_helmet_time_trial_aero_helmet.webp"
+},
+{
+"n": "punkduck_riding_helmet",
+"ar": "خوذة فروسية",
+"cat": "hats",
+"file": "./assets/glbprops/hats/punkduck_riding_helmet.json",
+"tex": "./assets/glbprops/hats/punkduck_riding_helmet.png",
+"img": "./assets/glbprops/hats/render/thumb/punkduck_riding_helmet.webp"
+},
+{
+"n": "punkduck_sun_visor_sports_visor",
+"ar": "واقي شمس رياضي",
+"cat": "hats",
+"file": "./assets/glbprops/hats/punkduck_sun_visor_sports_visor.json",
+"tex": "./assets/glbprops/hats/punkduck_sun_visor_sports_visor.png",
+"img": "./assets/glbprops/hats/render/thumb/punkduck_sun_visor_sports_visor.webp"
+},
+{
+"n": "punkduck_swim_cap",
+"ar": "طاقية سباحة",
+"cat": "hats",
+"file": "./assets/glbprops/hats/punkduck_swim_cap.json",
+"tex": "./assets/glbprops/hats/punkduck_swim_cap.png",
+"img": "./assets/glbprops/hats/render/thumb/punkduck_swim_cap.webp"
+},
+{
+"n": "toigo_maga_hat",
+"ar": "قبعة ماجا",
+"cat": "hats",
+"file": "./assets/glbprops/hats/toigo_maga_hat.json",
+"tex": "./assets/glbprops/hats/toigo_maga_hat.png",
+"img": "./assets/glbprops/hats/render/thumb/toigo_maga_hat.webp"
+},
+{
+"n": "culturalibre_doc_ock_glasses",
+"ar": "نظارة دوك أوك",
+"cat": "glasses",
+"file": "./assets/glbprops/glasses/culturalibre_doc_ock_glasses.json",
+"tex": "./assets/glbprops/glasses/culturalibre_doc_ock_glasses.png",
+"img": "./assets/glbprops/glasses/render/thumb/culturalibre_doc_ock_glasses.webp"
+},
+{
+"n": "elvs_covid_goggles1",
+"ar": "نظارة واقية شفافة",
+"cat": "glasses",
+"file": "./assets/glbprops/glasses/elvs_covid_goggles1.json",
+"tex": "./assets/glbprops/glasses/elvs_covid_goggles1.png",
+"img": "./assets/glbprops/glasses/render/thumb/elvs_covid_goggles1.webp"
+},
+{
+"n": "elvs_ladies_sunglass1",
+"ar": "نظارة شمس نسائي",
+"cat": "glasses",
+"file": "./assets/glbprops/glasses/elvs_ladies_sunglass1.json",
+"tex": "./assets/glbprops/glasses/elvs_ladies_sunglass1.png",
+"img": "./assets/glbprops/glasses/render/thumb/elvs_ladies_sunglass1.webp"
+},
+{
+"n": "punkduck_glasses_modern_form",
+"ar": "نظارة عصرية",
+"cat": "glasses",
+"file": "./assets/glbprops/glasses/punkduck_glasses_modern_form.json",
+"tex": "./assets/glbprops/glasses/punkduck_glasses_modern_form.png",
+"img": "./assets/glbprops/glasses/render/thumb/punkduck_glasses_modern_form.webp"
+},
+{
+"n": "punkduck_goggles",
+"ar": "نظارة سباحة",
+"cat": "glasses",
+"file": "./assets/glbprops/glasses/punkduck_goggles.json",
+"tex": "./assets/glbprops/glasses/punkduck_goggles.png",
+"img": "./assets/glbprops/glasses/render/thumb/punkduck_goggles.webp"
+},
+{
+"n": "punkduck_sport-sunglasses",
+"ar": "نظارة رياضية",
+"cat": "glasses",
+"file": "./assets/glbprops/glasses/punkduck_sport-sunglasses.json",
+"tex": "./assets/glbprops/glasses/punkduck_sport-sunglasses.png",
+"img": "./assets/glbprops/glasses/render/thumb/punkduck_sport-sunglasses.webp"
+},
+{
+"n": "spamrakuen_sagerfrogs_glasses_01",
+"ar": "نظارة ساجر ١",
+"cat": "glasses",
+"file": "./assets/glbprops/glasses/spamrakuen_sagerfrogs_glasses_01.json",
+"tex": "./assets/glbprops/glasses/spamrakuen_sagerfrogs_glasses_01.png",
+"img": "./assets/glbprops/glasses/render/thumb/spamrakuen_sagerfrogs_glasses_01.webp"
+},
+{
+"n": "spamrakuen_sagerfrogs_glasses_02",
+"ar": "نظارة ساجر ٢",
+"cat": "glasses",
+"file": "./assets/glbprops/glasses/spamrakuen_sagerfrogs_glasses_02.json",
+"tex": "./assets/glbprops/glasses/spamrakuen_sagerfrogs_glasses_02.png",
+"img": "./assets/glbprops/glasses/render/thumb/spamrakuen_sagerfrogs_glasses_02.webp"
+},
+{
+"n": "spamrakuen_sagerfrogs_glasses_03",
+"ar": "نظارة ساجر ٣",
+"cat": "glasses",
+"file": "./assets/glbprops/glasses/spamrakuen_sagerfrogs_glasses_03.json",
+"tex": "./assets/glbprops/glasses/spamrakuen_sagerfrogs_glasses_03.png",
+"img": "./assets/glbprops/glasses/render/thumb/spamrakuen_sagerfrogs_glasses_03.webp"
+},
+{
+"n": "spamrakuen_sagerfrogs_glasses_04",
+"ar": "نظارة ساجر ٤",
+"cat": "glasses",
+"file": "./assets/glbprops/glasses/spamrakuen_sagerfrogs_glasses_04.json",
+"tex": "./assets/glbprops/glasses/spamrakuen_sagerfrogs_glasses_04.png",
+"img": "./assets/glbprops/glasses/render/thumb/spamrakuen_sagerfrogs_glasses_04.webp"
+},
+{
+"n": "spamrakuen_tbm_glasses_frames_01",
+"ar": "نظارة إطار رفيع",
+"cat": "glasses",
+"file": "./assets/glbprops/glasses/spamrakuen_tbm_glasses_frames_01.json",
+"tex": "./assets/glbprops/glasses/spamrakuen_tbm_glasses_frames_01.png",
+"img": "./assets/glbprops/glasses/render/thumb/spamrakuen_tbm_glasses_frames_01.webp"
+},
+{
+"n": "toigo_round_glasses_leopard",
+"ar": "نظارة دائرية منقطة",
+"cat": "glasses",
+"file": "./assets/glbprops/glasses/toigo_round_glasses_leopard.json",
+"tex": "./assets/glbprops/glasses/toigo_round_glasses_leopard.png",
+"img": "./assets/glbprops/glasses/render/thumb/toigo_round_glasses_leopard.webp"
+},
+{
+"n": "culturalibre_dal_moustache",
+"ar": "شنب دال",
+"cat": "beards",
+"file": "./assets/glbprops/beards/culturalibre_dal_moustache.json",
+"tex": "./assets/glbprops/beards/culturalibre_dal_moustache.png",
+"img": "./assets/glbprops/beards/render/thumb/culturalibre_dal_moustache.webp"
+},
+{
+"n": "culturalibre_faun_beard",
+"ar": "لحية فون",
+"cat": "beards",
+"file": "./assets/glbprops/beards/culturalibre_faun_beard.json",
+"tex": "./assets/glbprops/beards/culturalibre_faun_beard.png",
+"img": "./assets/glbprops/beards/render/thumb/culturalibre_faun_beard.webp"
+},
+{
+"n": "elvs_scruffy_beard1",
+"ar": "لحية شعثة طويلة",
+"cat": "beards",
+"file": "./assets/glbprops/beards/elvs_scruffy_beard1.json",
+"tex": "./assets/glbprops/beards/elvs_scruffy_beard1.png",
+"img": "./assets/glbprops/beards/render/thumb/elvs_scruffy_beard1.webp"
+},
+{
+"n": "rehmanpolanski_beard_viking",
+"ar": "لحية فايكنج",
+"cat": "beards",
+"file": "./assets/glbprops/beards/rehmanpolanski_beard_viking.json",
+"tex": "./assets/glbprops/beards/rehmanpolanski_beard_viking.png",
+"img": "./assets/glbprops/beards/render/thumb/rehmanpolanski_beard_viking.webp"
+},
+{
+"n": "rehmanpolanski_moustache_viking",
+"ar": "شنب فايكنج",
+"cat": "beards",
+"file": "./assets/glbprops/beards/rehmanpolanski_moustache_viking.json",
+"tex": "./assets/glbprops/beards/rehmanpolanski_moustache_viking.png",
+"img": "./assets/glbprops/beards/render/thumb/rehmanpolanski_moustache_viking.webp"
+},
+{
+"n": "culturalibre_bandana_mask",
+"ar": "بندانة على الوش",
+"cat": "masks",
+"file": "./assets/glbprops/masks/culturalibre_bandana_mask.json",
+"tex": "./assets/glbprops/masks/culturalibre_bandana_mask.png",
+"img": "./assets/glbprops/masks/render/thumb/culturalibre_bandana_mask.webp"
+},
+{
+"n": "culturalibre_hero-heroine_hood_1",
+"ar": "كابوشة بطل ١",
+"cat": "masks",
+"file": "./assets/glbprops/masks/culturalibre_hero-heroine_hood_1.json",
+"tex": "./assets/glbprops/masks/culturalibre_hero-heroine_hood_1.png",
+"img": "./assets/glbprops/masks/render/thumb/culturalibre_hero-heroine_hood_1.webp"
+},
+{
+"n": "culturalibre_hero-heroine_hood_2",
+"ar": "كابوشة بطل ٢",
+"cat": "masks",
+"file": "./assets/glbprops/masks/culturalibre_hero-heroine_hood_2.json",
+"tex": "./assets/glbprops/masks/culturalibre_hero-heroine_hood_2.png",
+"img": "./assets/glbprops/masks/render/thumb/culturalibre_hero-heroine_hood_2.webp"
+},
+{
+"n": "culturalibre_hero_mask_1",
+"ar": "قناع بطل ١",
+"cat": "masks",
+"file": "./assets/glbprops/masks/culturalibre_hero_mask_1.json",
+"tex": "./assets/glbprops/masks/culturalibre_hero_mask_1.png",
+"img": "./assets/glbprops/masks/render/thumb/culturalibre_hero_mask_1.webp"
+},
+{
+"n": "culturalibre_hero_mask_2",
+"ar": "قناع بطل ٢",
+"cat": "masks",
+"file": "./assets/glbprops/masks/culturalibre_hero_mask_2.json",
+"tex": "./assets/glbprops/masks/culturalibre_hero_mask_2.png",
+"img": "./assets/glbprops/masks/render/thumb/culturalibre_hero_mask_2.webp"
+},
+{
+"n": "culturalibre_hero_mask_3",
+"ar": "قناع بطل ٣",
+"cat": "masks",
+"file": "./assets/glbprops/masks/culturalibre_hero_mask_3.json",
+"tex": "./assets/glbprops/masks/culturalibre_hero_mask_3.png",
+"img": "./assets/glbprops/masks/render/thumb/culturalibre_hero_mask_3.webp"
+},
+{
+"n": "culturalibre_hero_mask_4",
+"ar": "قناع بطل ٤",
+"cat": "masks",
+"file": "./assets/glbprops/masks/culturalibre_hero_mask_4.json",
+"tex": "./assets/glbprops/masks/culturalibre_hero_mask_4.png",
+"img": "./assets/glbprops/masks/render/thumb/culturalibre_hero_mask_4.webp"
+},
+{
+"n": "culturalibre_hero_mask_5",
+"ar": "قناع بطل ٥",
+"cat": "masks",
+"file": "./assets/glbprops/masks/culturalibre_hero_mask_5.json",
+"tex": "./assets/glbprops/masks/culturalibre_hero_mask_5.png",
+"img": "./assets/glbprops/masks/render/thumb/culturalibre_hero_mask_5.webp"
+},
+{
+"n": "culturalibre_heroine_mask_1",
+"ar": "قناع بطلة",
+"cat": "masks",
+"file": "./assets/glbprops/masks/culturalibre_heroine_mask_1.json",
+"tex": "./assets/glbprops/masks/culturalibre_heroine_mask_1.png",
+"img": "./assets/glbprops/masks/render/thumb/culturalibre_heroine_mask_1.webp"
+},
+{
+"n": "elvs_covid_mask",
+"ar": "كمامة وقاية",
+"cat": "masks",
+"file": "./assets/glbprops/masks/elvs_covid_mask.json",
+"tex": "./assets/glbprops/masks/elvs_covid_mask.png",
+"img": "./assets/glbprops/masks/render/thumb/elvs_covid_mask.webp"
+},
+{
+"n": "elvs_plague_doctor_mask",
+"ar": "قناع طبيب طاعون",
+"cat": "masks",
+"file": "./assets/glbprops/masks/elvs_plague_doctor_mask.json",
+"tex": "./assets/glbprops/masks/elvs_plague_doctor_mask.png",
+"img": "./assets/glbprops/masks/render/thumb/elvs_plague_doctor_mask.webp"
+},
+{
+"n": "gredal_gas_mask",
+"ar": "كمامة غاز",
+"cat": "masks",
+"file": "./assets/glbprops/masks/gredal_gas_mask.json",
+"tex": "./assets/glbprops/masks/gredal_gas_mask.png",
+"img": "./assets/glbprops/masks/render/thumb/gredal_gas_mask.webp"
+},
+{
+"n": "joepal_medical_mouth_protection",
+"ar": "كمامة طبية",
+"cat": "masks",
+"file": "./assets/glbprops/masks/joepal_medical_mouth_protection.json",
+"tex": "./assets/glbprops/masks/joepal_medical_mouth_protection.png",
+"img": "./assets/glbprops/masks/render/thumb/joepal_medical_mouth_protection.webp"
+},
+{
+"n": "culturalibre_cl_spiral_bracelets",
+"ar": "غوايش حلزون",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/culturalibre_cl_spiral_bracelets.json",
+"tex": "./assets/glbprops/jewelry/culturalibre_cl_spiral_bracelets.png",
+"img": "./assets/glbprops/jewelry/render/thumb/culturalibre_cl_spiral_bracelets.webp"
+},
+{
+"n": "culturalibre_hero_gem",
+"ar": "جوهرة الجبهة",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/culturalibre_hero_gem.json",
+"tex": "./assets/glbprops/jewelry/culturalibre_hero_gem.png",
+"img": "./assets/glbprops/jewelry/render/thumb/culturalibre_hero_gem.webp"
+},
+{
+"n": "culturalibre_heroine_lightning_earrings",
+"ar": "حلق برق",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/culturalibre_heroine_lightning_earrings.json",
+"tex": "./assets/glbprops/jewelry/culturalibre_heroine_lightning_earrings.png",
+"img": "./assets/glbprops/jewelry/render/thumb/culturalibre_heroine_lightning_earrings.webp"
+},
+{
+"n": "culturalibre_leather_bracelet",
+"ar": "غويشة جلد",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/culturalibre_leather_bracelet.json",
+"tex": "./assets/glbprops/jewelry/culturalibre_leather_bracelet.png",
+"img": "./assets/glbprops/jewelry/render/thumb/culturalibre_leather_bracelet.webp"
+},
+{
+"n": "elvs_bangle_bracelet1",
+"ar": "غويشة حلق",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/elvs_bangle_bracelet1.json",
+"tex": "./assets/glbprops/jewelry/elvs_bangle_bracelet1.png",
+"img": "./assets/glbprops/jewelry/render/thumb/elvs_bangle_bracelet1.webp"
+},
+{
+"n": "elvs_bracelet_pearls-l1",
+"ar": "غويشة لؤلؤ",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/elvs_bracelet_pearls-l1.json",
+"tex": "./assets/glbprops/jewelry/elvs_bracelet_pearls-l1.png",
+"img": "./assets/glbprops/jewelry/render/thumb/elvs_bracelet_pearls-l1.webp"
+},
+{
+"n": "elvs_braided_anklet1",
+"ar": "خلخال مجدول",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/elvs_braided_anklet1.json",
+"tex": "./assets/glbprops/jewelry/elvs_braided_anklet1.png",
+"img": "./assets/glbprops/jewelry/render/thumb/elvs_braided_anklet1.webp"
+},
+{
+"n": "elvs_candy_cane_necklace",
+"ar": "عقد حلوى الكريسماس",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/elvs_candy_cane_necklace.json",
+"tex": "./assets/glbprops/jewelry/elvs_candy_cane_necklace.png",
+"img": "./assets/glbprops/jewelry/render/thumb/elvs_candy_cane_necklace.webp"
+},
+{
+"n": "elvs_chunky_chain_anklet",
+"ar": "خلخال سلسلة تخين",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/elvs_chunky_chain_anklet.json",
+"tex": "./assets/glbprops/jewelry/elvs_chunky_chain_anklet.png",
+"img": "./assets/glbprops/jewelry/render/thumb/elvs_chunky_chain_anklet.webp"
+},
+{
+"n": "elvs_chunky_chain_heart_necklace",
+"ar": "elvs_chunky_chain_heart_necklace",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/elvs_chunky_chain_heart_necklace.json",
+"tex": "./assets/glbprops/jewelry/elvs_chunky_chain_heart_necklace.png",
+"img": "./assets/glbprops/jewelry/render/thumb/elvs_chunky_chain_heart_necklace.webp"
+},
+{
+"n": "elvs_circle_chain_anklet1",
+"ar": "خلخال سلسلة دايري",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/elvs_circle_chain_anklet1.json",
+"tex": "./assets/glbprops/jewelry/elvs_circle_chain_anklet1.png",
+"img": "./assets/glbprops/jewelry/render/thumb/elvs_circle_chain_anklet1.webp"
+},
+{
+"n": "elvs_double_hoops",
+"ar": "حلق حلقات مزدوج",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/elvs_double_hoops.json",
+"tex": "./assets/glbprops/jewelry/elvs_double_hoops.png",
+"img": "./assets/glbprops/jewelry/render/thumb/elvs_double_hoops.webp"
+},
+{
+"n": "elvs_f_earring_array1_l",
+"ar": "حلق نسائي متعدد",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/elvs_f_earring_array1_l.json",
+"tex": "./assets/glbprops/jewelry/elvs_f_earring_array1_l.png",
+"img": "./assets/glbprops/jewelry/render/thumb/elvs_f_earring_array1_l.webp"
+},
+{
+"n": "elvs_goth_statement_necklace1",
+"ar": "عقد جوث",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/elvs_goth_statement_necklace1.json",
+"img": "./assets/glbprops/jewelry/render/thumb/elvs_goth_statement_necklace1.webp"
+},
+{
+"n": "elvs_heart_belly_jewel",
+"ar": "جوهرة بطن قلب",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/elvs_heart_belly_jewel.json",
+"tex": "./assets/glbprops/jewelry/elvs_heart_belly_jewel.png",
+"img": "./assets/glbprops/jewelry/render/thumb/elvs_heart_belly_jewel.webp"
+},
+{
+"n": "elvs_interlocking_rings_anklet1",
+"ar": "خلخال حلقات متداخلة",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/elvs_interlocking_rings_anklet1.json",
+"tex": "./assets/glbprops/jewelry/elvs_interlocking_rings_anklet1.png",
+"img": "./assets/glbprops/jewelry/render/thumb/elvs_interlocking_rings_anklet1.webp"
+},
+{
+"n": "elvs_m_facial_jewel_array1",
+"ar": "حلي وش رجالي",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/elvs_m_facial_jewel_array1.json",
+"tex": "./assets/glbprops/jewelry/elvs_m_facial_jewel_array1.png",
+"img": "./assets/glbprops/jewelry/render/thumb/elvs_m_facial_jewel_array1.webp"
+},
+{
+"n": "elvs_multi_bangle_bracelet1",
+"ar": "غوايش متعددة",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/elvs_multi_bangle_bracelet1.json",
+"tex": "./assets/glbprops/jewelry/elvs_multi_bangle_bracelet1.png",
+"img": "./assets/glbprops/jewelry/render/thumb/elvs_multi_bangle_bracelet1.webp"
+},
+{
+"n": "elvs_navel_ring_heartfob",
+"ar": "خاتم سرة بقلب",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/elvs_navel_ring_heartfob.json",
+"tex": "./assets/glbprops/jewelry/elvs_navel_ring_heartfob.png",
+"img": "./assets/glbprops/jewelry/render/thumb/elvs_navel_ring_heartfob.webp"
+},
+{
+"n": "elvs_pearl_anklet_1",
+"ar": "خلخال لؤلؤ",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/elvs_pearl_anklet_1.json",
+"img": "./assets/glbprops/jewelry/render/thumb/elvs_pearl_anklet_1.webp"
+},
+{
+"n": "elvs_stars_belly_circlet",
+"ar": "حلي بطن نجوم",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/elvs_stars_belly_circlet.json",
+"tex": "./assets/glbprops/jewelry/elvs_stars_belly_circlet.png",
+"img": "./assets/glbprops/jewelry/render/thumb/elvs_stars_belly_circlet.webp"
+},
+{
+"n": "elvs_twisty_hoops1",
+"ar": "حلق حلقات ملتوية",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/elvs_twisty_hoops1.json",
+"tex": "./assets/glbprops/jewelry/elvs_twisty_hoops1.png",
+"img": "./assets/glbprops/jewelry/render/thumb/elvs_twisty_hoops1.webp"
+},
+{
+"n": "jaldmic_no_heart_enchanted_gemstone",
+"ar": "جوهرة مسحورة",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/jaldmic_no_heart_enchanted_gemstone.json",
+"tex": "./assets/glbprops/jewelry/jaldmic_no_heart_enchanted_gemstone.png",
+"img": "./assets/glbprops/jewelry/render/thumb/jaldmic_no_heart_enchanted_gemstone.webp"
+},
+{
+"n": "joachip_ring_1",
+"ar": "خاتم ذهب",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/joachip_ring_1.json",
+"tex": "./assets/glbprops/jewelry/joachip_ring_1.png",
+"img": "./assets/glbprops/jewelry/render/thumb/joachip_ring_1.webp"
+},
+{
+"n": "punkduck_bracelet_infinity_love",
+"ar": "غويشة إنفينيتي",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/punkduck_bracelet_infinity_love.json",
+"tex": "./assets/glbprops/jewelry/punkduck_bracelet_infinity_love.png",
+"img": "./assets/glbprops/jewelry/render/thumb/punkduck_bracelet_infinity_love.webp"
+},
+{
+"n": "punkduck_brass_circlet_crown",
+"ar": "تاج نحاسي",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/punkduck_brass_circlet_crown.json",
+"tex": "./assets/glbprops/jewelry/punkduck_brass_circlet_crown.png",
+"img": "./assets/glbprops/jewelry/render/thumb/punkduck_brass_circlet_crown.webp"
+},
+{
+"n": "punkduck_lace-choker",
+"ar": "شوكر دانتيل",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/punkduck_lace-choker.json",
+"tex": "./assets/glbprops/jewelry/punkduck_lace-choker.png",
+"img": "./assets/glbprops/jewelry/render/thumb/punkduck_lace-choker.webp"
+},
+{
+"n": "punkduck_makehuman_medal",
+"ar": "ميدالية",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/punkduck_makehuman_medal.json",
+"tex": "./assets/glbprops/jewelry/punkduck_makehuman_medal.png",
+"img": "./assets/glbprops/jewelry/render/thumb/punkduck_makehuman_medal.webp"
+},
+{
+"n": "punkduck_necklace_native_american_fashion_",
+"ar": "عقد أمريكي أصلي",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/punkduck_necklace_native_american_fashion_.json",
+"tex": "./assets/glbprops/jewelry/punkduck_necklace_native_american_fashion_.png",
+"img": "./assets/glbprops/jewelry/render/thumb/punkduck_necklace_native_american_fashion_.webp"
+},
+{
+"n": "punkduck_pearl-chain_earrings",
+"ar": "حلق سلسلة لؤلؤ",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/punkduck_pearl-chain_earrings.json",
+"tex": "./assets/glbprops/jewelry/punkduck_pearl-chain_earrings.png",
+"img": "./assets/glbprops/jewelry/render/thumb/punkduck_pearl-chain_earrings.webp"
+},
+{
+"n": "punkduck_spike_collar",
+"ar": "طوق رقبة مسامير",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/punkduck_spike_collar.json",
+"tex": "./assets/glbprops/jewelry/punkduck_spike_collar.png",
+"img": "./assets/glbprops/jewelry/render/thumb/punkduck_spike_collar.webp"
+},
+{
+"n": "punkduck_twisted_pearl_necklace",
+"ar": "عقد لؤلؤ ملتوي",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/punkduck_twisted_pearl_necklace.json",
+"tex": "./assets/glbprops/jewelry/punkduck_twisted_pearl_necklace.png",
+"img": "./assets/glbprops/jewelry/render/thumb/punkduck_twisted_pearl_necklace.webp"
+},
+{
+"n": "toigo_diamond_ring_and_wedding_band",
+"ar": "خاتم ألماس ودبلة",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/toigo_diamond_ring_and_wedding_band.json",
+"tex": "./assets/glbprops/jewelry/toigo_diamond_ring_and_wedding_band.png",
+"img": "./assets/glbprops/jewelry/render/thumb/toigo_diamond_ring_and_wedding_band.webp"
+},
+{
+"n": "toigo_pearl_earrings",
+"ar": "حلق لؤلؤ",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/toigo_pearl_earrings.json",
+"tex": "./assets/glbprops/jewelry/toigo_pearl_earrings.png",
+"img": "./assets/glbprops/jewelry/render/thumb/toigo_pearl_earrings.webp"
+},
+{
+"n": "toigo_pearl_necklace",
+"ar": "عقد لؤلؤ",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/toigo_pearl_necklace.json",
+"tex": "./assets/glbprops/jewelry/toigo_pearl_necklace.png",
+"img": "./assets/glbprops/jewelry/render/thumb/toigo_pearl_necklace.webp"
+},
+{
+"n": "wojackowl_belly_piercing",
+"ar": "خرم بطن",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/wojackowl_belly_piercing.json",
+"tex": "./assets/glbprops/jewelry/wojackowl_belly_piercing.png",
+"img": "./assets/glbprops/jewelry/render/thumb/wojackowl_belly_piercing.webp"
+},
+{
+"n": "wolgade_diamond_ring_01",
+"ar": "خاتم ألماس",
+"cat": "jewelry",
+"file": "./assets/glbprops/jewelry/wolgade_diamond_ring_01.json",
+"tex": "./assets/glbprops/jewelry/wolgade_diamond_ring_01.png",
+"img": "./assets/glbprops/jewelry/render/thumb/wolgade_diamond_ring_01.webp"
+}
+]
