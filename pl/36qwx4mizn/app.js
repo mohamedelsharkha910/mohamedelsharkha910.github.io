@@ -178,7 +178,8 @@ async function loadBody(gender) {
   body = { root, boneMap, eyeInfo };
   applyBodyTweaks();
   applySkin(state.skin);
-  if (state.eyeOn) buildEyes();
+  state.eyeOn = true;
+  buildEyes();
   builtInHairMeshes.forEach((m) => { m.visible = false; });
   $('loading').style.display = 'none';
   frameCamera();
@@ -236,13 +237,28 @@ const EYE_ANCHORS = {
   f: { x: 0.0273, y: 1.4619, z: 0.1052, r: 0.0136 },
 };
 
+function eyeAnchorsFromMesh(mesh) {
+  if (!mesh) return null;
+  const pos = mesh.geometry.attributes.position;
+  let minY = 1e9, maxY = -1e9;
+  for (let i = 0; i < pos.count; i++) { const y = pos.getY(i); if (y > maxY) maxY = y; if (y < minY) minY = y; }
+  const h = maxY - minY, cut = maxY - h * 0.14;
+  let hx = 0, hz = 0, hmin = 1e9;
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i);
+    if (y > cut) { const x = Math.abs(pos.getX(i)), z = pos.getZ(i); if (x > hx) hx = x; if (z > hz) hz = z; if (y < hmin) hmin = y; }
+  }
+  const headH = maxY - hmin;
+  return { x: hx * 0.34, y: maxY - headH * 0.40, z: hz * 0.86, r: headH * 0.055 };
+}
+
 function buildEyes() {
   eyeDiscs.forEach((d) => { characterRoot.remove(d); d.geometry.dispose(); d.material.dispose(); });
   eyeDiscs = [];
   if (!body) return;
   const b = body.boneMap;
   const ei = body.eyeInfo;
-  const A = EYE_ANCHORS[state.gender] || EYE_ANCHORS.m;
+  const A = eyeAnchorsFromMesh(findShapeMesh()) || EYE_ANCHORS[state.gender] || EYE_ANCHORS.m;
   const R = A.r;
   const white = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.18, metalness: 0 });
   const irisMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(state.eye || '#4a3220'), roughness: 0.3 });
