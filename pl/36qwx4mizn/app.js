@@ -27,7 +27,7 @@ const state = {
   waist: 0,
   hair: null,       // {name} or null = default built-in hair
   slots: { top: null, bottom: null, outfit: null, shoes: null },
-  tab: 'clothes',
+  tab: 'eyes',
   filter: 'm',
 };
 
