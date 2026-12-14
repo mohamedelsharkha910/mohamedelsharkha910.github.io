@@ -249,7 +249,7 @@ function eyeAnchorsFromMesh(mesh) {
     if (y > cut) { const x = Math.abs(pos.getX(i)), z = pos.getZ(i); if (x > hx) hx = x; if (z > hz) hz = z; if (y < hmin) hmin = y; }
   }
   const headH = maxY - hmin;
-  return { x: hx * 0.34, y: maxY - headH * 0.40, z: hz * 0.40, r: headH * 0.052 };
+  return { x: hx * 0.34, y: maxY - headH * 0.40, z: hz * 0.58, r: headH * 0.056 };
 }
 
 function buildEyes() {
