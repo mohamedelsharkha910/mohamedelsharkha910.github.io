@@ -644,7 +644,7 @@ async function attachProp(item) {
     if (v[i + 2] < minz) minz = v[i + 2]; if (v[i + 2] > maxz) maxz = v[i + 2];
   }
   const dx = Math.max(maxx - minx, 1e-6), dz = Math.max(maxz - minz, 1e-6);
-  const k = 0.215 / Math.max(dx, dz);
+  const k = 0.2 / dx;
   const box = new THREE.Box3().setFromObject(body.root);
   const headTop = box.max.y;
   const cx = (minx + maxx) / 2, cz = (minz + maxz) / 2;
@@ -652,7 +652,7 @@ async function attachProp(item) {
   const arr = new Float32Array(v.length);
   for (let i = 0; i < v.length; i += 3) {
     arr[i] = (v[i] - cx) * k;
-    arr[i + 1] = (v[i + 1] - miny) * k + (headTop - 0.035);
+    arr[i + 1] = (v[i + 1] - miny) * k + (headTop - 0.055);
     arr[i + 2] = (v[i + 2] - cz) * k + 0.035;
   }
   geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
