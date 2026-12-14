@@ -74,7 +74,8 @@ let body = null;          // { root, boneMap, mats:[] }
 let eyeDiscs = [];
 let hairMesh = null;
 let garmentCache = new Map();  // url -> meshes[] template
-const slotObjects = { top: null, bottom: null, outfit: null, shoes: null };
+const slotObjects = { top: null, bottom: null, outfit: null, shoes: null, hair: null };
+const syncList = [];
 let currentHairName = null;
 let builtInHairMeshes = [];
 
@@ -88,6 +89,7 @@ window.addEventListener('resize', resize);
 
 function animate() {
   requestAnimationFrame(animate);
+  if (syncList.length) syncBones();
   controls.update();
   renderer.render(scene, camera);
 }
@@ -252,20 +254,19 @@ async function loadGarment(item) {
   const url = urlFor(item);
   if (garmentCache.has(url)) return garmentCache.get(url);
   const gltf = await loader.loadAsync(url);
-  const meshes = [];
   gltf.scene.updateMatrixWorld(true);
-  gltf.scene.traverse((o) => {
-    if (!o.isMesh && !o.isSkinnedMesh) return;
-    meshes.push(o);
-  });
-  garmentCache.set(url, meshes);
-  return meshes;
+  const bones = {};
+  gltf.scene.traverse((o) => { if (o.isBone) bones[o.name] = o; });
+  garmentCache.set(url, { scene: gltf.scene, bones });
+  return garmentCache.get(url);
 }
 
 function clearSlot(slot) {
   const obj = slotObjects[slot];
   if (obj) {
-    obj.forEach((m) => { characterRoot.remove(m); });
+    characterRoot.remove(obj.scene);
+    const i = syncList.indexOf(obj);
+    if (i >= 0) syncList.splice(i, 1);
     slotObjects[slot] = null;
   }
   if (slot === 'hair') {
@@ -274,42 +275,33 @@ function clearSlot(slot) {
   }
 }
 
-function inflateGeometry(geo, amount) {
-  if (!amount) return;
-  const pos = geo.attributes.position;
-  const nor = geo.attributes.normal;
-  if (!pos || !nor) return;
-  for (let i = 0; i < pos.count; i++) {
-    pos.setXYZ(i,
-      pos.getX(i) + nor.getX(i) * amount,
-      pos.getY(i) + nor.getY(i) * amount,
-      pos.getZ(i) + nor.getZ(i) * amount);
-  }
-  pos.needsUpdate = true;
-  geo.computeBoundingSphere();
-  geo.computeBoundingBox();
+function attachGarment(entry, inflate) {
+  const scene = entry.scene;
+  scene.traverse((o) => {
+    if (o.isMesh || o.isSkinnedMesh) {
+      o.frustumCulled = false;
+      if (inflate) inflateGeometry(o.geometry, inflate);
+    }
+  });
+  characterRoot.add(scene);
+  syncList.push(entry);
+  syncBones();
+  return entry;
 }
 
-function attachMeshes(meshes, inflate) {
-  const added = [];
-  meshes.forEach((src) => {
-    let m = src;
-    if (src.isSkinnedMesh && src.skeleton) {
-      const bones = src.skeleton.bones.map((bn) => (body.boneMap[bn.name] || bn));
-      m.bind(new THREE.Skeleton(bones, src.skeleton.boneInverses), src.bindMatrix.clone());
-      m.bindMatrixInverse.copy(src.bindMatrix).invert();
+function syncBones() {
+  if (!body) return;
+  const src = body.boneMap;
+  for (const g of syncList) {
+    for (const name in g.bones) {
+      const b = src[name];
+      if (!b) continue;
+      const t = g.bones[name];
+      t.position.copy(b.position);
+      t.quaternion.copy(b.quaternion);
+      t.scale.copy(b.scale);
     }
-    if (inflate) inflateGeometry(m.geometry, inflate);
-    m.matrixAutoUpdate = true;
-    m.position.set(0, 0, 0);
-    m.quaternion.identity();
-    m.scale.set(1, 1, 1);
-    m.updateMatrix();
-    m.frustumCulled = false;
-    characterRoot.add(m);
-    added.push(m);
-  });
-  return added;
+  }
 }
 
 async function pickItem(item) {
@@ -318,33 +310,21 @@ async function pickItem(item) {
   $('loading').style.display = 'flex';
   $('loading').textContent = 'بيحمّل القطعة…';
   try {
-    const meshes = await loadGarment(item);
-    console.log('picked', item.n, 'meshes', meshes.length);
-    meshes.forEach((m) => {
-      const sk = m.skeleton;
-      let matched = 0;
-      if (sk) sk.bones.forEach((b) => { if (body.boneMap[b.name]) matched++; });
-      const bb = new THREE.Box3().setFromBufferAttribute(m.geometry.attributes.position);
-      console.log('dbg', item.n, 'bones', sk ? sk.bones.length : 0, 'matched', matched,
-        'bodyBones', Object.keys(body.boneMap).length,
-        'pos', m.geometry.attributes.position.count,
-        'geoBox', bb.min.toArray().map(n=>+n.toFixed(3)).join(','), bb.max.toArray().map(n=>+n.toFixed(3)).join(','),
-        'visible', m.visible, 'matName', m.material && m.material.name);
-    });
+    const entry = await loadGarment(item);
     if (slot === 'hair') {
       clearSlot('hair');
       builtInHairMeshes.forEach((m) => { m.visible = false; });
-      slotObjects.hair = attachMeshes(meshes, 0.012);
+      slotObjects.hair = attachGarment(entry, 0.012);
       currentHairName = item.n;
       state.hair = item.n;
     } else if (slot === 'outfit') {
       clearSlot('top'); clearSlot('bottom'); clearSlot('outfit');
-      slotObjects.outfit = attachMeshes(meshes, 0.02);
+      slotObjects.outfit = attachGarment(entry, 0.02);
       state.slots.outfit = item.n;
       state.slots.top = null; state.slots.bottom = null;
     } else {
       clearSlot(slot);
-      slotObjects[slot] = attachMeshes(meshes, slot === 'shoes' ? 0.004 : 0.02);
+      slotObjects[slot] = attachGarment(entry, slot === 'shoes' ? 0.004 : 0.02);
       state.slots[slot] = item.n;
       if (state.slots.outfit) { clearSlot('outfit'); state.slots.outfit = null; }
     }
@@ -573,8 +553,7 @@ async function boot() {
 }
 
 async function switchGender() {
-  ['top', 'bottom', 'outfit', 'shoes'].forEach((s) => { slotObjects[s] = null; state.slots[s] = null; });
-  slotObjects.hair = null;
+  ['top', 'bottom', 'outfit', 'shoes', 'hair'].forEach((s) => { clearSlot(s); state.slots[s] = null; });
   const hair = state.hair;
   state.hair = null;
   await loadBody(state.gender);
