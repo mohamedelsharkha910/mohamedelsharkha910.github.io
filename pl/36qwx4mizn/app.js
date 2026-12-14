@@ -304,9 +304,15 @@ function attachGarment(entry, inflate) {
       mats.forEach((m) => {
         if (!m) return;
         m.side = THREE.DoubleSide;
-        m.transparent = false;
-        m.depthWrite = true;
-        m.alphaTest = 0;
+        if (entry.isHair) {
+          m.transparent = true;
+          m.alphaTest = 0.45;
+          m.depthWrite = true;
+        } else {
+          m.transparent = false;
+          m.alphaTest = 0;
+          m.depthWrite = true;
+        }
         m.needsUpdate = true;
       });
     }
