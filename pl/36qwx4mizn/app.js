@@ -275,6 +275,22 @@ function clearSlot(slot) {
   }
 }
 
+function inflateGeometry(geo, amount) {
+  if (!amount || !geo) return;
+  const pos = geo.attributes.position;
+  const nor = geo.attributes.normal;
+  if (!pos || !nor) return;
+  for (let i = 0; i < pos.count; i++) {
+    pos.setXYZ(i,
+      pos.getX(i) + nor.getX(i) * amount,
+      pos.getY(i) + nor.getY(i) * amount,
+      pos.getZ(i) + nor.getZ(i) * amount);
+  }
+  pos.needsUpdate = true;
+  geo.computeBoundingSphere();
+  geo.computeBoundingBox();
+}
+
 function attachGarment(entry, inflate) {
   const scene = entry.scene;
   scene.traverse((o) => {
