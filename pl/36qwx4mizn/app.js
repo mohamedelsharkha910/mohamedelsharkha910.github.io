@@ -212,7 +212,7 @@ function applySkin(skinName) {
 // ---------- eyes ----------
 const EYE_ANCHORS = {
   m: { x: 0.0280, y: 1.5855, z: 0.1319, r: 0.0150 },
-  f: { x: 0.0273, y: 1.4619, z: 0.1105, r: 0.0153 },
+  f: { x: 0.0273, y: 1.4619, z: 0.1052, r: 0.0136 },
 };
 
 function buildEyes() {
