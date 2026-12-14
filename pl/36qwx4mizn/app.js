@@ -28,6 +28,7 @@ const state = {
   hair: null,       // {name} or null = default built-in hair
   brows: null,
   lashes: null,
+  cheeks: null,
   slots: { top: null, bottom: null, outfit: null, shoes: null },
   tab: 'eyes',
   filter: 'm',
@@ -124,6 +125,8 @@ async function loadBody(gender) {
   }
   eyeDiscs.forEach((d) => { characterRoot.remove(d); d.geometry.dispose(); d.material.dispose(); });
   eyeDiscs = [];
+  faceMeshRef = null;
+  faceOrig = null;
 
   const gltf = await loader.loadAsync(BODY_URL[gender]);
   const root = gltf.scene;
@@ -531,6 +534,7 @@ const EYES = ['#3a2a18', '#5b3a1e', '#8a5a2b', '#3f6b4a', '#4a6fa5', '#6b7280'];
 const STATUS_MARK = { ok: '✔', warn: '⚠', bad: '✖' };
 
 let catalog = [];
+let CHEEKS = [];
 let skins = [];
 
 function isSelected(item) {
@@ -565,6 +569,66 @@ function eyeThumb(c) {
   return url;
 }
 
+let faceMeshRef = null;
+let faceOrig = null;
+
+function faceMesh() {
+  if (faceMeshRef && faceMeshRef.parent) return faceMeshRef;
+  faceMeshRef = null;
+  if (!body) return null;
+  body.root.traverse((o) => {
+    if ((o.isMesh || o.isSkinnedMesh) && /^base/i.test(o.name || '')) {
+      const c = o.geometry.attributes.position.count;
+      if (!faceMeshRef || c > faceMeshRef.geometry.attributes.position.count) faceMeshRef = o;
+    }
+  });
+  return faceMeshRef;
+}
+
+function ensureFaceFloat() {
+  const m = faceMesh();
+  if (!m) return null;
+  const pos = m.geometry.attributes.position;
+  if (!faceOrig) {
+    const arr = new Float32Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i++) {
+      arr[i * 3] = pos.getX(i); arr[i * 3 + 1] = pos.getY(i); arr[i * 3 + 2] = pos.getZ(i);
+    }
+    faceOrig = arr;
+    m.geometry.setAttribute('position', new THREE.BufferAttribute(arr.slice(), 3));
+  }
+  return m;
+}
+
+function resetFaceMorph() {
+  const m = faceMesh();
+  if (!m || !faceOrig) return;
+  const attr = m.geometry.attributes.position;
+  attr.array.set(faceOrig);
+  attr.needsUpdate = true;
+  m.geometry.computeVertexNormals();
+}
+
+function applyCheek(item) {
+  const m = ensureFaceFloat();
+  if (!m || !item) return;
+  resetFaceMorph();
+  const attr = m.geometry.attributes.position;
+  const sc = new THREE.Vector3();
+  m.getWorldScale(sc);
+  const k = sc.x || 1;
+  const n = attr.array.length;
+  item.d.forEach(([i, dx, dy, dz]) => {
+    const o = i * 3;
+    if (o + 2 >= n) return;
+    attr.array[o] += dx / k;
+    attr.array[o + 1] += dy / k;
+    attr.array[o + 2] += dz / k;
+  });
+  attr.needsUpdate = true;
+  m.geometry.computeVertexNormals();
+}
+
 function renderItems() {
   const wrap = $('items');
   wrap.innerHTML = '';
@@ -583,6 +647,13 @@ function renderItems() {
     const sel = state.tab === 'eyes' ? (state.eyeOn && state.eye === item.c) : isSelected(item);
     b.className = 'item' + (sel ? ' on' : '');
     b.dataset.n = item.n;
+    if (state.tab === 'cheeks') {
+      b.className = 'item' + (state.cheeks === item.n ? ' on' : '');
+      b.innerHTML = '<span class="nm">' + (item.ar || item.n) + '</span><span class="orig">' + item.n + '</span>';
+      b.addEventListener('click', () => { state.cheeks = item.n; applyCheek(item); renderItems(); });
+      frag.appendChild(b);
+      return;
+    }
     if (state.tab === 'eyes') {
       b.className = 'item pic' + (sel ? ' on' : '');
       b.innerHTML = '<img class="th" alt="" src="' + eyeThumb(item.c) + '"><span class="nm">' + item.ar + '</span>';
@@ -630,12 +701,13 @@ function tabList(k) {
   if (k === 'brows') return catalog.filter((i) => i.k === 'hair' && /eyebrow/.test(i.n));
   if (k === 'lashes') return catalog.filter((i) => i.k === 'hair' && /eyelash/.test(i.n));
   if (k === 'nose') return [];
+  if (k === 'cheeks') return CHEEKS;
   return catalog.filter((i) => clothSection(i) === k);
 }
 
 function renderTabs() {
   const tabs = [
-    ['eyes', 'عيون'], ['hair', 'شعر'], ['brows', 'حواجب'], ['lashes', 'رموش'], ['nose', 'مناخير'],
+    ['eyes', 'عيون'], ['hair', 'شعر'], ['brows', 'حواجب'], ['lashes', 'رموش'], ['nose', 'مناخير'], ['cheeks', 'خدود'],
     ['outfit', 'أطقم كاملة'], ['top', 'تيشيرتات وقمصان'], ['bottom', 'بناطيل'], ['jacket', 'جواكت'],
     ['shoes', 'جزامات'], ['underwear', 'داخلي'], ['acc', 'أكسسوارات'],
   ];
@@ -725,6 +797,7 @@ function selectionJson() {
     hair: state.hair,
     brows: state.brows,
     lashes: state.lashes,
+    cheeks: state.cheeks,
     hair_color: state.hairColor,
     clothes: {
       top: state.slots.top,
@@ -758,12 +831,14 @@ async function boot() {
   resize();
   animate();
   bindSliders();
-  const [cat, sk] = await Promise.all([
+  const [cat, sk, ch] = await Promise.all([
     fetch('./catalog.json').then((r) => r.json()),
     fetch('./skins.json').then((r) => r.json()),
+    fetch('./cheeks.json').then((r) => r.json()).catch(() => []),
   ]);
   catalog = cat;
   skins = sk;
+  CHEEKS = ch || [];
   renderSkins();
   renderEyes();
   renderHairColors();
@@ -836,6 +911,7 @@ async function boot() {
   };
   $('clear').onclick = () => {
     ['top', 'bottom', 'outfit', 'shoes', 'brows', 'lashes'].forEach((s) => { clearSlot(s); if (state.slots[s] !== undefined) state.slots[s] = null; else state[s] = null; });
+    state.cheeks = null; resetFaceMorph(); renderItems();
     markSelection();
   };
   $('face').onclick = () => {
