@@ -189,6 +189,14 @@ function applySkin(skinName) {
 
 // ---------- eyes ----------
 function buildEyes() {
+  if (body) {
+    eyeDiscs.forEach((d) => { characterRoot.remove(d); d.geometry.dispose(); d.material.dispose(); });
+    eyeDiscs = [];
+  }
+  return;
+}
+
+function buildEyesOld() {
   if (!body) return;
   eyeDiscs.forEach((d) => { scene.remove(d); d.geometry.dispose(); d.material.dispose(); });
   eyeDiscs = [];
@@ -609,7 +617,7 @@ async function boot() {
       if (qs.get('top')) picks.push(qs.get('top'));
       if (qs.get('bottom')) picks.push(qs.get('bottom'));
       picks.push(qs.get('shoes') || (g === 'm' ? 'toigo_ankle_boots_male' : 'toigo_ballet_flats'));
-      picks.push(qs.get('hair') || (g === 'm' ? 'culturalibre_hair_05' : 'elvs_50s_updo'));
+      if (!qs.get('nohair')) picks.push(qs.get('hair') || (g === 'm' ? 'culturalibre_hair_05' : 'elvs_50s_updo'));
     }
     for (const n of picks) {
       const it = catalog.find((x) => x.n === n);
