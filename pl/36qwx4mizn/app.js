@@ -295,6 +295,15 @@ function attachGarment(entry, inflate) {
     if (o.isMesh || o.isSkinnedMesh) {
       o.frustumCulled = false;
       if (inflate) inflateGeometry(o.geometry, inflate);
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach((m) => {
+        if (!m) return;
+        m.side = THREE.DoubleSide;
+        m.transparent = false;
+        m.depthWrite = true;
+        m.alphaTest = 0.35;
+        m.needsUpdate = true;
+      });
     }
   });
   characterRoot.add(scene);
@@ -326,17 +335,17 @@ async function pickItem(item) {
     if (slot === 'hair') {
       clearSlot('hair');
       builtInHairMeshes.forEach((m) => { m.visible = false; });
-      slotObjects.hair = attachGarment(entry, 0.012);
+      slotObjects.hair = attachGarment(entry, 0.015);
       currentHairName = item.n;
       state.hair = item.n;
     } else if (slot === 'outfit') {
       clearSlot('top'); clearSlot('bottom'); clearSlot('outfit');
-      slotObjects.outfit = attachGarment(entry, 0.02);
+      slotObjects.outfit = attachGarment(entry, 0.03);
       state.slots.outfit = item.n;
       state.slots.top = null; state.slots.bottom = null;
     } else {
       clearSlot(slot);
-      slotObjects[slot] = attachGarment(entry, slot === 'shoes' ? 0.004 : 0.02);
+      slotObjects[slot] = attachGarment(entry, slot === 'shoes' ? 0.006 : 0.03);
       state.slots[slot] = item.n;
       if (state.slots.outfit) { clearSlot('outfit'); state.slots.outfit = null; }
     }
