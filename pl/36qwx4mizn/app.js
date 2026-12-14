@@ -316,6 +316,25 @@ async function loadGarment(item) {
   return garmentCache.get(url);
 }
 
+function clearTabSelection(t) {
+  const names = new Set((tabList(t) || []).map((x) => x.n));
+  Object.keys(slotObjects).forEach((sl) => {
+    const cur = (state.slots && state.slots[sl] != null) ? state.slots[sl] : state[sl];
+    if (cur != null && names.has(cur)) {
+      clearSlot(sl);
+      if (state.slots && state.slots[sl] !== undefined) state.slots[sl] = null;
+      if (state[sl] !== undefined) state[sl] = null;
+    }
+  });
+  if (state.props) Object.keys(state.props).forEach((k) => {
+    const cur = state.props[k];
+    if (cur && names.has(cur)) { clearSlot(k); state.props[k] = null; }
+  });
+  if (state.shapesSel && state.shapesSel[t]) { state.shapesSel[t] = []; applyShapes(); }
+  if (t === 'eyes') { state.eyeOn = false; buildEyes(); }
+  renderItems();
+}
+
 function clearSlot(slot) {
   const obj = slotObjects[slot];
   if (obj) {
@@ -738,8 +757,17 @@ function findShapeMesh() {
 
 const SHAPES_READY = false; // vertex mapping not verified yet: never deform the face until it is
 function applyShapes() {
-  if (!SHAPES_READY) { toast('الشكل ده بيتظبط، جرب تاني بعد شوية', 2200); return; }
   const mesh = findShapeMesh();
+  const selCount = ['lips', 'nose', 'cheeks', 'ears'].reduce((n, c) => n + ((state.shapesSel[c] || []).length), 0);
+  if (mesh) {
+    const pos = mesh.geometry.attributes.position;
+    if (!bodyBasePos || bodyBasePos.length !== pos.array.length) bodyBasePos = pos.array.slice();
+    if (selCount === 0) { pos.array.set(bodyBasePos); pos.needsUpdate = true; mesh.geometry.computeVertexNormals(); }
+  }
+  if (!SHAPES_READY) {
+    if (selCount > 0) toast('الشكل ده لسه مش متوصل بالجسم', 2600);
+    return;
+  }
   if (!mesh) return;
   const pos = mesh.geometry.attributes.position;
   if (!bodyBasePos || bodyBasePos.length !== pos.array.length) bodyBasePos = pos.array.slice();
@@ -779,14 +807,7 @@ function renderItems() {
     if (item.none) {
       b.className = 'item';
       b.innerHTML = '<span class="nm">بدون</span>';
-      b.addEventListener('click', () => {
-        const t = state.tab;
-        if (t === 'eyes') { state.eyeOn = false; buildEyes(); }
-        else if (t === 'lips' || t === 'nose' || t === 'cheeks' || t === 'ears') { state.shapesSel[t] = []; applyShapes(); }
-        else if (PROP_CATS.includes(t)) { clearSlot(t); state.props[t] = null; }
-        else { clearSlot(t); if (state.slots[t] !== undefined) state.slots[t] = null; if (state[t] !== undefined) state[t] = null; }
-        renderItems();
-      });
+      b.addEventListener('click', () => { clearTabSelection(state.tab); });
       frag.appendChild(b);
       return;
     }
