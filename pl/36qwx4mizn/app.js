@@ -228,12 +228,18 @@ function buildEyes() {
   const pupilMat = new THREE.MeshStandardMaterial({ color: 0x100c08, roughness: 0.2 });
   ['eyeL', 'eyeR'].forEach((n, idx) => {
     const p = new THREE.Vector3(idx === 0 ? A.x : -A.x, A.y, A.z);
-    const s = new THREE.Mesh(new THREE.SphereGeometry(R, 28, 20), white);
+    body.root.updateMatrixWorld(true);
+    p.applyMatrix4(body.root.matrixWorld);
+    characterRoot.worldToLocal(p);
+    const sc = new THREE.Vector3();
+    body.root.matrixWorld.decompose(new THREE.Vector3(), new THREE.Quaternion(), sc);
+    const RS = R * ((sc.x + sc.y + sc.z) / 3);
+    const s = new THREE.Mesh(new THREE.SphereGeometry(RS, 28, 20), white);
     s.position.copy(p); s.renderOrder = 2; characterRoot.add(s); eyeDiscs.push(s);
-    const iris = new THREE.Mesh(new THREE.SphereGeometry(R * 0.62, 22, 16), irisMat);
-    iris.position.copy(p.clone().add(new THREE.Vector3(0, 0, R * 0.55))); iris.renderOrder = 3; characterRoot.add(iris); eyeDiscs.push(iris);
-    const pup = new THREE.Mesh(new THREE.SphereGeometry(R * 0.28, 18, 14), pupilMat);
-    pup.position.copy(p.clone().add(new THREE.Vector3(0, 0, R * 0.95))); pup.renderOrder = 4; characterRoot.add(pup); eyeDiscs.push(pup);
+    const iris = new THREE.Mesh(new THREE.SphereGeometry(RS * 0.62, 22, 16), irisMat);
+    iris.position.copy(p.clone().add(new THREE.Vector3(0, 0, RS * 0.55))); iris.renderOrder = 3; characterRoot.add(iris); eyeDiscs.push(iris);
+    const pup = new THREE.Mesh(new THREE.SphereGeometry(RS * 0.28, 18, 14), pupilMat);
+    pup.position.copy(p.clone().add(new THREE.Vector3(0, 0, RS * 0.95))); pup.renderOrder = 4; characterRoot.add(pup); eyeDiscs.push(pup);
   });
 }
 
@@ -747,6 +753,7 @@ async function boot() {
     controls.update();
     toast('منظر الوش — اسحب للتغيير', 2000);
   };
+  if ($('full')) $('full').onclick = () => { frameCamera(); camera.fov = 32; camera.updateProjectionMatrix(); toast('الجسم كامل', 1600); };
   $('save').onclick = openOutput;
   $('close').onclick = () => $('out').classList.remove('show');
   $('copy').onclick = async () => {
