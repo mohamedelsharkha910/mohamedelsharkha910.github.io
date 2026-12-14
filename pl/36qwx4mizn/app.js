@@ -724,7 +724,7 @@ async function loadShapes() {
   await loadShapeIndex();
   if (shapesLoaded) return;
   const full = await fetch('./shapes.json?t=' + Date.now()).then((r) => r.json()).catch(() => null);
-  if (full) SHAPES = full;
+  if (full) SHAPES = { lips: full.lips || SHAPES.lips || [], nose: full.nose || SHAPES.nose || [], cheeks: full.cheeks || SHAPES.cheeks || [] };
   shapesLoaded = true;
 }
 
