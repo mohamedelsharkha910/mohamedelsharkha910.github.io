@@ -57,6 +57,8 @@ fill.position.set(-1.2, 0.8, 2.2);
 scene.add(fill);
 
 const controls = new OrbitControls(camera, renderer.domElement);
+controls.minDistance = 0.08;
+controls.maxDistance = 12;
 controls.target.set(0, 0.95, 0);
 controls.enablePan = false;
 controls.enableDamping = true;
@@ -131,6 +133,17 @@ async function loadBody(gender) {
       if (/hair|updo|braid|bob/i.test(n)) { builtInHairMeshes.push(o); }
     }
   });
+  root.traverse((o) => {
+    if (o.isMesh || o.isSkinnedMesh) {
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach((m) => {
+        if (m && /Human\.body/i.test(m.name || '')) {
+          m.transparent = false; m.alphaTest = 0.5; m.depthWrite = true; m.needsUpdate = true;
+        }
+      });
+      if (/high-poly/i.test((o.name || '') + ' ' + ((o.material && o.material.name) || ''))) o.visible = false;
+    }
+  });
   characterRoot.add(root);
   body = { root, boneMap };
   applyBodyTweaks();
@@ -189,11 +202,27 @@ function applySkin(skinName) {
 
 // ---------- eyes ----------
 function buildEyes() {
-  if (body) {
-    eyeDiscs.forEach((d) => { characterRoot.remove(d); d.geometry.dispose(); d.material.dispose(); });
-    eyeDiscs = [];
-  }
-  return;
+  eyeDiscs.forEach((d) => { characterRoot.remove(d); d.geometry.dispose(); d.material.dispose(); });
+  eyeDiscs = [];
+  if (!body) return;
+  const b = body.boneMap;
+  const R = 0.0135;
+  const white = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.18, metalness: 0 });
+  const irisMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(state.eye || '#4a3220'), roughness: 0.3 });
+  const pupilMat = new THREE.MeshStandardMaterial({ color: 0x100c08, roughness: 0.2 });
+  ['eyeL', 'eyeR'].forEach((n) => {
+    const bone = b[n];
+    if (!bone) return;
+    const p = new THREE.Vector3();
+    bone.getWorldPosition(p);
+    characterRoot.worldToLocal(p);
+    const s = new THREE.Mesh(new THREE.SphereGeometry(R, 28, 20), white);
+    s.position.copy(p); s.renderOrder = 2; characterRoot.add(s); eyeDiscs.push(s);
+    const iris = new THREE.Mesh(new THREE.SphereGeometry(R * 0.62, 22, 16), irisMat);
+    iris.position.copy(p.clone().add(new THREE.Vector3(0, 0, R * 0.55))); iris.renderOrder = 3; characterRoot.add(iris); eyeDiscs.push(iris);
+    const pup = new THREE.Mesh(new THREE.SphereGeometry(R * 0.28, 18, 14), pupilMat);
+    pup.position.copy(p.clone().add(new THREE.Vector3(0, 0, R * 0.95))); pup.renderOrder = 4; characterRoot.add(pup); eyeDiscs.push(pup);
+  });
 }
 
 function buildEyesOld() {
