@@ -642,7 +642,7 @@ async function boot() {
   renderItems();
   await loadBody(state.gender);
   const _q0 = new URLSearchParams(location.search);
-  if (!_q0.get('demo') && !_q0.get('only')) { try { await applyDefaultLook(); } catch (e) { console.warn('default look', e); } }
+  if (false && !_q0.get('demo') && !_q0.get('only')) { try { await applyDefaultLook(); } catch (e) { console.warn('default look', e); } }
   window.__dbg = { scene, characterRoot, camera, controls, renderer, state, catalog, pickItem, clearSlot,
     get body() { return body; },
     listMeshes() { const a = []; characterRoot.traverse((o) => { if (o.isMesh || o.isSkinnedMesh) a.push((o.visible ? '+' : '-') + o.name + ' :: ' + ((o.material && o.material.name) || '')); }); return a; } };
