@@ -479,24 +479,28 @@ function isSelected(item) {
 function renderItems() {
   const wrap = $('items');
   wrap.innerHTML = '';
-  let list = catalog.filter((i) => i.c === state.tab);
-  if (state.tab === 'clothes' || state.tab === 'outfit' || state.tab === 'shoes') {
-    list = list.filter((i) => i.g !== (state.gender === 'm' ? 'f' : 'm'));
-  }
-  if (state.filter !== 'all') {
-    list = list.filter((i) => i.g === state.filter || i.g === 'u');
+  const list = tabList(state.tab);
+  if (state.tab === 'nose') {
+    wrap.innerHTML = '<div style="color:#93a1b3;font-size:12px;padding:8px">مكتبة المناخير جاية في التحديث الجاي</div>';
+    return;
   }
   if (!list.length) {
-    wrap.innerHTML = '<div style="color:#93a1b3;font-size:12px;padding:8px">مفيش قطع في التبويب ده</div>';
+    wrap.innerHTML = '<div style="color:#93a1b3;font-size:12px;padding:8px">مفيش قطع في القسم ده</div>';
     return;
   }
   const frag = document.createDocumentFragment();
   list.forEach((item) => {
     const b = document.createElement('button');
-    b.className = 'item' + (isSelected(item) ? ' on' : '');
+    const sel = state.tab === 'eyes' ? (state.eyeOn && state.eye === item.c) : isSelected(item);
+    b.className = 'item' + (sel ? ' on' : '');
     b.dataset.n = item.n;
-    b.innerHTML = `<span class="nm">${item.n.replace(/_/g, ' ')}</span><span class="bd ${item.s}">${STATUS_MARK[item.s] || ''}</span>`;
-    b.addEventListener('click', () => pickItem(item));
+    if (state.tab === 'eyes') {
+      b.innerHTML = '<span class="dot" style="background:' + item.c + '"></span><span class="nm">' + item.ar + '</span>';
+      b.addEventListener('click', () => { state.eye = item.c; state.eyeOn = true; buildEyes(); renderItems(); });
+    } else {
+      b.innerHTML = '<span class="nm">' + (item.ar || item.n.replace(/_/g, ' ')) + '</span><span class="orig">' + item.n.replace(/_/g, ' ') + '</span>';
+      b.addEventListener('click', () => pickItem(item));
+    }
     frag.appendChild(b);
   });
   wrap.appendChild(frag);
@@ -510,9 +514,40 @@ function markSelection() {
   });
 }
 
+const EYE_STYLES = [
+  { n: 'eye_brown', ar: 'عين بني', c: '#4a3220' },
+  { n: 'eye_dark', ar: 'عين أسود', c: '#241a12' },
+  { n: 'eye_hazel', ar: 'عين عسلي', c: '#8a6a2f' },
+  { n: 'eye_green', ar: 'عين أخضر', c: '#4a6b46' },
+  { n: 'eye_blue', ar: 'عين أزرق', c: '#4a6fa5' },
+  { n: 'eye_grey', ar: 'عين رمادي', c: '#6b7280' },
+];
+
+function clothSection(item) {
+  const n = item.n.toLowerCase();
+  if (item.c === 'outfit') return 'outfit';
+  if (item.c === 'shoes') return 'shoes';
+  if (item.c === 'underwear') return 'underwear';
+  if (/jacket|coat|blazer|hoodie|sweater|cardigan|cloak|cape|parka/.test(n)) return 'jacket';
+  if (/trousers|pants|jeans|shorts|skirt|legging|tight|sweatpants/.test(n)) return 'bottom';
+  if (/shirt|tshirt|tee|tank|top|blouse|vest|bodysuit|polo/.test(n)) return 'top';
+  return 'acc';
+}
+
+function tabList(k) {
+  if (k === 'eyes') return EYE_STYLES;
+  if (k === 'hair') return catalog.filter((i) => i.k === 'hair' && !/eyebrow|eyelash/.test(i.n));
+  if (k === 'brows') return catalog.filter((i) => i.k === 'hair' && /eyebrow/.test(i.n));
+  if (k === 'lashes') return catalog.filter((i) => i.k === 'hair' && /eyelash/.test(i.n));
+  if (k === 'nose') return [];
+  return catalog.filter((i) => clothSection(i) === k);
+}
+
 function renderTabs() {
   const tabs = [
-    ['clothes', 'ملابس'], ['outfit', 'أطقم كاملة'], ['shoes', 'أحذية'], ['hair', 'شعر'], ['underwear', 'داخلي'],
+    ['eyes', 'عيون'], ['hair', 'شعر'], ['brows', 'حواجب'], ['lashes', 'رموش'], ['nose', 'مناخير'],
+    ['outfit', 'أطقم كاملة'], ['top', 'تيشيرتات وقمصان'], ['bottom', 'بناطيل'], ['jacket', 'جواكت'],
+    ['shoes', 'جزامات'], ['underwear', 'داخلي'], ['acc', 'أكسسوارات'],
   ];
   const t = $('tabs');
   t.innerHTML = '';
@@ -520,24 +555,14 @@ function renderTabs() {
     const b = document.createElement('button');
     b.className = 'tab' + (state.tab === k ? ' on' : '');
     b.textContent = label;
-    b.onclick = () => { state.tab = k; renderTabs(); renderFilters(); renderItems(); };
+    b.onclick = () => { state.tab = k; renderTabs(); renderItems(); };
     t.appendChild(b);
   });
 }
 
 function renderFilters() {
   const f = $('filters');
-  f.innerHTML = '';
-  if (state.tab === 'hair' || state.tab === 'underwear') return;
-  [['all', 'الكل'], ['m', 'رجالي'], ['f', 'نسائي']].forEach(([k, label]) => {
-    const b = document.createElement('button');
-    b.className = 'chip' + (state.filter === k ? ' on' : '');
-    b.style.padding = '6px 10px';
-    b.style.fontSize = '12px';
-    b.textContent = label;
-    b.onclick = () => { state.filter = k; renderFilters(); renderItems(); };
-    f.appendChild(b);
-  });
+  if (f) f.innerHTML = '';
 }
 
 function renderSkins() {
@@ -568,6 +593,7 @@ function setHairColor(hex) {
 }
 
 function renderHairColors() {
+  if (!$('haircolors')) return;
   const w = $('haircolors');
   if (!w) return;
   w.innerHTML = '';
@@ -581,6 +607,7 @@ function renderHairColors() {
 }
 
 function renderEyes() {
+  if (!$('eyes')) return;
   const w = $('eyes');
   w.innerHTML = '';
   EYES.forEach((c) => {

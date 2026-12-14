@@ -53,6 +53,8 @@ button{font-family:inherit}
 #out .row{margin-top:10px}
 #out button{flex:1;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:13px}
 #out button.pri{background:var(--acc);color:#04121f;border-color:var(--acc);font-weight:700}
+.item .orig{display:block;font-size:9px;color:#7b8794;margin-top:2px;direction:ltr;text-align:center}
+.item .dot{display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid rgba(255,255,255,.5)}
 </style>
 <script type="importmap">{"imports":{"three":"./three.module.js","three/addons/":"./jsm/"}}</script>
 </head>
@@ -65,9 +67,7 @@ button{font-family:inherit}
     <button class="chip" id="gf">ست</button>
   </div></div>
   <div class="sec"><h3>لون البشرة</h3><div class="swatches" id="skins"></div></div>
-  <div class="sec"><h3>لون العين</h3><div class="swatches" id="eyes"></div></div>
-  <div class="sec"><h3>لون الشعر</h3><div class="swatches" id="haircolors"></div></div>
-  <div class="sec"><h3>اللبس</h3><div class="tabs" id="tabs"></div><div class="row" style="margin-bottom:6px" id="filters"></div><div class="grid" id="items"></div></div>
+  <div class="sec"><h3>المكتبات</h3><div class="tabs" id="tabs"></div><div class="row" style="margin-bottom:6px" id="filters"></div><div class="grid" id="items"></div></div>
 </div>
 <div id="bar"><button id="face">منظر الوش</button><button id="clear">إزالة اللبس</button><button id="save">حفظ الاختيار (JSON)</button></div>
 <div id="toast"></div>
@@ -76,6 +76,6 @@ button{font-family:inherit}
   <textarea id="json" readonly></textarea>
   <div class="row"><button id="copy">نسخ</button><button id="dl" class="pri">تنزيل ملف JSON</button><button id="close">إغلاق</button></div>
 </div>
-<script type="module" src="./app.js?v=34"></script>
+<script type="module" src="./app.js?v=35"></script>
 </body>
 </html>
