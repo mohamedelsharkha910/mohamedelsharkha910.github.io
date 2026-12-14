@@ -208,7 +208,7 @@ function buildEyes() {
   eyeDiscs = [];
   const b = body.boneMap;
   const head = b['head'] || b['Head'] || b['spine05'];
-  const geo = new THREE.CircleGeometry(0.005, 16);
+  const geo = new THREE.CircleGeometry(0.0062, 18);
   ['eye.L', 'eye.R'].forEach((n) => {
     const bone = b[n];
     if (!bone) return;
@@ -227,7 +227,7 @@ function buildEyes() {
     }
     const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(state.eye) });
     const disc = new THREE.Mesh(geo, mat);
-    disc.position.copy(p.clone().add(dir.clone().multiplyScalar(0.0118)));
+    disc.position.copy(p.clone().add(dir.clone().multiplyScalar(0.0132)));
     disc.lookAt(p.clone().add(dir.clone().multiplyScalar(1)));
     disc.renderOrder = 3;
     characterRoot.add(disc);
@@ -290,7 +290,7 @@ function inflateGeometry(geo, amount) {
 }
 
 function fitHair(scene) {
-  scene.position.y += 0.105;
+  scene.position.y += 0.125;
   scene.position.z -= 0.01;
 }
 
@@ -353,12 +353,12 @@ async function pickItem(item) {
       state.hair = item.n;
     } else if (slot === 'outfit') {
       clearSlot('top'); clearSlot('bottom'); clearSlot('outfit');
-      slotObjects.outfit = attachGarment(entry, 0.015);
+      slotObjects.outfit = attachGarment(entry, 0.03);
       state.slots.outfit = item.n;
       state.slots.top = null; state.slots.bottom = null;
     } else {
       clearSlot(slot);
-      slotObjects[slot] = attachGarment(entry, slot === 'shoes' ? 0.004 : 0.012);
+      slotObjects[slot] = attachGarment(entry, slot === 'shoes' ? 0.005 : (slot === 'bottom' ? 0.014 : 0.03));
       state.slots[slot] = item.n;
       if (state.slots.outfit) { clearSlot('outfit'); state.slots.outfit = null; }
     }
@@ -570,6 +570,20 @@ async function boot() {
   $('clear').onclick = () => {
     ['top', 'bottom', 'outfit', 'shoes'].forEach((s) => { clearSlot(s); state.slots[s] = null; });
     markSelection();
+  };
+  $('face').onclick = () => {
+    if (!body) return;
+    const head = body.boneMap['head'] || body.boneMap['Head'];
+    if (!head) return;
+    const p = new THREE.Vector3();
+    head.getWorldPosition(p);
+    characterRoot.worldToLocal(p);
+    controls.target.set(p.x, p.y + 0.06, p.z);
+    camera.position.set(p.x + 0.16, p.y + 0.12, p.z + 0.52);
+    camera.near = 0.01;
+    camera.updateProjectionMatrix();
+    controls.update();
+    toast('منظر الوش — اسحب للتغيير', 2000);
   };
   $('save').onclick = openOutput;
   $('close').onclick = () => $('out').classList.remove('show');
