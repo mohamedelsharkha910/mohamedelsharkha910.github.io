@@ -789,7 +789,11 @@ async function boot() {
     }
   };
   $('dl').onclick = () => {
-    if (state.nameAuto && state.nameSeq) { try { localStorage.setItem('sgNameSeq', String(state.nameSeq)); } catch (e) {} state.nameAuto = false; }
+    try {
+      const prev = parseInt(localStorage.getItem('sgNameSeq') || '0', 10) || 0;
+      localStorage.setItem('sgNameSeq', String(Math.max(prev, state.nameSeq || 0)));
+    } catch (e) {}
+    state.nameAuto = false;
     const blob = new Blob([$('json').value], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
