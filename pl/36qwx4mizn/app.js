@@ -643,7 +643,7 @@ async function attachProp(item) {
     if (v[i + 1] < miny) miny = v[i + 1]; if (v[i + 1] > maxy) maxy = v[i + 1];
     if (v[i + 2] < minz) minz = v[i + 2]; if (v[i + 2] > maxz) maxz = v[i + 2];
   }
-  const gOff = state.gender === 'm' ? 0.127 : 0;
+  const gOff = (state.gender === 'm' ? 0.127 : 0) + (item.cat === 'hats' ? 0.045 : 0);
   const geo = new THREE.BufferGeometry();
   const arr = new Float32Array(v.length);
   if (item.tex) {
