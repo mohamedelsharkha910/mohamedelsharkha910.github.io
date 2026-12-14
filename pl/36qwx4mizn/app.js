@@ -527,6 +527,9 @@ async function boot() {
     if (sh) await pickItem(sh);
     const hr = catalog.find((i) => i.n === 'bob01');
     if (hr) await pickItem(hr);
+    if (location.search.includes('bare') && body) {
+      body.root.traverse((o) => { if (o.isMesh || o.isSkinnedMesh) o.visible = false; });
+    }
     frameCamera();
   }
 
