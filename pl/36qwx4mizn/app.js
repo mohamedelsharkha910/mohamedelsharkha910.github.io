@@ -570,23 +570,23 @@ async function boot() {
     if (sh) await pickItem(sh);
     const hr = catalog.find((i) => i.n === 'bob01');
     if (hr) await pickItem(hr);
-    if (location.search.includes('faceview')) {
+    if (location.search.includes('bare') && body) {
+      body.root.traverse((o) => { if (o.isMesh || o.isSkinnedMesh) o.visible = false; });
+    }
+    frameCamera();
+    if (location.search.includes('faceview') && body) {
       const head = body.boneMap['head'] || body.boneMap['Head'];
       if (head) {
         const p2 = new THREE.Vector3();
         head.getWorldPosition(p2);
         characterRoot.worldToLocal(p2);
-        controls.target.set(p2.x, p2.y + 0.05, p2.z);
-        camera.position.set(p2.x + 0.12, p2.y + 0.1, p2.z + 0.45);
+        controls.target.set(p2.x, p2.y + 0.045, p2.z);
+        camera.position.set(p2.x + 0.1, p2.y + 0.09, p2.z + 0.4);
         camera.near = 0.01;
         camera.updateProjectionMatrix();
         controls.update();
       }
     }
-    if (location.search.includes('bare') && body) {
-      body.root.traverse((o) => { if (o.isMesh || o.isSkinnedMesh) o.visible = false; });
-    }
-    frameCamera();
   }
 
   $('gm').onclick = async () => {
