@@ -257,20 +257,38 @@ function buildEyes() {
   eyeDiscs = [];
   if (!body) return;
   const mesh = findShapeMesh();
-  const host = mesh || body.root;
+  if (!mesh) return;
   const A = eyeAnchorsFromMesh(mesh) || EYE_ANCHORS[state.gender] || EYE_ANCHORS.m;
+  mesh.updateWorldMatrix(true, false);
+  if (mesh.skeleton) { mesh.skeleton.bones.forEach((b) => b.updateMatrixWorld(true)); mesh.skeleton.update(); }
+  const pos = mesh.geometry.attributes.position;
+  const posed = new THREE.Vector3();
+  function posedEye(sx) {
+    let bi = -1, bd = 1e9;
+    for (let i = 0; i < pos.count; i++) {
+      const dx = pos.getX(i) - sx, dy = pos.getY(i) - A.y, dz = pos.getZ(i) - A.z;
+      const d = dx * dx + dy * dy + dz * dz;
+      if (d < bd) { bd = d; bi = i; }
+    }
+    if (bi < 0) return null;
+    mesh.getVertexPosition(bi, posed);
+    mesh.localToWorld(posed);
+    characterRoot.worldToLocal(posed);
+    return posed.clone();
+  }
   const R = A.r;
   const white = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.18, metalness: 0 });
-  const irisMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(state.eye || '#4a3220'), roughness: 0.3 });
+  const irisMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(state.eye || DEFAULT_EYE), roughness: 0.3 });
   const pupilMat = new THREE.MeshStandardMaterial({ color: 0x100c08, roughness: 0.2 });
-  ['eyeL', 'eyeR'].forEach((n, idx) => {
-    const p = new THREE.Vector3(idx === 0 ? A.x : -A.x, A.y, A.z);
+  [A.x, -A.x].forEach((sx) => {
+    const p = posedEye(sx);
+    if (!p) return;
     const s = new THREE.Mesh(new THREE.SphereGeometry(R, 28, 20), white);
-    s.position.copy(p); s.renderOrder = 2; s.name = 'eyeDisc'; host.add(s); eyeDiscs.push(s);
+    s.position.copy(p); s.renderOrder = 2; s.name = 'eyeDisc'; characterRoot.add(s); eyeDiscs.push(s);
     const iris = new THREE.Mesh(new THREE.SphereGeometry(R * 0.62, 22, 16), irisMat);
-    iris.position.copy(p.clone().add(new THREE.Vector3(0, 0, R * 0.55))); iris.renderOrder = 3; iris.name = 'eyeDisc'; host.add(iris); eyeDiscs.push(iris);
+    iris.position.copy(p.clone().add(new THREE.Vector3(0, 0, R * 0.55))); iris.renderOrder = 3; iris.name = 'eyeDisc'; characterRoot.add(iris); eyeDiscs.push(iris);
     const pup = new THREE.Mesh(new THREE.SphereGeometry(R * 0.28, 18, 14), pupilMat);
-    pup.position.copy(p.clone().add(new THREE.Vector3(0, 0, R * 0.95))); pup.renderOrder = 4; pup.name = 'eyeDisc'; host.add(pup); eyeDiscs.push(pup);
+    pup.position.copy(p.clone().add(new THREE.Vector3(0, 0, R * 0.95))); pup.renderOrder = 4; pup.name = 'eyeDisc'; characterRoot.add(pup); eyeDiscs.push(pup);
   });
 }
 
