@@ -534,7 +534,12 @@ async function boot() {
   renderItems();
   await loadBody(state.gender);
   toast('اسحب لتدوير الشخصية', 2600);
-  if (location.search.includes('haironly')) {
+  const only = new URLSearchParams(location.search).get('only');
+  if (only) {
+    const it = catalog.find((i) => i.n === only);
+    if (it) await pickItem(it);
+    frameCamera();
+  } else if (location.search.includes('haironly')) {
     const hr0 = catalog.find((i) => i.n === 'bob01');
     if (hr0) await pickItem(hr0);
     frameCamera();
