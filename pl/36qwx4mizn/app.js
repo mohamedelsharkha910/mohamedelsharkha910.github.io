@@ -796,7 +796,12 @@ function renderItems() {
       const cat = state.tab;
       const on = (state.shapesSel[cat] || []).includes(item.n);
       b.className = 'item' + (on ? ' on' : '');
-      b.innerHTML = '<span class="nm">' + (item.ar || item.n) + '</span>';
+      if (item.img) {
+        b.classList.add('pic');
+        b.innerHTML = '<img loading="lazy" decoding="async" src="' + item.img + '" alt=""><span class="nm">' + (item.ar || item.n) + '</span>';
+      } else {
+        b.innerHTML = '<span class="nm">' + (item.ar || item.n) + '</span>';
+      }
       b.addEventListener('click', () => {
         const arr = state.shapesSel[cat] || [];
         const k = arr.indexOf(item.n);
