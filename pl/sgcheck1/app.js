@@ -249,7 +249,7 @@ function eyeAnchorsFromMesh(mesh) {
     if (y > cut) { const x = Math.abs(pos.getX(i)), z = pos.getZ(i); if (x > hx) hx = x; if (z > hz) hz = z; if (y < hmin) hmin = y; }
   }
   const headH = maxY - hmin;
-  return { x: hx * 0.34, y: maxY - headH * 0.455, z: hz * 0.58, r: headH * 0.056 };
+  return { x: hx * 0.34, y: maxY - headH * 0.455, z: hz * 0.58, r: headH * 0.042 };
 }
 
 function buildEyes() {
@@ -273,7 +273,7 @@ function buildEyes() {
     }
     if (bi < 0) return null;
     mesh.getVertexPosition(bi, posed);
-    posed.z -= R0 * 0.6;
+    posed.z -= R0 * 1.3;
     mesh.localToWorld(posed);
     characterRoot.worldToLocal(posed);
     return posed.clone();
