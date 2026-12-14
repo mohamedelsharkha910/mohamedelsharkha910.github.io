@@ -908,11 +908,11 @@ async function boot() {
   animate();
   bindSliders();
   const [cat, sk, ch] = await Promise.all([
-    fetch('./catalog.json').then((r) => r.json()),
+    fetch('./catalog.json?t=' + Date.now()).then((r) => r.json()),
     fetch('./skins.json').then((r) => r.json()),
-    fetch('./cheeks.json').then((r) => r.json()).catch(() => []),
+    fetch('./cheeks.json?t=' + Date.now()).then((r) => r.json()).catch(() => []),
   ]);
-  PROPS = await fetch('./props.json').then((r) => r.json()).catch(() => []);
+  PROPS = await fetch('./props.json?t=' + Date.now()).then((r) => r.json()).catch(() => []);
   catalog = cat;
   skins = sk;
   CHEEKS = ch || [];
