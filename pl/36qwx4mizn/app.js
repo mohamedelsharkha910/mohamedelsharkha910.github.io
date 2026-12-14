@@ -87,7 +87,7 @@ const characterRoot = new THREE.Group();
 scene.add(characterRoot);
 
 let body = null;          // { root, boneMap, mats:[] }
-let SHAPES = { lips: [], nose: [], cheeks: [] };
+let SHAPES = { lips: [], nose: [], cheeks: [], ears: [] };
 let shapesLoaded = false;
 let bodyBasePos = null;
 let bodyShapeMesh = null;
@@ -717,14 +717,14 @@ async function attachGlb(item) {
 let SHAPES_INDEX = null;
 async function loadShapeIndex() {
   if (SHAPES_INDEX) return;
-  SHAPES_INDEX = await fetch('./shapes_index.json?t=' + Date.now()).then((r) => r.json()).catch(() => ({ lips: [], nose: [], cheeks: [] }));
+  SHAPES_INDEX = await fetch('./shapes_index.json?t=' + Date.now()).then((r) => r.json()).catch(() => ({ lips: [], nose: [], cheeks: [], ears: [] }));
   SHAPES = { lips: SHAPES_INDEX.lips || [], nose: SHAPES_INDEX.nose || [], cheeks: SHAPES_INDEX.cheeks || [] };
 }
 async function loadShapes() {
   await loadShapeIndex();
   if (shapesLoaded) return;
   const full = await fetch('./shapes.json?t=' + Date.now()).then((r) => r.json()).catch(() => null);
-  if (full) SHAPES = { lips: full.lips || SHAPES.lips || [], nose: full.nose || SHAPES.nose || [], cheeks: full.cheeks || SHAPES.cheeks || [] };
+  if (full) SHAPES = { lips: full.lips || SHAPES.lips || [], nose: full.nose || SHAPES.nose || [], cheeks: full.cheeks || SHAPES.cheeks || [], ears: full.ears || SHAPES.ears || [] };
   shapesLoaded = true;
 }
 
@@ -746,10 +746,10 @@ function applyShapes() {
   const base = bodyBasePos;
   const out = pos.array;
   out.set(base);
-  ['lips', 'nose', 'cheeks'].forEach((cat) => {
+  ['lips', 'nose', 'cheeks', 'ears'].forEach((cat) => {
     (state.shapesSel[cat] || []).forEach((key) => {
       const sh = (SHAPES[cat] || []).find((x) => x.n === key);
-      if (!sh) return;
+      if (!sh || !sh.i || !sh.d) return;
       for (let k = 0; k < sh.i.length; k++) {
         const v = sh.i[k] * 3;
         out[v] += sh.d[k * 3];
@@ -781,7 +781,7 @@ function renderItems() {
       b.addEventListener('click', () => {
         const t = state.tab;
         if (t === 'eyes') { state.eyeOn = false; buildEyes(); }
-        else if (t === 'lips' || t === 'nose' || t === 'cheeks') { state.shapesSel[t] = []; applyShapes(); }
+        else if (t === 'lips' || t === 'nose' || t === 'cheeks' || t === 'ears') { state.shapesSel[t] = []; applyShapes(); }
         else if (PROP_CATS.includes(t)) { clearSlot(t); state.props[t] = null; }
         else { clearSlot(t); if (state.slots[t] !== undefined) state.slots[t] = null; if (state[t] !== undefined) state[t] = null; }
         renderItems();
@@ -792,7 +792,7 @@ function renderItems() {
     const sel = state.tab === 'eyes' ? (state.eyeOn && state.eye === item.c) : isSelected(item);
     b.className = 'item' + (sel ? ' on' : '');
     b.dataset.n = item.n;
-    if (state.tab === 'lips' || state.tab === 'nose' || state.tab === 'cheeks') {
+    if (state.tab === 'lips' || state.tab === 'nose' || state.tab === 'cheeks' || state.tab === 'ears') {
       const cat = state.tab;
       const on = (state.shapesSel[cat] || []).includes(item.n);
       b.className = 'item' + (on ? ' on' : '');
@@ -886,13 +886,13 @@ function tabList(k) {
   if (k === 'brows') return catalog.filter((i) => i.k === 'hair' && /eyebrow/.test(i.n));
   if (k === 'lashes') return catalog.filter((i) => i.k === 'hair' && /eyelash/.test(i.n));
   if (PROP_CATS.includes(k)) return PROPS.filter((x) => x.cat === k);
-  if (k === 'lips' || k === 'nose' || k === 'cheeks') return SHAPES[k] || [];
+  if (k === 'lips' || k === 'nose' || k === 'cheeks' || k === 'ears') return SHAPES[k] || [];
   return catalog.filter((i) => clothSection(i) === k);
 }
 
 function renderTabs() {
   const tabs = [
-    ['eyes', 'عيون'], ['hair', 'شعر'], ['brows', 'حواجب'], ['lashes', 'رموش'], ['lips', 'شفايف'], ['nose', 'مناخير'], ['cheeks', 'خدود'], ['hats', 'طواقي'], ['glasses', 'نظارات'], ['beards', 'لحى'], ['masks', 'أقنعة'], ['jewelry', 'حلي'],
+    ['eyes', 'عيون'], ['hair', 'شعر'], ['brows', 'حواجب'], ['lashes', 'رموش'], ['lips', 'شفايف'], ['nose', 'مناخير'], ['cheeks', 'خدود'], ['ears', 'ودان'], ['hats', 'طواقي'], ['glasses', 'نظارات'], ['beards', 'لحى'], ['masks', 'أقنعة'], ['jewelry', 'حلي'],
     ['outfit', 'أطقم كاملة'], ['top', 'تيشيرتات وقمصان'], ['bottom', 'بناطيل'], ['jacket', 'جواكت'],
     ['shoes', 'جزامات'], ['underwear', 'داخلي'], ['acc', 'أكسسوارات'],
   ];
@@ -902,7 +902,7 @@ function renderTabs() {
     const b = document.createElement('button');
     b.className = 'tab' + (state.tab === k ? ' on' : '');
     b.textContent = label;
-    b.onclick = async () => { state.tab = k; if (k === 'lips' || k === 'nose' || k === 'cheeks') { await loadShapeIndex(); renderTabs(); renderItems(); loadShapes(); return; } renderTabs(); renderItems(); };
+    b.onclick = async () => { state.tab = k; if (k === 'lips' || k === 'nose' || k === 'cheeks' || k === 'ears') { await loadShapeIndex(); renderTabs(); renderItems(); loadShapes(); return; } renderTabs(); renderItems(); };
     t.appendChild(b);
   });
 }
