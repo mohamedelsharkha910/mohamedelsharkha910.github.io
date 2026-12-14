@@ -265,8 +265,6 @@ function clearSlot(slot) {
   const obj = slotObjects[slot];
   if (obj) {
     characterRoot.remove(obj.scene);
-    const i = syncList.indexOf(obj);
-    if (i >= 0) syncList.splice(i, 1);
     slotObjects[slot] = null;
   }
   if (slot === 'hair') {
@@ -300,8 +298,6 @@ function attachGarment(entry, inflate) {
     }
   });
   characterRoot.add(scene);
-  syncList.push(entry);
-  syncBones();
   return entry;
 }
 
