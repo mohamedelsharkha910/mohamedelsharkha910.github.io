@@ -257,7 +257,7 @@ function buildEyes() {
   eyeDiscs = [];
   if (!body) return;
   const mesh = findShapeMesh();
-  const host = mesh ? mesh.parent : body.root;
+  const host = mesh || body.root;
   const A = eyeAnchorsFromMesh(mesh) || EYE_ANCHORS[state.gender] || EYE_ANCHORS.m;
   const R = A.r;
   const white = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.18, metalness: 0 });
