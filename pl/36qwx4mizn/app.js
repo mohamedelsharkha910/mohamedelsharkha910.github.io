@@ -714,9 +714,17 @@ async function attachGlb(item) {
   return { scene: gltf.scene, isGlb: true };
 }
 
+let SHAPES_INDEX = null;
+async function loadShapeIndex() {
+  if (SHAPES_INDEX) return;
+  SHAPES_INDEX = await fetch('./shapes_index.json?t=' + Date.now()).then((r) => r.json()).catch(() => ({ lips: [], nose: [], cheeks: [] }));
+  SHAPES = { lips: SHAPES_INDEX.lips || [], nose: SHAPES_INDEX.nose || [], cheeks: SHAPES_INDEX.cheeks || [] };
+}
 async function loadShapes() {
+  await loadShapeIndex();
   if (shapesLoaded) return;
-  SHAPES = await fetch('./shapes.json?t=' + Date.now()).then((r) => r.json()).catch(() => ({ lips: [], nose: [], cheeks: [] }));
+  const full = await fetch('./shapes.json?t=' + Date.now()).then((r) => r.json()).catch(() => null);
+  if (full) SHAPES = full;
   shapesLoaded = true;
 }
 
@@ -891,7 +899,7 @@ function renderTabs() {
     const b = document.createElement('button');
     b.className = 'tab' + (state.tab === k ? ' on' : '');
     b.textContent = label;
-    b.onclick = async () => { state.tab = k; if (k === 'lips' || k === 'nose' || k === 'cheeks') await loadShapes(); renderTabs(); renderItems(); };
+    b.onclick = async () => { state.tab = k; if (k === 'lips' || k === 'nose' || k === 'cheeks') { await loadShapeIndex(); renderTabs(); renderItems(); loadShapes(); return; } renderTabs(); renderItems(); };
     t.appendChild(b);
   });
 }
@@ -1012,6 +1020,7 @@ async function boot() {
     fetch('./cheeks.json?t=' + Date.now()).then((r) => r.json()).catch(() => []),
   ]);
   PROPS = await fetch('./props.json?t=' + Date.now()).then((r) => r.json()).catch(() => []);
+  await loadShapeIndex();
   catalog = cat;
   skins = sk;
   CHEEKS = ch || [];
