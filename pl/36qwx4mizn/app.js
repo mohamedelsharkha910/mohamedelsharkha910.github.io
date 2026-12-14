@@ -331,6 +331,7 @@ function fitScale(entry) {
 }
 
 function attachGarment(entry, inflate) {
+  console.log('attach', entry.scene && entry.scene.name, 'ratio', +fitScale(entry).toFixed(3), 'bones', Object.keys(entry.bones || {}).length);
   const scene = entry.scene;
   scene.traverse((o) => {
     if (o.isMesh || o.isSkinnedMesh) {
