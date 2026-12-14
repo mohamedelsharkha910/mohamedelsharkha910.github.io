@@ -718,7 +718,7 @@ let SHAPES_INDEX = null;
 async function loadShapeIndex() {
   if (SHAPES_INDEX) return;
   SHAPES_INDEX = await fetch('./shapes_index.json?t=' + Date.now()).then((r) => r.json()).catch(() => ({ lips: [], nose: [], cheeks: [], ears: [] }));
-  SHAPES = { lips: SHAPES_INDEX.lips || [], nose: SHAPES_INDEX.nose || [], cheeks: SHAPES_INDEX.cheeks || [] };
+  SHAPES = { lips: SHAPES_INDEX.lips || [], nose: SHAPES_INDEX.nose || [], cheeks: SHAPES_INDEX.cheeks || [], ears: SHAPES_INDEX.ears || [] };
 }
 async function loadShapes() {
   await loadShapeIndex();
@@ -765,6 +765,7 @@ function applyShapes() {
 function renderItems() {
   const wrap = $('items');
   wrap.innerHTML = '';
+  wrap.classList.toggle('shapes', state.tab === 'lips' || state.tab === 'nose' || state.tab === 'cheeks' || state.tab === 'ears');
   const list = tabList(state.tab);
 
   if (!list.length) {

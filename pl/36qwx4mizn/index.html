@@ -60,6 +60,11 @@ button{font-family:inherit}
 .item.pic{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:5px}
 .item .th{width:100%;height:58px;object-fit:contain;background:#0b1119;border-radius:7px;display:block}
 .item .dot{display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid rgba(255,255,255,.5)}
+#items.shapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:7px;align-content:start}
+#items.shapes .item{padding:4px;min-height:0;gap:3px}
+#items.shapes .item.pic{min-height:0}
+#items.shapes .item.pic img{height:62px;min-height:62px;border-radius:6px;object-fit:cover}
+#items.shapes .item .nm{font-size:9.5px;-webkit-line-clamp:2}
 </style>
 <script type="importmap">{"imports":{"three":"./three.module.js","three/addons/":"./jsm/"}}</script>
 </head>
@@ -86,6 +91,6 @@ button{font-family:inherit}
   <textarea id="json" readonly></textarea>
   <div class="row"><button id="copy">نسخ</button><button id="dl" class="pri">تنزيل ملف JSON</button><button id="close">إغلاق</button></div>
 </div>
-<script type="module" src="./app.js?v=72"></script>
+<script type="module" src="./app.js?v=73"></script>
 </body>
 </html>
