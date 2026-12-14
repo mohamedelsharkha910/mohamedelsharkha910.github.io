@@ -1,0 +1,563 @@
+import * as THREE from 'three';
+import { GLTFLoader } from './jsm/GLTFLoader.js';
+import { OrbitControls } from './jsm/OrbitControls.js';
+
+const $ = (id) => document.getElementById(id);
+const toastEl = $('toast');
+let toastTimer = 0;
+function toast(msg, ms = 2200) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
+}
+
+const BODY_URL = {
+  m: './assets/characters/character_male_approved.glb',
+  f: './assets/characters/character_female_approved.glb',
+};
+
+const state = {
+  gender: 'm',
+  skin: null,
+  eye: '#5b3a1e',
+  height: 0,
+  shoulder: 0,
+  waist: 0,
+  hair: null,       // {name} or null = default built-in hair
+  slots: { top: null, bottom: null, outfit: null, shoes: null },
+  tab: 'clothes',
+  filter: 'all',
+};
+
+// ---------- three setup ----------
+const stage = $('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 40);
+camera.position.set(0, 1.15, 3.4);
+
+const hemi = new THREE.HemisphereLight(0xdfe9ff, 0x2a2f38, 1.5);
+scene.add(hemi);
+const key = new THREE.DirectionalLight(0xffffff, 2.2);
+key.position.set(1.6, 3.2, 2.6);
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x9fc4ff, 1.1);
+rim.position.set(-2.2, 1.6, -2.4);
+scene.add(rim);
+const fill = new THREE.DirectionalLight(0xffe6cc, 0.55);
+fill.position.set(-1.2, 0.8, 2.2);
+scene.add(fill);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0.95, 0);
+controls.enablePan = false;
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 1.2;
+controls.maxDistance = 6;
+controls.minPolarAngle = 0.4;
+controls.maxPolarAngle = Math.PI * 0.62;
+
+const loader = new GLTFLoader();
+const clock = new THREE.Clock();
+const characterRoot = new THREE.Group();
+scene.add(characterRoot);
+
+let body = null;          // { root, boneMap, mats:[] }
+let eyeDiscs = [];
+let hairMesh = null;
+let garmentCache = new Map();  // url -> meshes[] template
+const slotObjects = { top: null, bottom: null, outfit: null, shoes: null };
+let currentHairName = null;
+let builtInHairMeshes = [];
+
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+// ---------- body ----------
+function disposeGroup(g) {
+  g.traverse((o) => {
+    if (o.isMesh) {
+      o.geometry?.dispose?.();
+      const m = o.material;
+      if (Array.isArray(m)) m.forEach((x) => x.dispose?.());
+      else m?.dispose?.();
+    }
+  });
+}
+
+async function loadBody(gender) {
+  $('loading').style.display = 'flex';
+  $('loading').textContent = 'بيحمّل الجسم…';
+  if (body) {
+    characterRoot.remove(body.root);
+    disposeGroup(body.root);
+    body = null;
+  }
+  eyeDiscs.forEach((d) => { scene.remove(d); d.geometry.dispose(); d.material.dispose(); });
+  eyeDiscs = [];
+
+  const gltf = await loader.loadAsync(BODY_URL[gender]);
+  const root = gltf.scene;
+  const boneMap = {};
+  builtInHairMeshes = [];
+  root.traverse((o) => {
+    if (o.isBone) boneMap[o.name] = o;
+    if (o.isMesh || o.isSkinnedMesh) {
+      o.frustumCulled = false;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      const n = (o.name || '') + ' ' + mats.map((m) => (m && m.name) || '').join(' ');
+      if (/hair|updo|braid|bob/i.test(n)) { builtInHairMeshes.push(o); }
+    }
+  });
+  characterRoot.add(root);
+  body = { root, boneMap };
+  applyBodyTweaks();
+  applySkin(state.skin);
+  buildEyes();
+  builtInHairMeshes.forEach((m) => { m.visible = !currentHairName; });
+  $('loading').style.display = 'none';
+  frameCamera();
+}
+
+function frameCamera() {
+  if (!body) return;
+  const box = new THREE.Box3();
+  const v = new THREE.Vector3();
+  body.root.updateMatrixWorld(true);
+  body.root.traverse((o) => { if (o.isBone) { o.getWorldPosition(v); box.expandByPoint(v); } });
+  if (box.isEmpty()) box.setFromObject(body.root);
+  const size = box.getSize(new THREE.Vector3());
+  const center = box.getCenter(new THREE.Vector3());
+  size.y *= 1.08;
+  const fov = camera.fov * Math.PI / 180;
+  const fitH = (size.y / 2) / Math.tan(fov / 2);
+  const fitW = (size.x / 2) / Math.tan(Math.atan(Math.tan(fov / 2) * camera.aspect));
+  const dist = Math.max(fitH, fitW) * 1.18;
+  controls.target.set(center.x, center.y, center.z);
+  camera.position.set(center.x, center.y + size.y * 0.04, center.z + dist);
+  camera.near = Math.max(dist / 100, 0.01);
+  camera.far = dist * 20;
+  camera.updateProjectionMatrix();
+  controls.update();
+  console.log('frame', JSON.stringify({size: size.toArray().map(n=>+n.toFixed(2)), dist: +dist.toFixed(2), aspect: +camera.aspect.toFixed(2)}));
+}
+
+function applyBodyTweaks() {
+  if (!body) return;
+  const b = body.boneMap;
+  const hScale = 1 + state.height / 200;
+  characterRoot.scale.setScalar(hScale);
+  const sw = 1 + state.shoulder / 90;
+  const ww = 1 + state.waist / 130;
+  ['clavicle.L', 'clavicle.R'].forEach((n) => {
+    const bone = b[n];
+    if (bone) bone.scale.set(sw, sw, 1);
+  });
+  ['spine01', 'spine02'].forEach((n) => {
+    const bone = b[n];
+    if (bone) bone.scale.set(ww, 1, ww);
+  });
+}
+
+function applySkin(skinName) {
+  if (!body) return;
+  const url = skinName ? './assets/skins/' + encodeURIComponent(skinName) + '.jpg' : null;
+  body.root.traverse((o) => {
+    if (!o.isMesh && !o.isSkinnedMesh) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    mats.forEach((m) => {
+      if (!m || !m.name) return;
+      if (!/Human\.(body|high-poly\.body)$/i.test(m.name)) return;
+      if (!url) return;
+      new THREE.TextureLoader().load(url, (tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.flipY = false;
+        m.map = tex;
+        m.color.set(0xffffff);
+        m.needsUpdate = true;
+      });
+    });
+  });
+}
+
+// ---------- eyes ----------
+function buildEyes() {
+  if (!body) return;
+  eyeDiscs.forEach((d) => { scene.remove(d); d.geometry.dispose(); d.material.dispose(); });
+  eyeDiscs = [];
+  const b = body.boneMap;
+  const head = b['head'] || b['Head'] || b['spine05'];
+  const geo = new THREE.CircleGeometry(0.0062, 16);
+  ['eye.L', 'eye.R'].forEach((n) => {
+    const bone = b[n];
+    if (!bone) return;
+    const p = new THREE.Vector3();
+    bone.getWorldPosition(p);
+    characterRoot.worldToLocal(p);
+    let dir = new THREE.Vector3(0, 0, 1);
+    if (head) {
+      const hp = new THREE.Vector3();
+      head.getWorldPosition(hp);
+      characterRoot.worldToLocal(hp);
+      dir = p.clone().sub(hp);
+      dir.y *= 0.15;
+      if (dir.lengthSq() < 1e-6) dir.set(0, 0, 1);
+      dir.normalize();
+    }
+    const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(state.eye) });
+    const disc = new THREE.Mesh(geo, mat);
+    disc.position.copy(p.clone().add(dir.clone().multiplyScalar(0.0122)));
+    disc.lookAt(p.clone().add(dir.clone().multiplyScalar(1)));
+    disc.renderOrder = 3;
+    characterRoot.add(disc);
+    eyeDiscs.push(disc);
+  });
+}
+
+// ---------- garments ----------
+function slotFor(item) {
+  if (item.c === 'hair') return 'hair';
+  if (item.c === 'shoes') return 'shoes';
+  if (item.c === 'outfit') return 'outfit';
+  if (/trouser|jean|pant|short|skirt|leg|boxer|brief/i.test(item.n)) return 'bottom';
+  return 'top';
+}
+
+function urlFor(item) {
+  return item.k === 'hair'
+    ? './assets/hair/' + encodeURIComponent(item.n) + '.glb'
+    : './assets/clothes/' + encodeURIComponent(item.n) + '.glb';
+}
+
+async function loadGarment(item) {
+  const url = urlFor(item);
+  if (garmentCache.has(url)) return garmentCache.get(url);
+  const gltf = await loader.loadAsync(url);
+  const meshes = [];
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse((o) => {
+    if (!o.isMesh && !o.isSkinnedMesh) return;
+    meshes.push(o);
+  });
+  garmentCache.set(url, meshes);
+  return meshes;
+}
+
+function clearSlot(slot) {
+  const obj = slotObjects[slot];
+  if (obj) {
+    obj.forEach((m) => { characterRoot.remove(m); });
+    slotObjects[slot] = null;
+  }
+  if (slot === 'hair') {
+    currentHairName = null;
+    builtInHairMeshes.forEach((m) => { m.visible = true; });
+  }
+}
+
+function attachMeshes(meshes) {
+  const added = [];
+  meshes.forEach((src) => {
+    let m;
+    if (src.isSkinnedMesh && src.skeleton) {
+      m = src.clone();
+      const bones = src.skeleton.bones.map((bn) => (body.boneMap[bn.name] || bn));
+      m.bind(new THREE.Skeleton(bones, src.skeleton.boneInverses), new THREE.Matrix4());
+      m.matrixAutoUpdate = false;
+      m.matrix.copy(src.matrixWorld);
+    } else {
+      m = src.clone();
+      m.matrixAutoUpdate = false;
+      m.matrix.copy(src.matrixWorld);
+    }
+    m.frustumCulled = false;
+    characterRoot.add(m);
+    added.push(m);
+  });
+  return added;
+}
+
+async function pickItem(item) {
+  const slot = slotFor(item);
+  if (item.s === 'bad') toast('القطعة دي مش شغالة على الجسم (العظام مش مطابقة)', 2600);
+  $('loading').style.display = 'flex';
+  $('loading').textContent = 'بيحمّل القطعة…';
+  try {
+    const meshes = await loadGarment(item);
+    if (slot === 'hair') {
+      clearSlot('hair');
+      builtInHairMeshes.forEach((m) => { m.visible = false; });
+      slotObjects.hair = attachMeshes(meshes);
+      currentHairName = item.n;
+      state.hair = item.n;
+    } else if (slot === 'outfit') {
+      clearSlot('top'); clearSlot('bottom'); clearSlot('outfit');
+      slotObjects.outfit = attachMeshes(meshes);
+      state.slots.outfit = item.n;
+      state.slots.top = null; state.slots.bottom = null;
+    } else {
+      clearSlot(slot);
+      slotObjects[slot] = attachMeshes(meshes);
+      state.slots[slot] = item.n;
+      if (state.slots.outfit) { clearSlot('outfit'); state.slots.outfit = null; }
+    }
+    markSelection();
+  } catch (e) {
+    console.warn('load failed', item.n, e);
+    toast('مقدرتش أحمّل القطعة دي', 2600);
+  }
+  $('loading').style.display = 'none';
+}
+
+// ---------- UI ----------
+const EYES = ['#3a2a18', '#5b3a1e', '#8a5a2b', '#3f6b4a', '#4a6fa5', '#6b7280'];
+const STATUS_MARK = { ok: '✔', warn: '⚠', bad: '✖' };
+
+let catalog = [];
+let skins = [];
+
+function isSelected(item) {
+  if (item.k === 'hair') return state.hair === item.n;
+  const slot = slotFor(item);
+  if (slot === 'outfit') return state.slots.outfit === item.n;
+  return state.slots[slot] === item.n;
+}
+
+function renderItems() {
+  const wrap = $('items');
+  wrap.innerHTML = '';
+  let list = catalog.filter((i) => i.c === state.tab);
+  if (state.filter !== 'all') {
+    list = list.filter((i) => i.g === state.filter || i.g === 'u');
+  }
+  if (!list.length) {
+    wrap.innerHTML = '<div style="color:#93a1b3;font-size:12px;padding:8px">مفيش قطع في التبويب ده</div>';
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  list.forEach((item) => {
+    const b = document.createElement('button');
+    b.className = 'item' + (isSelected(item) ? ' on' : '');
+    b.dataset.n = item.n;
+    b.innerHTML = `<span class="nm">${item.n.replace(/_/g, ' ')}</span><span class="bd ${item.s}">${STATUS_MARK[item.s] || ''}</span>`;
+    b.addEventListener('click', () => pickItem(item));
+    frag.appendChild(b);
+  });
+  wrap.appendChild(frag);
+}
+
+function markSelection() {
+  [...$('items').children].forEach((el) => {
+    if (!el.dataset || !el.dataset.n) return;
+    const item = catalog.find((i) => i.n === el.dataset.n);
+    if (item) el.classList.toggle('on', isSelected(item));
+  });
+}
+
+function renderTabs() {
+  const tabs = [
+    ['clothes', 'ملابس'], ['outfit', 'أطقم كاملة'], ['shoes', 'أحذية'], ['hair', 'شعر'], ['underwear', 'داخلي'],
+  ];
+  const t = $('tabs');
+  t.innerHTML = '';
+  tabs.forEach(([k, label]) => {
+    const b = document.createElement('button');
+    b.className = 'tab' + (state.tab === k ? ' on' : '');
+    b.textContent = label;
+    b.onclick = () => { state.tab = k; renderTabs(); renderFilters(); renderItems(); };
+    t.appendChild(b);
+  });
+}
+
+function renderFilters() {
+  const f = $('filters');
+  f.innerHTML = '';
+  if (state.tab === 'hair' || state.tab === 'underwear') return;
+  [['all', 'الكل'], ['m', 'رجالي'], ['f', 'نسائي']].forEach(([k, label]) => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (state.filter === k ? ' on' : '');
+    b.style.padding = '6px 10px';
+    b.style.fontSize = '12px';
+    b.textContent = label;
+    b.onclick = () => { state.filter = k; renderFilters(); renderItems(); };
+    f.appendChild(b);
+  });
+}
+
+function renderSkins() {
+  const w = $('skins');
+  w.innerHTML = '';
+  const none = document.createElement('button');
+  none.className = 'sw' + (state.skin === null ? ' on' : '');
+  none.style.background = 'linear-gradient(135deg,#c9a37a,#8b6244)';
+  none.title = 'جلد الجسم الأصلي';
+  none.onclick = () => { state.skin = null; applySkin(null); renderSkins(); };
+  w.appendChild(none);
+  skins.forEach((s) => {
+    const b = document.createElement('button');
+    b.className = 'sw' + (state.skin === s ? ' on' : '');
+    b.style.backgroundImage = `url('./assets/skins/${encodeURIComponent(s)}.jpg')`;
+    b.title = s.replace(/_/g, ' ');
+    b.onclick = () => { state.skin = s; applySkin(s); renderSkins(); };
+    w.appendChild(b);
+  });
+}
+
+function renderEyes() {
+  const w = $('eyes');
+  w.innerHTML = '';
+  EYES.forEach((c) => {
+    const b = document.createElement('button');
+    b.className = 'sw' + (state.eye === c ? ' on' : '');
+    b.style.background = c;
+    b.onclick = () => { state.eye = c; buildEyes(); renderEyes(); };
+    w.appendChild(b);
+  });
+}
+
+function bindSliders() {
+  const map = [['sH', 'oH', 'height'], ['sS', 'oS', 'shoulder'], ['sW', 'oW', 'waist']];
+  map.forEach(([sid, oid, key]) => {
+    const el = $(sid);
+    el.addEventListener('input', () => {
+      state[key] = Number(el.value);
+      $(oid).textContent = (state[key] > 0 ? '+' : '') + state[key];
+      applyBodyTweaks();
+    });
+  });
+}
+
+function selectionJson() {
+  return {
+    tool: 'street-gangs-character-editor',
+    version: 1,
+    saved_at: new Date().toISOString(),
+    gender: state.gender,
+    body: state.gender === 'm' ? 'character_male_approved' : 'character_female_approved',
+    height: Number((1 + state.height / 200).toFixed(3)),
+    shoulder_width: Number((1 + state.shoulder / 90).toFixed(3)),
+    waist: Number((1 + state.waist / 130).toFixed(3)),
+    skin: state.skin,
+    eye_color: state.eye,
+    hair: state.hair,
+    clothes: {
+      top: state.slots.top,
+      bottom: state.slots.bottom,
+      outfit: state.slots.outfit,
+      shoes: state.slots.shoes,
+    },
+  };
+}
+
+function openOutput() {
+  const json = JSON.stringify(selectionJson(), null, 2);
+  $('json').value = json;
+  $('out').classList.add('show');
+}
+
+// ---------- boot ----------
+async function boot() {
+  resize();
+  animate();
+  bindSliders();
+  const [cat, sk] = await Promise.all([
+    fetch('./catalog.json').then((r) => r.json()),
+    fetch('./skins.json').then((r) => r.json()),
+  ]);
+  catalog = cat;
+  skins = sk;
+  renderSkins();
+  renderEyes();
+  renderTabs();
+  renderFilters();
+  renderItems();
+  await loadBody(state.gender);
+  toast('اسحب لتدوير الشخصية', 2600);
+  if (location.search.includes('demo')) {
+    const skin = skins.find((s) => /midtoned|bronze|indian/i.test(s));
+    if (skin) { state.skin = skin; applySkin(skin); renderSkins(); }
+    const j = catalog.find((i) => i.n === 'punkduck_male_classic_jeans');
+    if (j) await pickItem(j);
+    const t = catalog.find((i) => i.n === 'elvs_male_logo_tshirt1');
+    if (t) await pickItem(t);
+    const sh = catalog.find((i) => i.n === 'shoes01');
+    if (sh) await pickItem(sh);
+    const hr = catalog.find((i) => i.n === 'bob01');
+    if (hr) await pickItem(hr);
+    frameCamera();
+  }
+
+  $('gm').onclick = async () => {
+    if (state.gender === 'm') return;
+    state.gender = 'm';
+    $('gm').classList.add('on'); $('gf').classList.remove('on');
+    await switchGender();
+  };
+  $('gf').onclick = async () => {
+    if (state.gender === 'f') return;
+    state.gender = 'f';
+    $('gf').classList.add('on'); $('gm').classList.remove('on');
+    await switchGender();
+  };
+  $('clear').onclick = () => {
+    ['top', 'bottom', 'outfit', 'shoes'].forEach((s) => { clearSlot(s); state.slots[s] = null; });
+    markSelection();
+  };
+  $('save').onclick = openOutput;
+  $('close').onclick = () => $('out').classList.remove('show');
+  $('copy').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText($('json').value);
+      toast('اتنسخ');
+    } catch (e) {
+      $('json').select();
+      toast('اختار النص وانسخه', 2600);
+    }
+  };
+  $('dl').onclick = () => {
+    const blob = new Blob([$('json').value], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'street-gangs-character.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  };
+}
+
+async function switchGender() {
+  ['top', 'bottom', 'outfit', 'shoes'].forEach((s) => { slotObjects[s] = null; state.slots[s] = null; });
+  slotObjects.hair = null;
+  const hair = state.hair;
+  state.hair = null;
+  await loadBody(state.gender);
+  if (hair) {
+    const item = catalog.find((i) => i.n === hair && i.k === 'hair');
+    if (item) await pickItem(item);
+  }
+  markSelection();
+}
+
+boot().catch((e) => {
+  console.error(e);
+  $('loading').textContent = 'في مشكلة في التحميل';
+});
