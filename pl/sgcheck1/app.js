@@ -234,7 +234,7 @@ function softenLidMargin(tex) {
     ctx.drawImage(img, 0, 0);
     const id = ctx.getImageData(0, 0, w, h);
     const px = id.data;
-    const rad = Math.max(8, Math.round(w * 0.015));
+    const rad = Math.max(10, Math.round(w * 0.021));
     for (const [u, v] of LID_UV) {
       const cx = Math.round(u * w);
       const cy = Math.round((tex.flipY ? 1 - v : v) * h);
@@ -259,8 +259,8 @@ function softenLidMargin(tex) {
           const k = (y * w + x) * 4;
           const R = px[k], G = px[k + 1], B = px[k + 2];
           const dist = Math.sqrt((R - skin[0]) * (R - skin[0]) + (G - skin[1]) * (G - skin[1]) + (B - skin[2]) * (B - skin[2]));
-          if (dist < 14) continue;
-          const a = Math.min(0.95, 0.45 + dist / 120) * (1 - 0.35 * dd / rad);
+          if (dist < 10) continue;
+          const a = Math.min(0.98, 0.62 + dist / 100) * (1 - 0.22 * dd / rad);
           px[k] = R + (skin[0] - R) * a;
           px[k + 1] = G + (skin[1] - G) * a;
           px[k + 2] = B + (skin[2] - B) * a;
