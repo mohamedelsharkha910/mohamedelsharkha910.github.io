@@ -277,12 +277,14 @@ function tintedEyeTexture(orig, hex) {
     const ctx = cv.getContext('2d');
     ctx.drawImage(img, 0, 0);
     const id = ctx.getImageData(0, 0, w, h); const px = id.data;
-    const c = new THREE.Color(hex);
-    const tr = c.r * 255, tg = c.g * 255, tb = c.b * 255;
+    const hx = String(hex).replace('#', '');
+    const tr = parseInt(hx.slice(0, 2), 16) || 91;
+    const tg = parseInt(hx.slice(2, 4), 16) || 58;
+    const tb = parseInt(hx.slice(4, 6), 16) || 30;
     for (let i = 0; i < px.length; i += 4) {
       const r = px[i], g = px[i + 1], b = px[i + 2];
       const lum = (r + g + b) / 3;
-      if (lum > 185) continue;
+      if (lum > 145) continue;
       if (lum < 32) continue;
       const k = lum / 78;
       px[i] = Math.min(255, tr * k);
