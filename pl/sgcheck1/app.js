@@ -725,15 +725,18 @@ function attachGarment(entry, inflate) {
       });
     }
   });
-  // the body root carries a scale (the new rig is authored smaller), so the piece has to
-  // ride inside it; adding it to characterRoot left it 3.9x too small to see.
-  const host = (body && body.root) ? body.root : characterRoot;
+  // the new body is authored smaller and its root carries a scale, so the piece is scaled
+  // by the same factor: skinning takes the bones' world matrix, so a group scale on the
+  // piece's own root is what puts it on the body at the right size.
+  const bscale = (body && body.root) ? (body.root.scale.x || 1) : 1;
+  const host = characterRoot;
   if (entry.isHair) {
+    scene.scale.setScalar(bscale);
     host.add(scene);
     alignHair(entry);
     if (state.hairColor) recolorHair(state.hairColor);
   } else {
-    scene.scale.setScalar(fitScale(entry));
+    scene.scale.setScalar(fitScale(entry) * bscale);
     host.add(scene);
   }
   return entry;
