@@ -328,6 +328,7 @@ function buildEyes() {
       if (m.color) m.color.setHex(0x2a1a12);
     } else {
       m.map = orig ? tintedEyeTexture(orig, want) : orig;
+      if (m.map) { m.map.offset.set(0, EYE_UV_Y); m.map.needsUpdate = true; }
       if (m.color) m.color.setHex(m.userData.eyeOrigColor);
     }
     m.needsUpdate = true;
@@ -634,6 +635,9 @@ async function pickItem(item) {
 // ---------- UI ----------
 const EYES = ['#3a2a18', '#5b3a1e', '#8a5a2b', '#3f6b4a', '#4a6fa5', '#6b7280'];
 const DEFAULT_EYE = '#5b3a1e';
+// the shipped eye texture puts the iris low on the eyeball, which reads as a downcast
+// gaze; lift it so the pupils sit on the visible front of the eye.
+const EYE_UV_Y = 0.05;
 const STATUS_MARK = { ok: '✔', warn: '⚠', bad: '✖' };
 
 let catalog = [];
