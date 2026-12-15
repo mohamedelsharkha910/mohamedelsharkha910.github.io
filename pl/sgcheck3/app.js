@@ -1371,6 +1371,20 @@ async function boot() {
   };
   if ($('full')) $('full').onclick = () => { frameCamera(); camera.fov = 32; camera.updateProjectionMatrix(); toast('الجسم كامل', 1600); };
   $('save').onclick = openOutput;
+  if ($('open')) $('open').onclick = () => { if ($('openfile')) $('openfile').click(); };
+  if ($('openfile')) $('openfile').addEventListener('change', async (ev) => {
+    const f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    try {
+      const obj = JSON.parse(await f.text());
+      await importCharacter(obj);
+      toast('اتفتحت: ' + (obj.name || 'شخصية'), 2400);
+    } catch (e) {
+      console.warn('import failed', e);
+      toast('الملف مش مقروء', 2600);
+    }
+    ev.target.value = '';
+  });
   if ($('cname')) {
     $('cname').addEventListener('input', () => {
       state.name = $('cname').value;
@@ -1404,6 +1418,43 @@ async function boot() {
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   };
 }
+
+async function importCharacter(obj) {
+  if (!obj || typeof obj !== 'object') throw new Error('bad json');
+  const g = obj.gender === 'f' ? 'f' : 'm';
+  if (state.gender !== g) {
+    state.gender = g; state.filter = g;
+    if ($('gf')) $('gf').classList.toggle('on', g === 'f');
+    if ($('gm')) $('gm').classList.toggle('on', g === 'm');
+    await switchGender();
+  }
+  ['top', 'bottom', 'outfit', 'shoes', 'hair', 'brows', 'lashes', 'cheeks', 'hats'].forEach((s) => {
+    try { clearSlot(s); } catch (e) {}
+    if (state.slots && s in state.slots) state.slots[s] = null;
+  });
+  state.hair = null; state.brows = null; state.lashes = null; state.cheeks = null;
+  state.props.hats = null; state.hairColor = null;
+  state.skin = obj.skin || null; applySkin(state.skin);
+  const c = obj.clothes || {};
+  for (const n of [c.top, c.bottom, c.outfit, c.shoes, obj.hair, obj.brows, obj.lashes, obj.hats]) {
+    if (!n) continue;
+    const it = catalog.find((x) => x.n === n);
+    if (!it) { console.warn('import: not in library', n); continue; }
+    try { await pickItem(it); } catch (e) { console.warn('import pick', n, e); }
+  }
+  if (obj.hair_color) setHairColor(obj.hair_color);
+  state.eye = obj.eye_color || '#5b3a1e';
+  state.eyeOn = !!obj.eye_color;
+  buildEyes();
+  state.name = obj.name || null; state.nameAuto = false;
+  if ($('cname')) $('cname').value = state.name || '';
+  try { renderSkins(); } catch (e) {}
+  try { renderEyes(); } catch (e) {}
+  try { markSelection(); } catch (e) {}
+  frameCamera();
+  refreshJson();
+}
+window.__importCharacter = importCharacter;
 
 async function applyDefaultLook() {
   const g = state.gender;
