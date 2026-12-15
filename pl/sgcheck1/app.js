@@ -13,8 +13,8 @@ function toast(msg, ms = 2200) {
 }
 
 const BODY_URL = {
-  m: './assets/characters/character_male_approved.glb',
-  f: './assets/characters/character_female_approved.glb',
+  m: './assets/characters/character_male_approved.glb?v=2',
+  f: './assets/characters/character_female_approved.glb?v=2',
 };
 
 const state = {
