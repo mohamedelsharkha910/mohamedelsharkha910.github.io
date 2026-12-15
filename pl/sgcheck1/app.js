@@ -283,10 +283,13 @@ function tintedEyeTexture(orig, hex) {
     const tb = parseInt(hx.slice(4, 6), 16) || 30;
     for (let i = 0; i < px.length; i += 4) {
       const r = px[i], g = px[i + 1], b = px[i + 2];
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
       const lum = (r + g + b) / 3;
-      if (lum > 145) continue;
-      if (lum < 32) continue;
-      const k = lum / 78;
+      const sat = mx ? (mx - mn) / mx : 0;
+      // sclera is neutral grey/white, the pupil is near-black: leave both alone and
+      // recolour only the coloured iris band, keeping its own shading.
+      if (sat < 0.22 || lum < 30) continue;
+      const k = Math.max(0.35, Math.min(1.25, lum / 78));
       px[i] = Math.min(255, tr * k);
       px[i + 1] = Math.min(255, tg * k);
       px[i + 2] = Math.min(255, tb * k);
@@ -827,10 +830,12 @@ function seedOrigNormals(mesh) {
   const n = mesh.geometry.attributes.normal;
   if (n && !bodyOrigNormals.has(mesh.geometry)) bodyOrigNormals.set(mesh.geometry, n.array.slice());
 }
-// computeVertexNormals leaves zero-length normals on the body's degenerate faces
-// (eye sockets, mouth rim) and those faces render black. Put the shipped normals back
-// for every vertex whose recomputed normal collapsed.
-function fixDegenerateNormals(mesh) {
+// computeVertexNormals() rebuilds every normal from the current positions, and the body
+// mesh has degenerate faces around the eye sockets and the mouth rim. There the rebuild
+// produces zero-length or flipped normals and those faces render black (the torn,
+// speckled eyelids). Keep the shipped normal for every vertex that a morph did not
+// actually move, and for any moved vertex whose rebuilt normal collapsed.
+function restoreShippedNormals(mesh, moved) {
   if (!mesh) return 0;
   const n = mesh.geometry.attributes.normal;
   if (!n) return 0;
@@ -838,12 +843,12 @@ function fixDegenerateNormals(mesh) {
   if (!base || base.length !== n.array.length) { seedOrigNormals(mesh); return 0; }
   const a = n.array;
   let fixed = 0;
-  for (let i = 0; i < a.length; i += 3) {
+  for (let i = 0, v = 0; i < a.length; i += 3, v++) {
     const l = Math.hypot(a[i], a[i + 1], a[i + 2]);
-    if (!isFinite(l) || l < 1e-6) {
-      a[i] = base[i]; a[i + 1] = base[i + 1]; a[i + 2] = base[i + 2];
-      fixed++;
-    }
+    const usable = isFinite(l) && l > 1e-6;
+    if (moved && moved[v] && usable) continue;
+    a[i] = base[i]; a[i + 1] = base[i + 1]; a[i + 2] = base[i + 2];
+    fixed++;
   }
   n.needsUpdate = true;
   return fixed;
@@ -857,7 +862,7 @@ function applyShapes() {
   if (mesh) {
     const pos = mesh.geometry.attributes.position;
     if (!bodyBasePos || bodyBasePos.length !== pos.array.length) bodyBasePos = pos.array.slice();
-    if (selCount === 0) { pos.array.set(bodyBasePos); pos.needsUpdate = true; mesh.geometry.computeVertexNormals(); fixDegenerateNormals(mesh); }
+    if (selCount === 0) { pos.array.set(bodyBasePos); pos.needsUpdate = true; mesh.geometry.computeVertexNormals(); restoreShippedNormals(mesh, null); }
   }
   if (!SHAPES_READY) {
     if (selCount > 0) toast('الشكل ده لسه مش متوصل بالجسم', 2600);
@@ -869,6 +874,7 @@ function applyShapes() {
   const base = bodyBasePos;
   const out = pos.array;
   out.set(base);
+  const moved = new Uint8Array(pos.count);
   ['lips', 'nose', 'cheeks', 'ears'].forEach((cat) => {
     (state.shapesSel[cat] || []).forEach((key) => {
       const sh = (SHAPES[cat] || []).find((x) => x.n === key);
@@ -878,12 +884,13 @@ function applyShapes() {
         out[v] += sh.d[k * 3];
         out[v + 1] += sh.d[k * 3 + 1];
         out[v + 2] += sh.d[k * 3 + 2];
+        moved[sh.i[k]] = 1;
       }
     });
   });
   pos.needsUpdate = true;
   mesh.geometry.computeVertexNormals();
-  fixDegenerateNormals(mesh);
+  restoreShippedNormals(mesh, moved);
 }
 
 function renderItems() {
