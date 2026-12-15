@@ -164,7 +164,8 @@ async function loadBody(gender) {
         }
       });
       if (/high-poly/i.test((o.name || '') + ' ' + ((o.material && o.material.name) || ''))) {
-        o.visible = false;
+        o.visible = true;
+        eyeMeshObj = o;
         const bb = new THREE.Box3().setFromObject(o);
         if (bb.isEmpty() === false) {
           const c = bb.getCenter(new THREE.Vector3());
@@ -176,6 +177,7 @@ async function loadBody(gender) {
   });
   characterRoot.add(root);
   body = { root, boneMap, eyeInfo };
+  seedOrigNormals(findShapeMesh());
   applyBodyTweaks();
   applySkin(state.skin);
   state.eyeOn = true;
@@ -252,45 +254,66 @@ function eyeAnchorsFromMesh(mesh) {
   return { x: hx * 0.34, y: maxY - headH * 0.455, z: hz * 0.58, r: headH * 0.042 };
 }
 
+let eyeMeshObj = null;
+const eyeTintCache = new Map();
+
+function findEyeMesh() {
+  if (eyeMeshObj && eyeMeshObj.parent) return eyeMeshObj;
+  eyeMeshObj = null;
+  if (!body) return null;
+  body.root.traverse((o) => {
+    if ((o.isMesh || o.isSkinnedMesh) && !eyeMeshObj && /high-poly/i.test((o.name || '') + ' ' + ((o.material && o.material.name) || ''))) eyeMeshObj = o;
+  });
+  return eyeMeshObj;
+}
+
+function tintedEyeTexture(orig, hex) {
+  const key = hex + '|' + (orig && orig.uuid);
+  if (eyeTintCache.has(key)) return eyeTintCache.get(key);
+  try {
+    const img = orig.image;
+    const w = img.width, h = img.height;
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const ctx = cv.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    const id = ctx.getImageData(0, 0, w, h); const px = id.data;
+    const c = new THREE.Color(hex);
+    const tr = c.r * 255, tg = c.g * 255, tb = c.b * 255;
+    for (let i = 0; i < px.length; i += 4) {
+      const r = px[i], g = px[i + 1], b = px[i + 2];
+      const lum = (r + g + b) / 3;
+      if (lum > 185) continue;
+      if (lum < 32) continue;
+      const k = lum / 78;
+      px[i] = Math.min(255, tr * k);
+      px[i + 1] = Math.min(255, tg * k);
+      px[i + 2] = Math.min(255, tb * k);
+    }
+    ctx.putImageData(id, 0, 0);
+    const t = new THREE.Texture(cv);
+    t.flipY = orig.flipY; t.colorSpace = orig.colorSpace; t.needsUpdate = true;
+    eyeTintCache.set(key, t);
+    return t;
+  } catch (e) { return orig; }
+}
+
+// The body already ships real eyeballs (the mesh exported as "high-poly").
+// Keep them visible and only tint the iris; no fake spheres on the face.
 function buildEyes() {
   eyeDiscs.forEach((d) => { if (d.parent) d.parent.remove(d); d.geometry.dispose(); d.material.dispose(); });
   eyeDiscs = [];
-  if (!body) return;
-  const mesh = findShapeMesh();
+  const mesh = findEyeMesh();
   if (!mesh) return;
-  const A = eyeAnchorsFromMesh(mesh) || EYE_ANCHORS[state.gender] || EYE_ANCHORS.m;
-  mesh.updateWorldMatrix(true, false);
-  if (mesh.skeleton) { mesh.skeleton.bones.forEach((b) => b.updateMatrixWorld(true)); mesh.skeleton.update(); }
-  const pos = mesh.geometry.attributes.position;
-  const R0 = A.r;
-  const posed = new THREE.Vector3();
-  function posedEye(sx) {
-    let bi = -1, bd = 1e9;
-    for (let i = 0; i < pos.count; i++) {
-      const dx = pos.getX(i) - sx, dy = pos.getY(i) - A.y, dz = pos.getZ(i) - A.z;
-      const d = dx * dx + dy * dy + dz * dz;
-      if (d < bd) { bd = d; bi = i; }
-    }
-    if (bi < 0) return null;
-    mesh.getVertexPosition(bi, posed);
-    posed.z -= R0 * 1.3;
-    mesh.localToWorld(posed);
-    characterRoot.worldToLocal(posed);
-    return posed.clone();
-  }
-  const R = A.r;
-  const white = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.18, metalness: 0 });
-  const irisMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(state.eye || DEFAULT_EYE), roughness: 0.3 });
-  const pupilMat = new THREE.MeshStandardMaterial({ color: 0x100c08, roughness: 0.2 });
-  [A.x, -A.x].forEach((sx) => {
-    const p = posedEye(sx);
-    if (!p) return;
-    const s = new THREE.Mesh(new THREE.SphereGeometry(R, 28, 20), white);
-    s.position.copy(p); s.renderOrder = 2; s.name = 'eyeDisc'; characterRoot.add(s); eyeDiscs.push(s);
-    const iris = new THREE.Mesh(new THREE.SphereGeometry(R * 0.62, 22, 16), irisMat);
-    iris.position.copy(p.clone().add(new THREE.Vector3(0, 0, R * 0.55))); iris.renderOrder = 3; iris.name = 'eyeDisc'; characterRoot.add(iris); eyeDiscs.push(iris);
-    const pup = new THREE.Mesh(new THREE.SphereGeometry(R * 0.28, 18, 14), pupilMat);
-    pup.position.copy(p.clone().add(new THREE.Vector3(0, 0, R * 0.95))); pup.renderOrder = 4; pup.name = 'eyeDisc'; characterRoot.add(pup); eyeDiscs.push(pup);
+  mesh.visible = true;
+  const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+  mats.forEach((m) => {
+    if (!m) return;
+    if (!m.userData) m.userData = {};
+    if (!m.userData.eyeOrigMap) m.userData.eyeOrigMap = m.map;
+    const orig = m.userData.eyeOrigMap;
+    const want = state.eyeOn && state.eye ? String(state.eye) : null;
+    m.map = want && orig ? tintedEyeTexture(orig, want) : orig;
+    m.needsUpdate = true;
   });
 }
 
@@ -796,6 +819,34 @@ function ensureFloatPositions(mesh) {
   return mesh.geometry.attributes.position;
 }
 
+const bodyOrigNormals = new WeakMap();
+function seedOrigNormals(mesh) {
+  if (!mesh) return;
+  const n = mesh.geometry.attributes.normal;
+  if (n && !bodyOrigNormals.has(mesh.geometry)) bodyOrigNormals.set(mesh.geometry, n.array.slice());
+}
+// computeVertexNormals leaves zero-length normals on the body's degenerate faces
+// (eye sockets, mouth rim) and those faces render black. Put the shipped normals back
+// for every vertex whose recomputed normal collapsed.
+function fixDegenerateNormals(mesh) {
+  if (!mesh) return 0;
+  const n = mesh.geometry.attributes.normal;
+  if (!n) return 0;
+  const base = bodyOrigNormals.get(mesh.geometry);
+  if (!base || base.length !== n.array.length) { seedOrigNormals(mesh); return 0; }
+  const a = n.array;
+  let fixed = 0;
+  for (let i = 0; i < a.length; i += 3) {
+    const l = Math.hypot(a[i], a[i + 1], a[i + 2]);
+    if (!isFinite(l) || l < 1e-6) {
+      a[i] = base[i]; a[i + 1] = base[i + 1]; a[i + 2] = base[i + 2];
+      fixed++;
+    }
+  }
+  n.needsUpdate = true;
+  return fixed;
+}
+
 const SHAPES_READY = true; // deltas baked into body vertex space (UV-matched)
 function applyShapes() {
   const mesh = findShapeMesh();
@@ -804,7 +855,7 @@ function applyShapes() {
   if (mesh) {
     const pos = mesh.geometry.attributes.position;
     if (!bodyBasePos || bodyBasePos.length !== pos.array.length) bodyBasePos = pos.array.slice();
-    if (selCount === 0) { pos.array.set(bodyBasePos); pos.needsUpdate = true; mesh.geometry.computeVertexNormals(); }
+    if (selCount === 0) { pos.array.set(bodyBasePos); pos.needsUpdate = true; mesh.geometry.computeVertexNormals(); fixDegenerateNormals(mesh); }
   }
   if (!SHAPES_READY) {
     if (selCount > 0) toast('الشكل ده لسه مش متوصل بالجسم', 2600);
@@ -830,6 +881,7 @@ function applyShapes() {
   });
   pos.needsUpdate = true;
   mesh.geometry.computeVertexNormals();
+  fixDegenerateNormals(mesh);
 }
 
 function renderItems() {
