@@ -1434,6 +1434,8 @@ async function importCharacter(obj) {
   });
   state.hair = null; state.brows = null; state.lashes = null; state.cheeks = null;
   state.props.hats = null; state.hairColor = null;
+  builtInHairMeshes.forEach((m) => { m.visible = false; });
+  builtInClothMeshes.forEach((m) => { m.visible = false; });
   state.skin = obj.skin || null; applySkin(state.skin);
   const c = obj.clothes || {};
   for (const n of [c.top, c.bottom, c.outfit, c.shoes, obj.hair, obj.brows, obj.lashes, obj.hats]) {
