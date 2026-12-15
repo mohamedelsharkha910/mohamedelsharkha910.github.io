@@ -154,7 +154,7 @@ async function loadBody(gender) {
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       const n = (o.name || '') + ' ' + mats.map((m) => (m && m.name) || '').join(' ');
       if (/hair|updo|braid|bob/i.test(n)) { builtInHairMeshes.push(o); }
-      if (/briefs|underwear|boxer/i.test(n)) { builtInClothMeshes.push(o); }
+      if (/briefs|underwear|boxer|panties|panty|_bra\b|^bra\b/i.test(n)) { builtInClothMeshes.push(o); }
     }
   });
   let eyeInfo = null;
