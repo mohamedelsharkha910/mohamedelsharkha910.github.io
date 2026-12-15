@@ -99,6 +99,7 @@ const slotObjects = { top: null, bottom: null, outfit: null, shoes: null, hair: 
 const syncList = [];
 let currentHairName = null;
 let builtInHairMeshes = [];
+let builtInClothMeshes = [];
 
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight;
@@ -145,6 +146,7 @@ async function loadBody(gender) {
   const root = gltf.scene;
   const boneMap = {};
   builtInHairMeshes = [];
+  builtInClothMeshes = [];
   root.traverse((o) => {
     if (o.isBone) boneMap[o.name] = o;
     if (o.isMesh || o.isSkinnedMesh) {
@@ -152,6 +154,7 @@ async function loadBody(gender) {
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       const n = (o.name || '') + ' ' + mats.map((m) => (m && m.name) || '').join(' ');
       if (/hair|updo|braid|bob/i.test(n)) { builtInHairMeshes.push(o); }
+      if (/briefs|underwear|boxer/i.test(n)) { builtInClothMeshes.push(o); }
     }
   });
   let eyeInfo = null;
@@ -180,9 +183,10 @@ async function loadBody(gender) {
   seedOrigNormals(findShapeMesh());
   applyBodyTweaks();
   applySkin(state.skin);
-  state.eyeOn = true;
+  state.eyeOn = false;
   buildEyes();
   builtInHairMeshes.forEach((m) => { m.visible = false; });
+  builtInClothMeshes.forEach((m) => { m.visible = false; });
   $('loading').style.display = 'none';
   frameCamera();
 }
@@ -315,9 +319,17 @@ function buildEyes() {
     if (!m) return;
     if (!m.userData) m.userData = {};
     if (!m.userData.eyeOrigMap) m.userData.eyeOrigMap = m.map;
+    if (!m.userData.eyeOrigColor) m.userData.eyeOrigColor = m.color ? m.color.getHex() : 0xffffff;
     const orig = m.userData.eyeOrigMap;
     const want = state.eyeOn && state.eye ? String(state.eye) : null;
-    m.map = want && orig ? tintedEyeTexture(orig, want) : orig;
+    if (!want) {
+      // no eye chosen: the socket must read as an empty shadow, not bare red flesh
+      m.map = null;
+      if (m.color) m.color.setHex(0x2a1a12);
+    } else {
+      m.map = orig ? tintedEyeTexture(orig, want) : orig;
+      if (m.color) m.color.setHex(m.userData.eyeOrigColor);
+    }
     m.needsUpdate = true;
   });
 }
@@ -389,7 +401,7 @@ function clearTabSelection(t) {
     if (cur && names.has(cur)) { clearSlot(k); state.props[k] = null; }
   });
   if (state.shapesSel && state.shapesSel[t]) { state.shapesSel[t] = []; applyShapes(); }
-  if (t === 'eyes') { state.eye = DEFAULT_EYE; state.eyeOn = true; buildEyes(); }
+  if (t === 'eyes') { state.eye = DEFAULT_EYE; state.eyeOn = false; buildEyes(); }
   renderItems();
 }
 
