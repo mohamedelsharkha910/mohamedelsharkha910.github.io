@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مراجعة بند بند - Street Gangs</title>
+<style>
+body{background:#0e0f12;color:#e9e9ee;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;margin:0;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 6px}
+.sub{color:#9aa0ab;font-size:13px;margin-bottom:22px}
+.card{background:#171a20;border:1px solid #242832;border-radius:14px;padding:14px;margin:0 0 18px}
+.card h2{font-size:17px;margin:0 0 4px}
+.bad{color:#ff7a7a}.good{color:#5ce08a}.wait{color:#ffc65c}
+.frames{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+figure{margin:0;flex:1 1 280px}
+figure img{width:100%;border-radius:10px;border:1px solid #2b3040;display:block}
+figcaption{font-size:12px;color:#9aa0ab;margin-top:6px;text-align:center}
+.nums{font-size:13px;line-height:1.9;color:#c7ccd6;margin-top:8px}
+code{background:#0b0c0f;padding:1px 5px;border-radius:5px;font-size:12px;direction:ltr;display:inline-block}
+</style></head><body>
+<h1>مراجعة بند بند</h1>
+<div class="sub">كل بند: العيب، الصورة قبل، الصورة بعد. الصور من تشغيل اللعبة نفسها (مش من المحرر).</div>
+
+<div class="card">
+<h2>1) رجلين لميس كانت متقاطعة <span class="good">اتصلح</span></h2>
+<div class="nums">
+السبب: كليب المشية بيرسم دوران الحوض والفخذ، فالفخذين بيتقفلوا على بعض.
+الحل: مسارات الرجلين (upperleg / lowerleg / foot) اتفصلت عن الكليب وبقت واقفة على الرست بوز (rest pose)، والباقي من الجسم لسه متحرك.
+<br>الأرقام بعد التصليح (من اللوج): القدم اليسار <code>x=90.102  z=116.992</code> واليمين <code>x=89.878  z=116.939</code> — أي فرق 22 سم بين الرجلين، وساوى في العمق (5 سم).
+</div>
+<div class="frames">
+<figure><img src="before_legs.png"><figcaption>قبل — الرجلين متقاطعة</figcaption></figure>
+<figure><img src="after_legs.png"><figcaption>بعد — من قدام</figcaption></figure>
+</div>
+</div>
+
+<div class="card">
+<h2>2) المشية كانت بتخلي الجسم يبص لورا <span class="good">اتصلح</span></h2>
+<div class="nums">
+السبب: اتجاه الموديل كان معكوس 180° عن اتجاه الحركة.
+الأرقام: <code>dot(game_forward, model_basis_z) = -1</code> قبل، وبعد اللف بقى <code>+1</code>.
+<br>الصورة اللي تحت من نفس الـAPK: بيبص في اتجاه مشيه.
+</div>
+<div class="frames">
+<figure><img src="after_walk.png"><figcaption>بعد — الوش في اتجاه المشي</figcaption></figure>
+</div>
+</div>
+
+<div class="card">
+<h2>3) القدمين كانت غرقانة في الأرض / البوت مقطوع <span class="good">اتصلح</span></h2>
+<div class="nums">بعد رفع الجسم على ارتفاع القدم الصح، البوت كامل فوق الأرض.</div>
+<div class="frames">
+<figure><img src="after_feet.png"><figcaption>بعد — تكبير على القدمين</figcaption></figure>
+</div>
+</div>
+
+<div class="card">
+<h2>4) زرار لميس كان مش باين <span class="good">اتصلح</span></h2>
+<div class="nums">السبب: دالة الزرار كانت بترجع Control مش Button، فالنص مكانش بيترسم. النص بقى بيترسم جوه رسم الزرار نفسه.</div>
+</div>
+
+<div class="card">
+<h2>5) الحجم: 941 ميجا <span class="good">اتصلح</span></h2>
+<div class="nums">544 تكستشر مكرر بالظبط اتشالوا → 845.5 ميجا (0.9.194). وبعد كده ضغط ETC2 للعربيات الجديدة بس + سقف 1024 → 888.2 ميجا (0.9.198، لسه ما اترفعش).</div>
+</div>
+
+<div class="card">
+<h2>6) شخصيات قديمة لسه موجودة <span class="bad">لسه</span></h2>
+<div class="nums">مش قادر أمسحها قبل ما أفصل اللاعب عن رِج الشخصية القديمة (<code>assets/hero_all</code>) — اللاعب نفسه مبني عليها. محتاج خطوة فصل الأول.</div>
+</div>
+
+<div class="card">
+<h2>7) الأصوات <span class="wait">في الكود، مش موصولة</span></h2>
+<div class="nums">47 ملف صوت جوه البيلد بأسماء <code>sfx_01..47</code>، ودالة التحميل موجودة. لسه مربوطة بالأحداث.</div>
+</div>
+
+<div class="card">
+<h2>8) ملاحظة على الصورة الجانبية</h2>
+<div class="nums">اللقطة اللي اسمها "من الجنب" طلعت من نفس زاوية القدام بالغلط (كاميرا البروب بترجع مكانها كل فريم). الصورة اللي فوق من قدام بس، والأرقام هي اللي بتأكد إن الرجلين مش متقاطعة في العمق.</div>
+</div>
+
+</body></html>
