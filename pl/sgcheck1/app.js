@@ -183,6 +183,7 @@ async function loadBody(gender) {
   seedOrigNormals(findShapeMesh());
   applyBodyTweaks();
   applySkin(state.skin);
+  fixLidMargin();
   state.eyeOn = false;
   buildEyes();
   builtInHairMeshes.forEach((m) => { m.visible = false; });
@@ -216,6 +217,78 @@ function frameCamera() {
 
 function applyBodyTweaks() {}
 
+// The body texture paints the eyelid margin in a strong red that reads as an
+// injury once the eyeballs sit in the sockets. Repaint just those two spots in
+// the skin texture toward the surrounding skin. Lips, iris and sclera are other
+// parts of the atlas and are left alone.
+const LID_UV = [[0.833, 0.485], [0.837, 0.550]];
+function softenLidMargin(tex) {
+  if (!tex || !tex.image) return tex;
+  if (tex.userData && tex.userData.lidFixed) return tex;
+  try {
+    const img = tex.image;
+    const w = img.width, h = img.height;
+    if (!w || !h) return tex;
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const ctx = cv.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    const id = ctx.getImageData(0, 0, w, h);
+    const px = id.data;
+    const rad = Math.max(8, Math.round(w * 0.015));
+    for (const [u, v] of LID_UV) {
+      const cx = Math.round(u * w);
+      const cy = Math.round((tex.flipY ? 1 - v : v) * h);
+      let sr = 0, sg = 0, sb = 0, n = 0;
+      for (let a = 0; a < 360; a += 5) {
+        for (const rr of [rad + 5, rad + 9, rad + 13]) {
+          const x = Math.round(cx + Math.cos(a * Math.PI / 180) * rr);
+          const y = Math.round(cy + Math.sin(a * Math.PI / 180) * rr);
+          if (x < 0 || y < 0 || x >= w || y >= h) continue;
+          const k = (y * w + x) * 4;
+          sr += px[k]; sg += px[k + 1]; sb += px[k + 2]; n++;
+        }
+      }
+      if (!n) continue;
+      const skin = [sr / n, sg / n, sb / n];
+      for (let dy = -rad; dy <= rad; dy++) {
+        for (let dx = -rad; dx <= rad; dx++) {
+          const dd = Math.sqrt(dx * dx + dy * dy);
+          if (dd > rad) continue;
+          const x = cx + dx, y = cy + dy;
+          if (x < 0 || y < 0 || x >= w || y >= h) continue;
+          const k = (y * w + x) * 4;
+          const R = px[k], G = px[k + 1], B = px[k + 2];
+          const dist = Math.sqrt((R - skin[0]) * (R - skin[0]) + (G - skin[1]) * (G - skin[1]) + (B - skin[2]) * (B - skin[2]));
+          if (dist < 14) continue;
+          const a = Math.min(0.95, 0.45 + dist / 120) * (1 - 0.35 * dd / rad);
+          px[k] = R + (skin[0] - R) * a;
+          px[k + 1] = G + (skin[1] - G) * a;
+          px[k + 2] = B + (skin[2] - B) * a;
+        }
+      }
+    }
+    ctx.putImageData(id, 0, 0);
+    const out = new THREE.Texture(cv);
+    out.flipY = tex.flipY; out.colorSpace = tex.colorSpace;
+    out.wrapS = tex.wrapS; out.wrapT = tex.wrapT; out.needsUpdate = true;
+    out.userData = { lidFixed: true };
+    return out;
+  } catch (e) { return tex; }
+}
+
+function fixLidMargin() {
+  if (!body) return;
+  body.root.traverse((o) => {
+    if (!o.isMesh && !o.isSkinnedMesh) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    const nm = (o.name || '') + ' ' + mats.map((m) => (m && m.name) || '').join(' ');
+    if (/high-poly/i.test(nm)) return;
+    mats.forEach((m) => {
+      if (m && /Human\.body/i.test(m.name || '') && m.map) { m.map = softenLidMargin(m.map); m.needsUpdate = true; }
+    });
+  });
+}
+
 function applySkin(skinName) {
   if (!body) return;
   const url = skinName ? './assets/skins/' + encodeURIComponent(skinName) + '.jpg' : null;
@@ -229,7 +302,7 @@ function applySkin(skinName) {
       new THREE.TextureLoader().load(url, (tex) => {
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.flipY = false;
-        m.map = tex;
+        m.map = softenLidMargin(tex);
         m.color.set(0xffffff);
         m.needsUpdate = true;
       });
