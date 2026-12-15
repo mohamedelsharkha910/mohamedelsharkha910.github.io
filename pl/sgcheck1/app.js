@@ -725,13 +725,16 @@ function attachGarment(entry, inflate) {
       });
     }
   });
+  // the body root carries a scale (the new rig is authored smaller), so the piece has to
+  // ride inside it; adding it to characterRoot left it 3.9x too small to see.
+  const host = (body && body.root) ? body.root : characterRoot;
   if (entry.isHair) {
-    characterRoot.add(scene);
+    host.add(scene);
     alignHair(entry);
     if (state.hairColor) recolorHair(state.hairColor);
   } else {
     scene.scale.setScalar(fitScale(entry));
-    characterRoot.add(scene);
+    host.add(scene);
   }
   return entry;
 }
