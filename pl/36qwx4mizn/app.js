@@ -271,6 +271,42 @@ function findEyeMesh() {
   return eyeMeshObj;
 }
 
+// The shipped eyeballs sit slightly inside the lid opening, which leaves the
+// socket flesh showing as a red line along the lid margin. Grow each eyeball a
+// little about its own centre so it fills the opening. The position attribute is
+// interleaved and normalised (KHR_mesh_quantization), so read and write through
+// getX/setXYZ, which handle the dequantisation, and stay under 1.0 to avoid the
+// int16 clamp flattening the outer surface.
+function fitEyeGeometry(mesh) {
+  const geo = mesh && mesh.geometry;
+  if (!geo || !geo.attributes || !geo.attributes.position) return;
+  if (!geo.userData) geo.userData = {};
+  if (geo.userData.eyeFit) return;
+  const p = geo.attributes.position;
+  const n = p.count;
+  if (!n) return;
+  const v = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { v[i * 3] = p.getX(i); v[i * 3 + 1] = p.getY(i); v[i * 3 + 2] = p.getZ(i); }
+  const cL = [0, 0, 0], cR = [0, 0, 0];
+  let nL = 0, nR = 0;
+  for (let i = 0; i < n; i++) {
+    const x = v[i * 3];
+    const c = x > 0 ? cL : cR;
+    if (x > 0) nL++; else nR++;
+    c[0] += v[i * 3]; c[1] += v[i * 3 + 1]; c[2] += v[i * 3 + 2];
+  }
+  if (!nL || !nR) return;
+  for (let k = 0; k < 3; k++) { cL[k] /= nL; cR[k] /= nR; }
+  const s = 1.05;
+  for (let i = 0; i < n; i++) {
+    const c = v[i * 3] > 0 ? cL : cR;
+    p.setXYZ(i, c[0] + (v[i * 3] - c[0]) * s, c[1] + (v[i * 3 + 1] - c[1]) * s, c[2] + (v[i * 3 + 2] - c[2]) * s);
+  }
+  p.needsUpdate = true;
+  geo.computeBoundingSphere();
+  geo.userData.eyeFit = true;
+}
+
 function tintedEyeTexture(orig, hex) {
   const key = hex + '|' + (orig && orig.uuid);
   if (eyeTintCache.has(key)) return eyeTintCache.get(key);
@@ -314,6 +350,7 @@ function buildEyes() {
   const mesh = findEyeMesh();
   if (!mesh) return;
   mesh.visible = true;
+  fitEyeGeometry(mesh);
   const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
   mats.forEach((m) => {
     if (!m) return;
@@ -637,7 +674,7 @@ const EYES = ['#3a2a18', '#5b3a1e', '#8a5a2b', '#3f6b4a', '#4a6fa5', '#6b7280'];
 const DEFAULT_EYE = '#5b3a1e';
 // the shipped eye texture puts the iris low on the eyeball, which reads as a downcast
 // gaze; lift it so the pupils sit on the visible front of the eye.
-const EYE_UV_Y = 0.05;
+const EYE_UV_Y = 0;
 const STATUS_MARK = { ok: '✔', warn: '⚠', bad: '✖' };
 
 let catalog = [];
