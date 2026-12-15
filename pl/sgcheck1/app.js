@@ -470,6 +470,96 @@ function buildEyesOld() {
 }
 
 // ---------- garments ----------
+// The library pieces were skinned to the OLD 137-bone rig (root, spine01..05, neck01..03,
+// upperleg01/02.L, ...). The bodies are now the 65-bone workshop rig (pelvis, spine_01..03,
+// neck_01, thigh_l, calf_l, ...). Every garment is retargeted by name, then by position, so
+// its own rest offsets are kept and only the body's movement is applied on top.
+const OLD2NEW = {
+  root: 'root',
+  spine01: 'pelvis', spine02: 'spine_01', spine03: 'spine_02', spine04: 'spine_03', spine05: 'spine_03',
+  neck01: 'neck_01', neck02: 'neck_01', neck03: 'neck_01', head: 'Head',
+  'clavicle.L': 'clavicle_l', 'clavicle.R': 'clavicle_r',
+  'shoulder01.L': 'clavicle_l', 'shoulder01.R': 'clavicle_r',
+  'upperarm01.L': 'upperarm_l', 'upperarm02.L': 'upperarm_l',
+  'upperarm01.R': 'upperarm_r', 'upperarm02.R': 'upperarm_r',
+  'lowerarm01.L': 'lowerarm_l', 'lowerarm02.L': 'lowerarm_l',
+  'lowerarm01.R': 'lowerarm_r', 'lowerarm02.R': 'lowerarm_r',
+  'hand.L': 'hand_l', 'hand.R': 'hand_r', 'wrist.L': 'hand_l', 'wrist.R': 'hand_r',
+  'pelvis.L': 'pelvis', 'pelvis.R': 'pelvis',
+  'upperleg01.L': 'thigh_l', 'upperleg02.L': 'thigh_l',
+  'upperleg01.R': 'thigh_r', 'upperleg02.R': 'thigh_r',
+  'lowerleg01.L': 'calf_l', 'lowerleg02.L': 'calf_l',
+  'lowerleg01.R': 'calf_r', 'lowerleg02.R': 'calf_r',
+  'foot.L': 'foot_l', 'foot.R': 'foot_r',
+  'toe1-1.L': 'ball_l', 'toe1-1.R': 'ball_r',
+  'breast.L': 'spine_03', 'breast.R': 'spine_03',
+  'metacarpal1.L': 'hand_l', 'metacarpal1.R': 'hand_r',
+  'metacarpal2.L': 'hand_l', 'metacarpal2.R': 'hand_r',
+  'metacarpal3.L': 'hand_l', 'metacarpal3.R': 'hand_r',
+  'metacarpal4.L': 'hand_l', 'metacarpal4.R': 'hand_r',
+  'finger1-1.L': 'index_01_l', 'finger1-2.L': 'index_02_l', 'finger1-3.L': 'index_03_l',
+  'finger2-1.L': 'middle_01_l', 'finger2-2.L': 'middle_02_l', 'finger2-3.L': 'middle_03_l',
+  'finger3-1.L': 'ring_01_l', 'finger3-2.L': 'ring_02_l', 'finger3-3.L': 'ring_03_l',
+  'finger4-1.L': 'pinky_01_l', 'finger4-2.L': 'pinky_02_l', 'finger4-3.L': 'pinky_03_l',
+  'finger5-1.L': 'thumb_01_l', 'finger5-2.L': 'thumb_02_l', 'finger5-3.L': 'thumb_03_l',
+  'finger1-1.R': 'index_01_r', 'finger1-2.R': 'index_02_r', 'finger1-3.R': 'index_03_r',
+  'finger2-1.R': 'middle_01_r', 'finger2-2.R': 'middle_02_r', 'finger2-3.R': 'middle_03_r',
+  'finger3-1.R': 'ring_01_r', 'finger3-2.R': 'ring_02_r', 'finger3-3.R': 'ring_03_r',
+  'finger4-1.R': 'pinky_01_r', 'finger4-2.R': 'pinky_02_r', 'finger4-3.R': 'pinky_03_r',
+  'finger5-1.R': 'thumb_01_r', 'finger5-2.R': 'thumb_02_r', 'finger5-3.R': 'thumb_03_r',
+};
+
+// fallback for anything the name table misses: the closest body bone by rest position
+function nearestBodyBone(gb, used) {
+  if (!body) return null;
+  const gp = new THREE.Vector3();
+  gb.getWorldPosition(gp);
+  let best = null, bd = Infinity;
+  for (const n in body.boneMap) {
+    const b = body.boneMap[n];
+    if (used && used.has(b)) continue;
+    const bp = new THREE.Vector3();
+    b.getWorldPosition(bp);
+    const d = bp.distanceToSquared(gp);
+    if (d < bd) { bd = d; best = b; }
+  }
+  return best;
+}
+
+function buildRigMap(entry) {
+  if (!body || !entry || !entry.bones) return null;
+  if (entry.rig) return entry.rig;
+  const rig = [];
+  const used = new Set();
+  for (const name in entry.bones) {
+    let bb = null;
+    const mapped = OLD2NEW[name];
+    if (mapped && body.boneMap[mapped]) bb = body.boneMap[mapped];
+    else if (body.boneMap[name]) bb = body.boneMap[name];
+    if (!bb) continue;
+    const gb = entry.bones[name];
+    rig.push({ g: gb, b: bb, gp: gb.position.clone(), gq: gb.quaternion.clone(), gs: gb.scale.clone(),
+               bp: bb.position.clone(), bq: bb.quaternion.clone(), bs: bb.scale.clone() });
+    used.add(bb);
+  }
+  // anything still unmatched: put it on the nearest free body bone so it rides along
+  for (const name in entry.bones) {
+    if (rig.some((r) => r.g === entry.bones[name])) continue;
+    const bb = nearestBodyBone(entry.bones[name], used);
+    if (!bb) continue;
+    const gb = entry.bones[name];
+    rig.push({ g: gb, b: bb, gp: gb.position.clone(), gq: gb.quaternion.clone(), gs: gb.scale.clone(),
+               bp: bb.position.clone(), bq: bb.quaternion.clone(), bs: bb.scale.clone() });
+  }
+  entry.rig = rig;
+  console.log('rigmap', (entry.scene && entry.scene.name) || '?', rig.length, 'of', Object.keys(entry.bones).length);
+  return rig;
+}
+
+const _rq1 = new THREE.Quaternion();
+const _rv1 = new THREE.Vector3();
+
+
 function slotFor(item) {
   if (/eyebrow/i.test(item.n)) return 'brows';
   if (/eyelash/i.test(item.n)) return 'lashes';
@@ -600,7 +690,7 @@ function fitScale(entry) {
   const refs = ['upperleg01.L', 'lowerleg01.L', 'upperarm01.L', 'spine01', 'neck01'];
   let sum = 0, n = 0;
   refs.forEach((k) => {
-    const b = body.boneMap[k], g = entry.bones[k];
+    const b = body.boneMap[OLD2NEW[k] || k], g = entry.bones[k];
     if (b && g) {
       const lb = b.position.length(), lg = g.position.length();
       if (lg > 1e-4) { sum += lb / lg; n++; }
@@ -611,6 +701,8 @@ function fitScale(entry) {
 
 function attachGarment(entry, inflate) {
   console.log('attach', entry.scene && entry.scene.name, 'ratio', +fitScale(entry).toFixed(3), 'bones', Object.keys(entry.bones || {}).length);
+  entry.rig = null;
+  buildRigMap(entry);
   const scene = entry.scene;
   scene.traverse((o) => {
     if (o.isMesh || o.isSkinnedMesh) {
@@ -646,15 +738,18 @@ function attachGarment(entry, inflate) {
 
 function syncBones() {
   if (!body) return;
-  const src = body.boneMap;
   for (const g of syncList) {
-    for (const name in g.bones) {
-      const b = src[name];
-      if (!b) continue;
-      const t = g.bones[name];
-      t.position.copy(b.position);
-      t.quaternion.copy(b.quaternion);
-      t.scale.copy(b.scale);
+    const rig = g.rig || buildRigMap(g);
+    if (!rig) continue;
+    for (let i = 0; i < rig.length; i++) {
+      const r = rig[i];
+      // the body bone's own movement since the piece was put on, applied on top of the
+      // piece's rest pose: each rig keeps its rest offsets, only the motion transfers.
+      _rq1.copy(r.bq).invert().multiply(r.b.quaternion);
+      r.g.quaternion.copy(r.gq).multiply(_rq1);
+      _rv1.copy(r.b.position).sub(r.bp);
+      r.g.position.copy(r.gp).add(_rv1);
+      r.g.scale.copy(r.gs);
     }
   }
 }
@@ -1131,14 +1226,21 @@ function clothSection(item) {
   return 'acc';
 }
 
+// men's pieces for the man, women's for the woman, unisex for both (parent, 15 Dec)
+function genderOk(i) {
+  const g = i && i.g;
+  if (!g || g === 'u') return true;
+  return g === state.gender;
+}
+
 function tabList(k) {
   if (k === 'eyes') return EYE_STYLES;
-  if (k === 'hair') return catalog.filter((i) => i.k === 'hair' && !/eyebrow|eyelash/.test(i.n));
-  if (k === 'brows') return catalog.filter((i) => i.k === 'hair' && /eyebrow/.test(i.n));
-  if (k === 'lashes') return catalog.filter((i) => i.k === 'hair' && /eyelash/.test(i.n));
+  if (k === 'hair') return catalog.filter((i) => i.k === 'hair' && !/eyebrow|eyelash/.test(i.n) && genderOk(i));
+  if (k === 'brows') return catalog.filter((i) => i.k === 'hair' && /eyebrow/.test(i.n) && genderOk(i));
+  if (k === 'lashes') return catalog.filter((i) => i.k === 'hair' && /eyelash/.test(i.n) && genderOk(i));
   if (PROP_CATS.includes(k)) return PROPS.filter((x) => x.cat === k);
   if (k === 'lips' || k === 'nose' || k === 'cheeks' || k === 'ears') return SHAPES[k] || [];
-  return catalog.filter((i) => clothSection(i) === k);
+  return catalog.filter((i) => clothSection(i) === k && genderOk(i));
 }
 
 function renderTabs() {
