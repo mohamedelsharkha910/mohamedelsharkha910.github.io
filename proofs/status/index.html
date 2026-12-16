@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عصابات الشوارع — حالة المهام</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#0b0e14; color:#e8ecf3;
+    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+  header { padding:22px 16px 12px; background:linear-gradient(180deg,#141a24,#0b0e14); }
+  h1 { margin:0 0 6px; font-size:22px; }
+  .sub { color:#9aa4b2; font-size:14px; }
+  .stats { display:flex; gap:8px; flex-wrap:wrap; margin:14px 0 0; }
+  .stat { flex:1 1 130px; background:#141a24; border:1px solid #1f2734; border-radius:12px; padding:10px 12px; }
+  .stat b { display:block; font-size:22px; }
+  .stat span { color:#9aa4b2; font-size:13px; }
+  main { padding:8px 12px 40px; max-width:900px; margin:0 auto; }
+  .row { display:flex; align-items:flex-start; gap:10px; padding:12px; margin:8px 0;
+    background:#111722; border:1px solid #1d2531; border-radius:12px; }
+  .num { color:#5f6b7d; font-size:13px; min-width:22px; padding-top:2px; }
+  .body { flex:1; min-width:0; }
+  .name { font-size:16px; font-weight:600; }
+  .ev { color:#9aa4b2; font-size:13px; margin-top:4px; line-height:1.5; }
+  .badge { white-space:nowrap; font-size:13px; padding:4px 10px; border-radius:999px;
+    background:color-mix(in srgb, var(--c) 22%, transparent); border:1px solid var(--c); }
+  footer { color:#5f6b7d; font-size:12px; text-align:center; padding:18px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>عصابات الشوارع — حالة المهام</h1>
+  <div class="sub">الإصدار 0.9.231 · حجم الـAPK 879,310,759 بايت (838 ميجا) · آخر تحديث 2026-12-16</div>
+  <div class="stats">
+    <div class="stat"><b>8</b><span>خلص ✅</span></div>
+    <div class="stat"><b>15</b><span>شغال 🟡</span></div>
+    <div class="stat"><b>10</b><span>لسه ⬜</span></div>
+    <div class="stat"><b>10</b><span>محتاج تأكيد ❓</span></div>
+  </div>
+</header>
+<main>
+  <div class="row">
+    <div class="num">1</div>
+    <div class="body">
+      <div class="name">Godot full version (APK + PC)</div>
+      <div class="ev">APK 0.9.231 بيتبني ويترفع (879,310,759 بايت)؛ نسخة PC مش متأكد إنها بتتبني مع كل إصدار</div>
+    </div>
+    <div class="badge" style="--c:#8a6a12">🟡 شغال</div>
+  </div>
+  <div class="row">
+    <div class="num">2</div>
+    <div class="body">
+      <div class="name">New APK does not hang or close after a while of play</div>
+      <div class="ev">مفيش جهاز/محاكي هنا — الـAPK ما اتشغّلش؛ الكود نفسه 90 frame headless صفر أخطاء</div>
+    </div>
+    <div class="badge" style="--c:#7a3f8a">❓ محتاج تأكيد</div>
+  </div>
+  <div class="row">
+    <div class="num">3</div>
+    <div class="body">
+      <div class="name">People walk and do things instead of standing still</div>
+      <div class="ev">ue_rig عنده 43 clip (مشي/هرولة/عدو) في ue_anims.tres، بس cast_spawn.gd فيه walk_spawn=false في البيلد</div>
+    </div>
+    <div class="badge" style="--c:#8a6a12">🟡 شغال</div>
+  </div>
+  <div class="row">
+    <div class="num">4</div>
+    <div class="body">
+      <div class="name">Game interiors are full and interactive</div>
+      <div class="ev">شقة + محل ملابس + بوفيه + مسجدين + مكتبة بيفتحوا من الكود؛ مش كل المباني</div>
+    </div>
+    <div class="badge" style="--c:#8a6a12">🟡 شغال</div>
+  </div>
+  <div class="row">
+    <div class="num">5</div>
+    <div class="body">
+      <div class="name">Mosque full adjustments</div>
+      <div class="ev">مفيش سجل لقياس محدد للمسجد</div>
+    </div>
+    <div class="badge" style="--c:#7a3f8a">❓ محتاج تأكيد</div>
+  </div>
+  <div class="row">
+    <div class="num">6</div>
+    <div class="body">
+      <div class="name">Hospital devices (28 models) inside the game</div>
+      <div class="ev">مفيش أي موديل أجهزة مستشفى في الشجرة</div>
+    </div>
+    <div class="badge" style="--c:#4a4f5a">⬜ لسه</div>
+  </div>
+  <div class="row">
+    <div class="num">7</div>
+    <div class="body">
+      <div class="name">Map: Mansoura streets + all governorates + trains + airports</div>
+      <div class="ev">المدينة الحالية شوارع المنصورة؛ مفيش محافظات ولا قطارات ولا مطارات</div>
+    </div>
+    <div class="badge" style="--c:#4a4f5a">⬜ لسه</div>
+  </div>
+  <div class="row">
+    <div class="num">8</div>
+    <div class="body">
+      <div class="name">1000 AI bots</div>
+      <div class="ev">الموجود 120 شخصية cast.json</div>
+    </div>
+    <div class="badge" style="--c:#4a4f5a">⬜ لسه</div>
+  </div>
+  <div class="row">
+    <div class="num">9</div>
+    <div class="body">
+      <div class="name">Offers screen and offers inside the game</div>
+      <div class="ev">شاشة العروض موجودة من 4 Dec وبتشتغل من الـWorker؛ مش متأكد من آخر حالة ليها في 0.9.231</div>
+    </div>
+    <div class="badge" style="--c:#8a6a12">🟡 شغال</div>
+  </div>
+  <div class="row">
+    <div class="num">10</div>
+    <div class="body">
+      <div class="name">Entering places with the yellow circle + on-demand loading</div>
+      <div class="ev">فكرة التحميل حسب المكان دخلت 0.9.77؛ دايرة الدخول محتاجة تأكيد على البيلد الحالي</div>
+    </div>
+    <div class="badge" style="--c:#8a6a12">🟡 شغال</div>
+  </div>
+  <div class="row">
+    <div class="num">11</div>
+    <div class="body">
+      <div class="name">Free realistic furniture/decoration pack</div>
+      <div class="ev">مفيش باك أثاث محدد اتسجل</div>
+    </div>
+    <div class="badge" style="--c:#7a3f8a">❓ محتاج تأكيد</div>
+  </div>
+  <div class="row">
+    <div class="num">12</div>
+    <div class="body">
+      <div class="name">Interactive furniture (sleep on bed, sit on chair/sofa)</div>
+      <div class="ev">كود الاستخدام موجود (_her_furn_spot / bed_double / dining_chair)؛ التغطية لكل الأثاث مش متأكدة</div>
+    </div>
+    <div class="badge" style="--c:#8a6a12">🟡 شغال</div>
+  </div>
+  <div class="row">
+    <div class="num">13</div>
+    <div class="body">
+      <div class="name">House ownership (buy, furnish)</div>
+      <div class="ev">مفيش نظام شراء بيوت</div>
+    </div>
+    <div class="badge" style="--c:#4a4f5a">⬜ لسه</div>
+  </div>
+  <div class="row">
+    <div class="num">14</div>
+    <div class="body">
+      <div class="name">Invite friends home (visit then online hangout)</div>
+      <div class="ev">مفيش</div>
+    </div>
+    <div class="badge" style="--c:#4a4f5a">⬜ لسه</div>
+  </div>
+  <div class="row">
+    <div class="num">15</div>
+    <div class="body">
+      <div class="name">Pose editor</div>
+      <div class="ev">مكتبة 93 وضعية (data/poses.json) + شاشة أوضاع (_open_poses)؛ محرر حفظ وضعيات جديدة مش متأكد منه</div>
+    </div>
+    <div class="badge" style="--c:#8a6a12">🟡 شغال</div>
+  </div>
+  <div class="row">
+    <div class="num">16</div>
+    <div class="body">
+      <div class="name">Missions + NPCs doing things on their own</div>
+      <div class="ev">نظام مهام 3 مناطق موجود؛ NPCs بيعملوا حاجات لوحدهم مش متأكد</div>
+    </div>
+    <div class="badge" style="--c:#8a6a12">🟡 شغال</div>
+  </div>
+  <div class="row">
+    <div class="num">17</div>
+    <div class="body">
+      <div class="name">Traffic officer</div>
+      <div class="ev">مفيش سجل</div>
+    </div>
+    <div class="badge" style="--c:#7a3f8a">❓ محتاج تأكيد</div>
+  </div>
+  <div class="row">
+    <div class="num">18</div>
+    <div class="body">
+      <div class="name">Sports/yoga pose library (33 images)</div>
+      <div class="ev">فيه ملفات flat7..flat32 في data/ (وضعيات رياضية/يوجا)؛ العدد النهائي محتاج تأكيد</div>
+    </div>
+    <div class="badge" style="--c:#8a6a12">🟡 شغال</div>
+  </div>
+  <div class="row">
+    <div class="num">19</div>
+    <div class="body">
+      <div class="name">Rocketbox 471 animations</div>
+      <div class="ev">مفيش</div>
+    </div>
+    <div class="badge" style="--c:#4a4f5a">⬜ لسه</div>
+  </div>
+  <div class="row">
+    <div class="num">20</div>
+    <div class="body">
+      <div class="name">Button positions editor</div>
+      <div class="ev">«أماكن الزراير» موجودة في قائمة الإيقاف وتاب في لوحة الإدارة (_open_btn_editor)</div>
+    </div>
+    <div class="badge" style="--c:#1f7a4d">✅ خلص</div>
+  </div>
+  <div class="row">
+    <div class="num">21</div>
+    <div class="body">
+      <div class="name">The 110 accounts inside the game</div>
+      <div class="ev">حساباته على السيرفر مش من الشجرة — محتاج تأكيد</div>
+    </div>
+    <div class="badge" style="--c:#7a3f8a">❓ محتاج تأكيد</div>
+  </div>
+  <div class="row">
+    <div class="num">22</div>
+    <div class="body">
+      <div class="name">Characters talk with voice + chat replies with voice</div>
+      <div class="ev">TTS عربي (_say/_tts_online) + Lamis brain على Worker (lamis.mohamedmossad769.workers.dev) بيرد نص وصوت</div>
+    </div>
+    <div class="badge" style="--c:#1f7a4d">✅ خلص</div>
+  </div>
+  <div class="row">
+    <div class="num">23</div>
+    <div class="body">
+      <div class="name">Characters don&#x27;t overlap + attacks spread out</div>
+      <div class="ev">مفيش قياس اتسجل</div>
+    </div>
+    <div class="badge" style="--c:#7a3f8a">❓ محتاج تأكيد</div>
+  </div>
+  <div class="row">
+    <div class="num">24</div>
+    <div class="body">
+      <div class="name">The General&#x27;s new villa</div>
+      <div class="ev">مفيش سجل لفيلا جديدة</div>
+    </div>
+    <div class="badge" style="--c:#7a3f8a">❓ محتاج تأكيد</div>
+  </div>
+  <div class="row">
+    <div class="num">25</div>
+    <div class="body">
+      <div class="name">In-game event log</div>
+      <div class="ev">تاب «سجل الأخطاء» في لوحة الإدارة بيقرا آخر 20 سطر من user://runlog.txt</div>
+    </div>
+    <div class="badge" style="--c:#1f7a4d">✅ خلص</div>
+  </div>
+  <div class="row">
+    <div class="num">26</div>
+    <div class="body">
+      <div class="name">All 42 animations + all 68 poses</div>
+      <div class="ev">43 clip في ue_anims.tres (2.86 MB) + 93 وضعية في poses.json</div>
+    </div>
+    <div class="badge" style="--c:#1f7a4d">✅ خلص</div>
+  </div>
+  <div class="row">
+    <div class="num">27</div>
+    <div class="body">
+      <div class="name">Weapons: varied models, correct grip, fingers closed</div>
+      <div class="ev">مفيش قياس للقبضة</div>
+    </div>
+    <div class="badge" style="--c:#7a3f8a">❓ محتاج تأكيد</div>
+  </div>
+  <div class="row">
+    <div class="num">28</div>
+    <div class="body">
+      <div class="name">18+ suggestive content (no explicit)</div>
+      <div class="ev">dialogue_female.gd بقى soft set بس (26 سطر صريح اتشالوا)، وفلتر lamis_brain اتشال بالكامل</div>
+    </div>
+    <div class="badge" style="--c:#1f7a4d">✅ خلص</div>
+  </div>
+  <div class="row">
+    <div class="num">29</div>
+    <div class="body">
+      <div class="name">The 20 poses: build, review, deliver with video</div>
+      <div class="ev">مفيش سجل تسليم الـ20 وضعية بفيديو</div>
+    </div>
+    <div class="badge" style="--c:#7a3f8a">❓ محتاج تأكيد</div>
+  </div>
+  <div class="row">
+    <div class="num">30</div>
+    <div class="body">
+      <div class="name">Women&#x27;s underwear in the wardrobe + character video</div>
+      <div class="ev">الـwardrobe فيه 499 مدخل (13 رجالي + 486 نسائي) منها underwear؛ فيديو الشخصية مش متأكد</div>
+    </div>
+    <div class="badge" style="--c:#8a6a12">🟡 شغال</div>
+  </div>
+  <div class="row">
+    <div class="num">31</div>
+    <div class="body">
+      <div class="name">All clothes in the wardrobe (men + women)</div>
+      <div class="ev">396 قطعة glb + 499 مدخل؛ اختبار 10 قطع طلع 9/10 والـreskin الافتراضي لسه ما اتطبقش على الـ396 كلها</div>
+    </div>
+    <div class="badge" style="--c:#8a6a12">🟡 شغال</div>
+  </div>
+  <div class="row">
+    <div class="num">32</div>
+    <div class="body">
+      <div class="name">Character editor (skin/hair/eyes/clothes/animations)</div>
+      <div class="ev">تعديل اللبس/الشعر/العين موجود في كود الشخصية؛ محرر كامل مش متأكد</div>
+    </div>
+    <div class="badge" style="--c:#8a6a12">🟡 شغال</div>
+  </div>
+  <div class="row">
+    <div class="num">33</div>
+    <div class="body">
+      <div class="name">Image catalogue of everything in the game</div>
+      <div class="ev">مفيش كتالوج صور</div>
+    </div>
+    <div class="badge" style="--c:#4a4f5a">⬜ لسه</div>
+  </div>
+  <div class="row">
+    <div class="num">34</div>
+    <div class="body">
+      <div class="name">6 guards + 2 dogs that auto-attack only attackers</div>
+      <div class="ev">مفيش سجل للحراس/الكلاب بسلوك الهجوم</div>
+    </div>
+    <div class="badge" style="--c:#7a3f8a">❓ محتاج تأكيد</div>
+  </div>
+  <div class="row">
+    <div class="num">35</div>
+    <div class="body">
+      <div class="name">Stars system (1-5) + police chase</div>
+      <div class="ev">نظام wanted موجود (133 موضع في main.gd)؛ النجوم 1-5 والهجوم مش متأكد</div>
+    </div>
+    <div class="badge" style="--c:#8a6a12">🟡 شغال</div>
+  </div>
+  <div class="row">
+    <div class="num">36</div>
+    <div class="body">
+      <div class="name">120 characters + Lamis bot + the apartment</div>
+      <div class="ev">cast.json = 120، لميس موجودة، والشقة مبنية ومفتوحة</div>
+    </div>
+    <div class="badge" style="--c:#1f7a4d">✅ خلص</div>
+  </div>
+  <div class="row">
+    <div class="num">37</div>
+    <div class="body">
+      <div class="name">Cars rideable + characters walking in the street</div>
+      <div class="ev">33 موديل عربية (cars3/5/6) وركوب موجود؛ مشي الشخصيات في الشارع معطّل (walk_spawn=false)</div>
+    </div>
+    <div class="badge" style="--c:#8a6a12">🟡 شغال</div>
+  </div>
+  <div class="row">
+    <div class="num">38</div>
+    <div class="body">
+      <div class="name">Full QA pass with a numbered bug list</div>
+      <div class="ev">مفيش</div>
+    </div>
+    <div class="badge" style="--c:#4a4f5a">⬜ لسه</div>
+  </div>
+  <div class="row">
+    <div class="num">39</div>
+    <div class="body">
+      <div class="name">The two new characters from the photos</div>
+      <div class="ev">new_two.gd على جسم 65 عظمة، بيتولّدوا في الشارع (NEWCHARS</div>
+    </div>
+    <div class="badge" style="--c:#8a6a12">🟡 شغال</div>
+  </div>
+  <div class="row">
+    <div class="num">40</div>
+    <div class="body">
+      <div class="name">Dialogue editor (asked today)</div>
+      <div class="ev">محرر الكلام (user://user_dialogue.json) + شرط تشغيل لكل جملة؛ مخفي ورا لوحة الإدارة</div>
+    </div>
+    <div class="badge" style="--c:#1f7a4d">✅ خلص</div>
+  </div>
+  <div class="row">
+    <div class="num">41</div>
+    <div class="body">
+      <div class="name">Admin panel with tabs (asked today)</div>
+      <div class="ev">لوحة «الإدارة» بـ7 تابات ورقم سري 1199</div>
+    </div>
+    <div class="badge" style="--c:#1f7a4d">✅ خلص</div>
+  </div>
+  <div class="row">
+    <div class="num">42</div>
+    <div class="body">
+      <div class="name">Upload to free stores (APKPure/Aptoide/itch.io/Amazon)</div>
+      <div class="ev">مفيش رفع لمتاجر</div>
+    </div>
+    <div class="badge" style="--c:#4a4f5a">⬜ لسه</div>
+  </div>
+  <div class="row">
+    <div class="num">43</div>
+    <div class="body">
+      <div class="name">Launch on 30 Dec</div>
+      <div class="ev">الموعد 30 Dec 2026 — لسه</div>
+    </div>
+    <div class="badge" style="--c:#4a4f5a">⬜ لسه</div>
+  </div>
+</main>
+<footer>كل بند ليه دليل واحد: رقم الإصدار أو الملف أو القياس اللي بيتأكد منه.</footer>
+</body>
+</html>
