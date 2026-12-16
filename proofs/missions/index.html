@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عصابات الشوارع — المهمات</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#0b0e14; color:#e8ecf3; font-family: system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; }
+  header { padding:22px 16px 10px; background:linear-gradient(180deg,#141a24,#0b0e14); }
+  h1 { margin:0 0 6px; font-size:22px; }
+  .sub { color:#9aa4b2; font-size:14px; }
+  main { padding:8px 12px 40px; max-width:980px; margin:0 auto; }
+  h2 { font-size:19px; margin:26px 0 10px; }
+  .card { background:#111722; border:1px solid #1d2531; border-radius:14px; padding:14px; margin:10px 0; }
+  .card h3 { margin:0 0 8px; font-size:17px; }
+  ol { margin:8px 0 0; padding-inline-start:20px; line-height:1.9; font-size:14px; color:#c8d1de; }
+  .ev { color:#7f8b9c; font-size:12.5px; margin-top:8px; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th, td { padding:8px 6px; border-bottom:1px solid #1d2531; text-align:right; }
+  th { color:#9aa4b2; font-weight:600; font-size:12.5px; }
+  .mn { font-weight:600; }
+  .how { color:#9aa4b2; font-size:12.5px; }
+  .warn { border-color:#6a4a12; background:#1a1508; }
+  ul { line-height:1.9; font-size:14px; color:#c8d1de; }
+  code { background:#0d1219; padding:1px 6px; border-radius:6px; font-size:12.5px; color:#9fd0ff; }
+  footer { color:#5f6b7d; font-size:12px; text-align:center; padding:18px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>عصابات الشوارع — المهمات</h1>
+  <div class="sub">من كود الإصدار 0.9.231 · آخر تحديث 2026-12-16</div>
+</header>
+<main>
+
+<h2>١) مهمات السيطرة على الأحياء — <code>missions.gd</code></h2>
+
+<div class="card">
+  <h3>تحصيل الإيجار (collection)</h3>
+  <ol>
+    <li><b>مين بيعرضها:</b> راجل واقف عند نقطة (١٧٢، ٠، ١٥٠) — <code>main.gd:43</code> و<code>_setup_missions()</code> سطر 15447.</li>
+    <li><b>إزاي بتتفعل:</b> تمشي في حدود ٣ متر منه → <code>start_collection("d_home", …)</code>.</li>
+    <li><b>الخطوات:</b> ٣ محلات بأسمائها في العالم — بقالة الحاج سيد، محل البوفيه، ورشة الأسطى رجب — كل واحد عليه حلقة أرضية، وتوصل له في حدود ٤.٥ متر.</li>
+    <li><b>المكافأة:</b> +١٢٠٠ كاش · +٦ سمعة · +١٢ سيطرة على حي البيت، وتتحفظ في <code>user://missions.save</code>.</li>
+  </ol>
+  <div class="ev">الدليل: <code>missions.gd</code> ٨٤–١١٣ (start_collection / collection_step / finish_collection) · <code>main.gd</code> 15530–15545</div>
+</div>
+
+<div class="card">
+  <h3>الدفاع عن الحي (defense)</h3>
+  <ol>
+    <li><b>إزاي بتتفعل:</b> تبقى في حدود ٤٦ متر من مركز حي إنت مسيطر عليه → <code>start_defense(…, 180)</code>.</li>
+    <li><b>الخطوات:</b> مؤقت ١٨٠ ثانية، لازم توصل النقطة قبل ما يخلص.</li>
+    <li><b>النتيجة:</b> النجاح بيحافظ على السيطرة؛ الفشل −٥ سيطرة والسبب «الوقت خلص».</li>
+    <li><b>الأحياء:</b> حي البيت / الشمالي / الجنوبي، لكل واحد player وrival من ٠ لـ١٠٠، والخريطة بتلوّن أخضر/أحمر/أصفر.</li>
+  </ol>
+  <div class="ev">الدليل: <code>missions.gd</code> ١٤٠–١٨٠ · <code>main.gd</code> 15508–15523 · الرسم 14435–14461</div>
+</div>
+
+<h2>٢) جدول الـ١٩ مهمة سرقة — <code>missions_alq/mission_manager.gd</code></h2>
+<div class="card" style="padding:6px 12px">
+  <table>
+    <thead><tr><th>المهمة</th><th>القوة</th><th>الستامينا</th><th>نسبة النجاح</th><th>المكافأة</th><th>إزاي بتتفعل</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="mn">🚬 سرقة علبة سجاير من كشك</td>
+        <td>١٠</td><td>٥</td><td>٩٧٪</td><td>٤</td>
+        <td class="how">ماركر في العالم (Area3D نصف قطر ٣.٢ م) — تمشي جوّاه فالمهمة تتطلب، وبعدها من شاشة المهام</td>
+      </tr>
+      <tr>
+        <td class="mn">👜 نشل شنطة في الموقف</td>
+        <td>٢٥</td><td>٨</td><td>٩٧٪</td><td>٣٠</td>
+        <td class="how">ماركر في العالم (Area3D نصف قطر ٣.٢ م) — تمشي جوّاه فالمهمة تتطلب، وبعدها من شاشة المهام</td>
+      </tr>
+      <tr>
+        <td class="mn">🚗 كسر عربية وسرقة الراديو</td>
+        <td>٥٠</td><td>٨</td><td>٩٧٪</td><td>٧٠</td>
+        <td class="how">ماركر في العالم (Area3D نصف قطر ٣.٢ م) — تمشي جوّاه فالمهمة تتطلب، وبعدها من شاشة المهام</td>
+      </tr>
+      <tr>
+        <td class="mn">🚕 سرقة تاكسي</td>
+        <td>١٠٠</td><td>١٠</td><td>٩٧٪</td><td>٢٠٠</td>
+        <td class="how">من شاشة المهام (زرار في الهيد)</td>
+      </tr>
+      <tr>
+        <td class="mn">🏠 اقتحام شقة</td>
+        <td>١٨٠</td><td>١٠</td><td>٩٧٪</td><td>٥٢٠</td>
+        <td class="how">من شاشة المهام (زرار في الهيد)</td>
+      </tr>
+      <tr>
+        <td class="mn">⛽ محطة بنزين</td>
+        <td>٣٢٠</td><td>١٠</td><td>٩٧٪</td><td>١٨٠٠</td>
+        <td class="how">من شاشة المهام (زرار في الهيد)</td>
+      </tr>
+      <tr>
+        <td class="mn">🛒 سوبر ماركت</td>
+        <td>٥٥٠</td><td>١٠</td><td>٩٧٪</td><td>٤٠٠٠</td>
+        <td class="how">من شاشة المهام (زرار في الهيد)</td>
+      </tr>
+      <tr>
+        <td class="mn">🧳 مهمة رجل الأعمال</td>
+        <td>٩٠٠</td><td>٢٠</td><td>٩٧٪</td><td>١٣٠٠٠</td>
+        <td class="how">من شاشة المهام (زرار في الهيد)</td>
+      </tr>
+      <tr>
+        <td class="mn">💍 محل مجوهرات</td>
+        <td>١٤٠٠</td><td>٢٠</td><td>٩٧٪</td><td>٢٦٠٠٠</td>
+        <td class="how">من شاشة المهام (زرار في الهيد)</td>
+      </tr>
+      <tr>
+        <td class="mn">🏦 فرع بنك صغير</td>
+        <td>٢٢٠٠</td><td>٢٠</td><td>٩٧٪</td><td>٥٠٠٠٠</td>
+        <td class="how">من شاشة المهام (زرار في الهيد)</td>
+      </tr>
+      <tr>
+        <td class="mn">🏎️ معرض سيارات</td>
+        <td>٣٢٠٠</td><td>٢٠</td><td>٩٧٪</td><td>٦٨٠٠٠</td>
+        <td class="how">من شاشة المهام (زرار في الهيد)</td>
+      </tr>
+      <tr>
+        <td class="mn">🥷 خزنة بلطجية الحارة</td>
+        <td>٤٥٠٠</td><td>٢٥</td><td>٩٧٪</td><td>١٣٠٠٠٠</td>
+        <td class="how">من شاشة المهام (زرار في الهيد)</td>
+      </tr>
+      <tr>
+        <td class="mn">📦 مخزن سلاح</td>
+        <td>٧٠٠٠</td><td>٢٥</td><td>٩٧٪</td><td>٢٠٠٠٠٠</td>
+        <td class="how">من شاشة المهام (زرار في الهيد)</td>
+      </tr>
+      <tr>
+        <td class="mn">💻 مول إلكترونيات</td>
+        <td>١٢٠٠٠</td><td>٢٥</td><td>٩٧٪</td><td>٣٣٠٠٠٠</td>
+        <td class="how">من شاشة المهام (زرار في الهيد)</td>
+      </tr>
+      <tr>
+        <td class="mn">🏛️ المتحف الوطني</td>
+        <td>٢٠٠٠٠</td><td>٥٠</td><td>٩٧٪</td><td>١٨٠٠٠٠٠</td>
+        <td class="how">من شاشة المهام (زرار في الهيد)</td>
+      </tr>
+      <tr>
+        <td class="mn">🎰 الكازينو</td>
+        <td>٣٢٠٠٠</td><td>٥٠</td><td>٩٧٪</td><td>٢٦٠٠٠٠٠</td>
+        <td class="how">من شاشة المهام (زرار في الهيد)</td>
+      </tr>
+      <tr>
+        <td class="mn">🛥️ يخت المليونير</td>
+        <td>٥٠٠٠٠</td><td>٣٣</td><td>٩٧٪</td><td>٦٠٠٠٠٠٠</td>
+        <td class="how">من شاشة المهام (زرار في الهيد)</td>
+      </tr>
+      <tr>
+        <td class="mn">✈️ مطار خاص</td>
+        <td>٩٠٠٠٠</td><td>٥٠</td><td>٩٧٪</td><td>١٢٠٠٠٠٠٠</td>
+        <td class="how">من شاشة المهام (زرار في الهيد)</td>
+      </tr>
+      <tr>
+        <td class="mn">🏰 قصر الجنرال</td>
+        <td>١٥٠٠٠٠</td><td>٥٠</td><td>٩٤٪</td><td>٢٠٠٠٠٠٠٠</td>
+        <td class="how">من شاشة المهام (زرار في الهيد)</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<div class="ev">التنفيذ: <code>attempt_mission()</code> سطر ٥٨ — بتاخد ستامينا، وبترمي نسبة نجاح، ولو نجحت بتزود الفلوس والعدّاد وتتحفظ في <code>user://profile.cfg</code>. مفيش مشهد للسرقة نفسها.</div>
+
+<h2>٣) النواقص الحالية (بصراحة)</h2>
+<div class="card warn">
+  <ul>
+    <li><b>البانر مقفول:</b> <code>const MSN_CARD := false</code> — كارت المهمة النصي على الشاشة مش بيترسم (محمد طلب شيل البانر الأحمر). اللاعب بيشوف الحلقات وألوان الخريطة بس، مش نص بيقول له يروح فين.</li>
+    <li><b>الـNPCs واقفة:</b> <code>cast_spawn.gd:18 walk_spawn := false</code> — الـ١٢٠ شخصية بتظهر وتختفي بالمسافة بس، مش بتتحرك.</li>
+    <li><b>السرقة نسبة مش مشهد:</b> مفيش أنيميشن ولا مكان بيتفتح — دوسة زرار ورقم عشوائي.</li>
+    <li><b>مفيش مهام قصة:</b> الاتنين اقتصاد/سيطرة — مفيش سلسلة حوار ومهام مرتبطة ببعضها.</li>
+  </ul>
+</div>
+
+<h2>٤) الـNPCs بتعمل إيه دلوقتي</h2>
+<div class="card">
+  <ul>
+    <li><b>الظهور:</b> الشخصية بتتولد لما تقرب منها في ٢٦ متر وبتتشال لما تبعد ٤٠ متر — <code>cast_spawn.gd</code> (NEAR/FAR).</li>
+    <li><b>الحركة:</b> مقفولة في البيلد (<code>walk_spawn := false</code>) — يعني واقفين.</li>
+    <li><b>الأنيميشن موجود:</b> ٤٣ حركة (مشي/هرولة/عدو/جلوس/سواقة/ضرب/موت…) في <code>ue_anims.tres</code>، و<code>_npc_anim()</code> سطر 11651 بيشغّل Walk حسب السرعة — بس محدش بيدّي الـcast سرعة.</li>
+    <li><b>الكلام:</b> <code>_chat_open(npc)</code> سطر 5511 بيفتح شات مع اللي قدامك، والرد بيخرج صوت عبر نفس مسار الـTTS.</li>
+    <li><b>الاصطدام:</b> كل شخصية عندها كبسولة ٠.٢٨ م / ١.٧ م (<code>cast_spawn.gd _spawn</code>).</li>
+  </ul>
+</div>
+
+<footer>كل رقم فوق متأخد من ملفات المشروع نفسها، مش تقدير.</footer>
+</body>
+</html>
