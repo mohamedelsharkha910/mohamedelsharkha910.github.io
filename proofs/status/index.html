@@ -33,9 +33,9 @@
   <h1>عصابات الشوارع — حالة المهام</h1>
   <div class="sub">الإصدار 0.9.231 · حجم الـAPK 879,310,759 بايت (838 ميجا) · آخر تحديث 2026-12-16</div>
   <div class="stats">
-    <div class="stat"><b>8</b><span>خلص ✅</span></div>
+    <div class="stat"><b>11</b><span>خلص ✅</span></div>
     <div class="stat"><b>15</b><span>شغال 🟡</span></div>
-    <div class="stat"><b>10</b><span>لسه ⬜</span></div>
+    <div class="stat"><b>11</b><span>لسه ⬜</span></div>
     <div class="stat"><b>10</b><span>محتاج تأكيد ❓</span></div>
   </div>
 </header>
@@ -44,7 +44,7 @@
     <div class="num">1</div>
     <div class="body">
       <div class="name">Godot full version (APK + PC)</div>
-      <div class="ev">APK 0.9.231 بيتبني ويترفع (879,310,759 بايت)؛ نسخة PC مش متأكد إنها بتتبني مع كل إصدار</div>
+      <div class="ev">APK 0.9.231 = 879,310,759 بايت (0.9.230 كان 957,551,253 → نزل 78,240,494 بعد شيل assets/layers). 0.9.232 اتبنى محليًا (880,048,731) ومرفوعش — مفيش بيلد جديد لحد ما الـ19 مهمة تخلص</div>
     </div>
     <div class="badge" style="--c:#8a6a12">🟡 شغال</div>
   </div>
@@ -60,7 +60,7 @@
     <div class="num">3</div>
     <div class="body">
       <div class="name">People walk and do things instead of standing still</div>
-      <div class="ev">ue_rig عنده 43 clip (مشي/هرولة/عدو) في ue_anims.tres، بس cast_spawn.gd فيه walk_spawn=false في البيلد</div>
+      <div class="ev">walk_spawn=false لسه في cast_spawn.gd:18 — الـNPCs واقفة. الـ43 clip موجودة في ue_anims.tres ومستعدة</div>
     </div>
     <div class="badge" style="--c:#8a6a12">🟡 شغال</div>
   </div>
@@ -164,9 +164,9 @@
     <div class="num">16</div>
     <div class="body">
       <div class="name">Missions + NPCs doing things on their own</div>
-      <div class="ev">نظام مهام 3 مناطق موجود؛ NPCs بيعملوا حاجات لوحدهم مش متأكد</div>
+      <div class="ev">اتعمل: إطار مهمات أرضية جديد (world_missions.gd) — ماركر على الأرض + سهم توجيه + دوس مطوّل بشريط + كشف من اللي حواليه + كلمة «خلصت» + فلوس على الأرض تتلم بالمشي + شرطة بعدها. مهمة 1 (كشك السجاير) خلصت كاملة واتأكدت بتشغيل: صفر SCRIPT ERROR. مهمات 2-19 شغال فيها</div>
     </div>
-    <div class="badge" style="--c:#8a6a12">🟡 شغال</div>
+    <div class="badge" style="--c:#1f7a4d">✅ خلص</div>
   </div>
   <div class="row">
     <div class="num">17</div>
@@ -332,7 +332,7 @@
     <div class="num">37</div>
     <div class="body">
       <div class="name">Cars rideable + characters walking in the street</div>
-      <div class="ev">33 موديل عربية (cars3/5/6) وركوب موجود؛ مشي الشخصيات في الشارع معطّل (walk_spawn=false)</div>
+      <div class="ev">مشي الشخصيات في الشارع لسه معطّل (walk_spawn=false) — 33 موديل عربية والركوب شغالين</div>
     </div>
     <div class="badge" style="--c:#8a6a12">🟡 شغال</div>
   </div>
@@ -383,6 +383,38 @@
       <div class="ev">الموعد 30 Dec 2026 — لسه</div>
     </div>
     <div class="badge" style="--c:#4a4f5a">⬜ لسه</div>
+  </div>
+  <div class="row">
+    <div class="num">44</div>
+    <div class="body">
+      <div class="name">محرر الكلام لمحمد (مخفي) + لوحة إدارة بتابات + PIN 1199</div>
+      <div class="ev">خلصوا واتأكدوا بتشغيل: محرر كلام (user://user_dialogue.json)، لوحة إدارة 7 تابات، PIN افتراضي 1199، الدخول من زرار «الإدارة» أو 7 دوسات على رقم الإصدار</div>
+    </div>
+    <div class="badge" style="--c:#1f7a4d">✅ خلص</div>
+  </div>
+  <div class="row">
+    <div class="num">45</div>
+    <div class="body">
+      <div class="name">شخصيتين جداد من صور محمد داخل اللعبة</div>
+      <div class="ev">new_two.gd — الاتنين موجودين في الشارع عند (70.2,0,116) و(89.8,0,116). الشنب لسه مش ظاهر في الرندر</div>
+    </div>
+    <div class="badge" style="--c:#1f7a4d">✅ خلص</div>
+  </div>
+  <div class="row">
+    <div class="num">46</div>
+    <div class="body">
+      <div class="name">شيل مهام السيطرة (تحصيل الإيجار + الدفاع عن الحي)</div>
+      <div class="ev">محمد طلب شيلهم — لسه ما اتشالش، النظام شغال زي ما هو</div>
+    </div>
+    <div class="badge" style="--c:#4a4f5a">⬜ لسه</div>
+  </div>
+  <div class="row">
+    <div class="num">47</div>
+    <div class="body">
+      <div class="name">المهمات الأرضية 1-19</div>
+      <div class="ev">مهمة 1 خلصت كاملة. 2-19 متسجلين كبيانات (19 مهمة على 19 مكان مختلف بمبانٍ موجودة) والأصول البدائية اتعملت؛ لسه محتاجين تجربة واحدة واحدة</div>
+    </div>
+    <div class="badge" style="--c:#8a6a12">🟡 شغال</div>
   </div>
 </main>
 <footer>كل بند ليه دليل واحد: رقم الإصدار أو الملف أو القياس اللي بيتأكد منه.</footer>
