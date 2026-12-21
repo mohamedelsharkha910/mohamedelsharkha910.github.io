@@ -1,0 +1,69 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://Scripts/v417_world_3d_root.gd" id="1"]
+[ext_resource type="PackedScene" path="res://Scenes/Repair_World_v337.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Scenes/Player3D.tscn" id="3"]
+[ext_resource type="Script" path="res://Scripts/world417_bridge.gd" id="4"]
+[ext_resource type="Script" path="res://Scripts/city_ground_collision.gd" id="5"]
+[ext_resource type="PackedScene" path="res://Mansoura/Sector_01_Gedila_Dirasat/Sector_01_Placed.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://Mansoura/Sector_01_Gedila_Dirasat/Buildings/Gedila_Apartment_01.tscn" id="g0"]
+[ext_resource type="PackedScene" path="res://Mansoura/Sector_01_Gedila_Dirasat/Buildings/Gedila_Apartment_02.tscn" id="g1"]
+[ext_resource type="PackedScene" path="res://Mansoura/Sector_01_Gedila_Dirasat/Buildings/Gedila_Apartment_06.tscn" id="g2"]
+[ext_resource type="PackedScene" path="res://Mansoura/Sector_01_Gedila_Dirasat/Buildings/Dirasat_Residential_03.tscn" id="g3"]
+[ext_resource type="PackedScene" path="res://Mansoura/Sector_01_Gedila_Dirasat/Buildings/Dirasat_Villa_05.tscn" id="g4"]
+[ext_resource type="PackedScene" path="res://Mansoura/Sector_01_Gedila_Dirasat/Buildings/Gedila_Corner_Shop_04.tscn" id="g5"]
+[ext_resource type="Script" path="res://Scripts/trim_test_shop_v1.gd" id="tshop"]
+[ext_resource type="Texture2D" path="res://Textures/CC0/Asphalt012_color.jpg" id="gtex"]
+
+[sub_resource type="PlaneMesh" id="sector_ground_mesh"]
+size = Vector2(13615.4, 19002.3)
+
+
+[sub_resource type="StandardMaterial3D" id="sector_ground_mat"]
+albedo_texture = ExtResource("gtex")
+uv1_scale = Vector3(3403.85, 4750.575, 1)
+roughness = 0.95
+
+[node name="MainWorld" type="Node3D"]
+script = ExtResource("1")
+city_sectors = Array[PackedScene]([ExtResource("2"), ExtResource("6")])
+player_scene = ExtResource("3")
+player_spawn = Vector3(174, 1.6, 619)
+
+[node name="Roads" type="Node3D" parent="."]
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="Lighting" type="Node3D" parent="."]
+
+[node name="GameSystems" type="Node3D" parent="."]
+
+[node name="World417Bridge" type="Node" parent="GameSystems"]
+script = ExtResource("4")
+
+[node name="GroundCollision" type="Node" parent="GameSystems"]
+script = ExtResource("5")
+
+[node name="GedilaBuildings_v1" type="Node3D" parent="."]
+position = Vector3(4652, 0, -120)
+[node name="Gedila_Apartment_01" parent="GedilaBuildings_v1" instance=ExtResource("g0")]
+position = Vector3(0, 0, 0)
+[node name="Gedila_Apartment_02" parent="GedilaBuildings_v1" instance=ExtResource("g1")]
+position = Vector3(0, 0, 18)
+[node name="Gedila_Apartment_06" parent="GedilaBuildings_v1" instance=ExtResource("g2")]
+position = Vector3(0, 0, 36)
+[node name="Dirasat_Residential_03" parent="GedilaBuildings_v1" instance=ExtResource("g3")]
+position = Vector3(0, 0, 54)
+[node name="Dirasat_Villa_05" parent="GedilaBuildings_v1" instance=ExtResource("g4")]
+position = Vector3(0, 0, 72)
+[node name="Gedila_Corner_Shop_04" parent="GedilaBuildings_v1" instance=ExtResource("g5")]
+position = Vector3(0, 0, 90)
+
+[node name="SectorGround_v1" type="MeshInstance3D" parent="."]
+position = Vector3(7855.0, 0.0, -6033.8)
+mesh = SubResource("sector_ground_mesh")
+material_override = SubResource("sector_ground_mat")
+
+[node name="TestShop_A2" type="Node3D" parent="."]
+position = Vector3(4700, 0, -75)
+script = ExtResource("tshop")
