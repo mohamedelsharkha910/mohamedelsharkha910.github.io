@@ -1,0 +1,205 @@
+extends Node3D
+## v342: building <-> sector <-> road connection system.
+## Wired to the real city: occupied plots come from the buildings actually in the
+## scene, roads from the real asphalt surfaces, connection points from the v343
+## SectorLinks node. Additive only. Every rejection is logged with its reason.
+
+signal sector_generated(sector_index: int, buildings: int)
+signal building_rejected(position: Vector3, reason: String)
+
+const SIGN_FONT := preload("res://UI/fonts/arabic.ttf")
+
+@export var sidewalk_width: float = 2.8
+@export var clearance: float = 1.5
+@export var plot_grow: float = 2.0
+@export var width: float = 17.0
+@export var depth: float = 13.0
+
+var root: Node3D
+var mats: Dictionary = {}
+var occupied_positions: Array = []
+var road_rects: Array = []
+var connections: Array = []
+var placed := 0
+var rejected := 0
+var sectors_connected := 0
+var sectors_total := 0
+var reject_log: Array = []
+
+func _ready() -> void:
+	_make_materials()
+	root = Node3D.new()
+	root.name = "SectorBuildings"
+	add_child(root)
+	_gather()
+	_run()
+
+func _make_materials() -> void:
+	_mat("cream", Color("e3d4bb"))
+	_mat("sand", Color("c2a887"))
+	_mat("brick", Color("ab7259"))
+	_mat("white", Color("efeade"))
+	_mat("glass", Color("4e7a8c"), 0.2)
+	_mat("frame", Color("f3efe4"))
+	_mat("dark", Color("2a3d47"), 0.3)
+	_mat("roof", Color("8d8b84"), 0.9)
+
+func _mat(key: String, color: Color, roughness: float = 0.86) -> void:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = roughness
+	mats[key] = material
+
+func _gather() -> void:
+	occupied_positions = []
+	road_rects = []
+	var shells: Array = ["Facade", "BuildingBody", "Building_Body", "MainStructure", "ShopBody", "Structure", "FacadeMass"]
+	for m in get_tree().root.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = m
+		if not (mi.mesh is BoxMesh):
+			continue
+		if root != null and root.is_ancestor_of(mi):
+			continue
+		var bm: BoxMesh = mi.mesh
+		var c: Vector3 = mi.global_position
+		var nm := String(mi.name)
+		var is_b := false
+		for sh in shells:
+			if nm == sh:
+				is_b = true
+		if is_b:
+			var r := Rect2(c.x - bm.size.x * 0.5, c.z - bm.size.z * 0.5, bm.size.x, bm.size.z)
+			occupied_positions.append({"name": nm, "rect": r.grow(plot_grow)})
+		elif bm.size.y <= 0.3 and (bm.size.x >= 8.0 or bm.size.z >= 8.0) and c.y <= 0.0 and nm.findn("Ground") < 0:
+			road_rects.append({"name": nm, "rect": Rect2(c.x - bm.size.x * 0.5, c.z - bm.size.z * 0.5, bm.size.x, bm.size.z)})
+
+func _links_node() -> Node:
+	var p: Node = get_parent()
+	if p == null:
+		return null
+	return p.get_node_or_null("SectorLinks_v343")
+
+func _run() -> void:
+	var links := _links_node()
+	if links == null:
+		print("V342 no SectorLinks_v343 node found, nothing to connect")
+		return
+	connections = links.sector_connections
+	sectors_total = connections.size()
+	for i in range(connections.size()):
+		var c: Dictionary = connections[i]
+		var p: Vector3 = c["point"]
+		var road_w: float = float(c["road_width"])
+		var axis := _axis_at(i)
+		var perp := Vector3(axis.z, 0.0, -axis.x)
+		var safe: float = road_w * 0.5 + sidewalk_width + clearance + depth * 0.5
+		var made := 0
+		for side in [-1.0, 1.0]:
+			var center: Vector3 = p + perp * side * safe
+			var reason := _check(center, p, safe)
+			if reason != "":
+				rejected += 1
+				reject_log.append([center, reason])
+				building_rejected.emit(center, reason)
+				print("V342 reject sector=%d side=%s pos=(%.0f,%.0f) reason=%s" % [i + 1, "L" if side < 0.0 else "R", center.x, center.z, reason])
+				continue
+			_build(center, i, String(c["name"]))
+			occupied_positions.append({"name": "SectorBuilding_%02d" % (placed + 1), "rect": Rect2(center.x - width * 0.5, center.z - depth * 0.5, width, depth).grow(plot_grow)})
+			placed += 1
+			made += 1
+		if made > 0:
+			sectors_connected += 1
+		sector_generated.emit(i, made)
+	print("V342 sectors=%d connected=%d buildings=%d rejected=%d occupied_plots=%d roads=%d safe_sidewalk=%.1f clearance=%.1f plot_grow=%.1f" % [
+		sectors_total, sectors_connected, placed, rejected, occupied_positions.size(), road_rects.size(), sidewalk_width, clearance, plot_grow])
+
+func _axis_at(i: int) -> Vector3:
+	var a: Vector3 = connections[i]["point"]
+	if i + 1 < connections.size():
+		var b: Vector3 = connections[i + 1]["point"]
+		var d: Vector3 = b - a
+		if d.length() > 0.1:
+			return Vector3(d.x, 0.0, d.z).normalized()
+	if i > 0:
+		var c: Vector3 = connections[i - 1]["point"]
+		var d2: Vector3 = a - c
+		if d2.length() > 0.1:
+			return Vector3(d2.x, 0.0, d2.z).normalized()
+	return Vector3(0, 0, 1)
+
+func _check(center: Vector3, conn: Vector3, safe: float) -> String:
+	if is_connection_close(center, safe - 0.01):
+		return "too_close_to_connection"
+	var plot := Rect2(center.x - width * 0.5, center.z - depth * 0.5, width, depth)
+	for o in occupied_positions:
+		var r: Rect2 = o["rect"]
+		if plot.intersects(r):
+			return "occupied_by=%s" % String(o["name"])
+	for rd in road_rects:
+		var rr: Rect2 = rd["rect"]
+		if plot.grow(0.5).intersects(rr):
+			return "on_road=%s" % String(rd["name"])
+	return ""
+
+func is_connection_close(p: Vector3, dist: float) -> bool:
+	for c in connections:
+		var q: Vector3 = c["point"]
+		if Vector2(p.x - q.x, p.z - q.z).length() <= dist:
+			return true
+	return false
+
+func get_sector_connection(idx: int) -> Dictionary:
+	if idx < 0 or idx >= connections.size():
+		return {}
+	return connections[idx]
+
+func _build(center: Vector3, idx: int, sector_name: String) -> void:
+	var floors: int = 4 + (idx % 3)
+	var height: float = float(floors) * 3.0
+	var wall: String = ["cream", "sand", "brick", "white"][idx % 4]
+	var b := Node3D.new()
+	b.name = "SectorBuilding_%02d" % (placed + 1)
+	b.position = center
+	root.add_child(b)
+	_box(b, "BuildingBody", Vector3(0, height * 0.5, 0), Vector3(width, height, depth), wall)
+	_box(b, "RoofSlab", Vector3(0, height + 0.2, 0), Vector3(width + 0.6, 0.4, depth + 0.6), "roof")
+	_box(b, "ShopGlass", Vector3(0, 1.5, depth * 0.5 + 0.08), Vector3(width * 0.66, 1.9, 0.14), "glass")
+	_box(b, "Entrance", Vector3(width * 0.34, 1.3, depth * 0.5 + 0.12), Vector3(1.6, 2.6, 0.16), "dark")
+	_box(b, "Awning", Vector3(0, 2.9, depth * 0.5 + 0.55), Vector3(width * 0.7, 0.14, 1.1), "frame")
+	for f in range(1, floors):
+		var y: float = float(f) * 3.0 + 1.5
+		for k in range(3):
+			var x: float = -width * 0.3 + float(k) * width * 0.3
+			_box(b, "Window", Vector3(x, y, depth * 0.5 + 0.07), Vector3(1.3, 1.5, 0.12), "glass")
+			_box(b, "WindowFrame", Vector3(x, y - 0.85, depth * 0.5 + 0.1), Vector3(1.5, 0.16, 0.18), "frame")
+	var body := StaticBody3D.new()
+	body.name = "Collision"
+	body.position = Vector3(0, height * 0.5, 0)
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(width, height, depth)
+	cs.shape = bs
+	body.add_child(cs)
+	b.add_child(body)
+	var label := Label3D.new()
+	label.name = "SectorSign"
+	label.text = sector_name
+	label.font = SIGN_FONT
+	label.font_size = 44
+	label.pixel_size = 0.016
+	label.outline_size = 9
+	label.modulate = Color(1.0, 0.97, 0.9)
+	label.position = Vector3(0, 3.9, depth * 0.5 + 0.35)
+	label.rotation.y = 0.0
+	b.add_child(label)
+
+func _box(parent: Node3D, label: String, pos: Vector3, size: Vector3, key: String) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.name = label
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	node.mesh = mesh
+	node.position = pos
+	node.material_override = mats[key]
+	parent.add_child(node)
+	return node
