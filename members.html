@@ -73,6 +73,7 @@
 <section id="wall" style="display:none">
 <h2>Offerwall</h2>
 <p>Offers shown here come from our partner Notik. Complete them exactly as described. Completed offers can take some time to confirm.</p>
+<p class="note">If the wall does not appear below, your browser may be blocking partner frames or cookies. <a id="wall-open" href="https://notik.me/" target="_blank" rel="noopener">Open the Notik offerwall in a new tab</a> instead.</p>
 <iframe id="wall-frame" title="Notik offerwall" style="height:90vh;width:100%;border:0;margin:0;padding:0"></iframe>
 </section>
 </main>
@@ -94,6 +95,7 @@ async function show(session){
   if(!on){$("wall-frame").removeAttribute("src");return;}
   const uid=session.user.id;
   const f=$("wall-frame"); if(!f.src||f.src==="about:blank"||!f.src.includes(uid)) f.src=NOTIK+encodeURIComponent(uid);
+  const openLink=$("wall-open"); if(openLink) openLink.href=NOTIK+encodeURIComponent(uid);
   await loadData(uid);
 }
 async function loadData(uid){
